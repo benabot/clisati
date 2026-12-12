@@ -1184,7 +1184,12 @@ Le mainteneur accepte P5.2.2 sur les validations locales et distantes.
 Le commit `676415055c39cc1af39d53761b2b4d8fe47d66f6` a obtenu neuf jobs
 réussis sur `build/p522-github-actions`, puis dix jobs réussis sur `dev`
 après intégration, avec attestation de provenance pour les quatre archives.
-La clôture documentaire deviendra définitive après sa publication.
+La clôture est définitive depuis la publication de
+`8fb7371dacb89cf855fb61cc3d5e0fbbef4e7fc5` sur `dev`. Les dix jobs ont
+réussi et le Snapshot a attesté les quatre archives à sa troisième
+tentative. Les deux premières ont été annulées faute de runner macOS
+ARM64 disponible, sans échec applicatif relevé.
+[Preuves finales](RELEASE.md#cloture-p522).
 [Preuves de qualification](RELEASE.md#qualification-p522).
 
 L’API GitHub a confirmé le 11 décembre 2026 les trois rulesets actifs.
@@ -1218,3 +1223,47 @@ le PKG universel, l’installation, la mise à jour et la désinstallation.
 S2-PORT-01, la provenance et les droits de l’ancienne bannière WebP,
 les antériorités du nom Clisati et l’audit différentiel final restent
 ouverts. La prochaine mission est P5.2.3.
+
+<a id="decision-p523a-apple"></a>
+
+### 2026-12-12 — P5.2.3a, artefacts macOS signés en local
+
+Conserver le build GoReleaser commun, puis signer les deux binaires Darwin
+et le Mach-O universel avec Developer ID Application G2, Hardened Runtime
+et horodatage sécurisé. Soumettre à Apple un ZIP des Mach-O individuels et
+le PKG universel signé avec Developer ID Installer G2. Assembler les deux
+archives `tar.gz` avec les octets exacts vérifiés par Apple. Joindre le
+ticket au PKG puis calculer les digests des fichiers distribuables.
+
+Le reçu `io.github.benabot.clisati` reste stable. Les snapshots PKG portent
+la version Installer `0.0.0` et installent le binaire dans `/usr/local/bin`
+avec les notices sous `/usr/local/share/doc/clisati`. La coexistence avec
+Homebrew ou une installation tierce, la version Installer de la candidate
+et les parcours de réinstallation, mise à jour et désinstallation restent à
+qualifier en P5.3.
+[Recette, preuves et réserves](RELEASE.md#p523a-apple).
+
+<a id="acceptation-p523a"></a>
+
+### 2026-12-12 — Acceptation locale de P5.2.3a
+
+Le mainteneur accepte P5.2.3a localement sans réserve bloquante. Il valide
+les signatures Developer ID Application G2 et Developer ID Installer G2,
+le Hardened Runtime, les horodatages sécurisés, le binaire universel, les
+deux notarisations finales, le ticket joint au PKG et son évaluation
+Gatekeeper. Il valide l’identifiant du paquet, les chemins d’installation,
+les propriétaires et les permissions.
+
+#### Réserves maintenues pour la qualification de la distribution
+
+- Le snapshot accepté provient d’un arbre Git modifié.
+- L’exécution native Intel des artefacts signés reste à vérifier.
+- Les versions minimales de macOS restent à qualifier.
+- La première ouverture sous quarantaine reste à vérifier sur un système propre.
+- L’installation, la réinstallation, la mise à jour et la désinstallation relèvent de P5.3.
+- La coexistence avec Homebrew reste à qualifier.
+- La véritable release candidate reste à qualifier.
+
+P5.2.3b, l’automatisation sécurisée de la signature et de la notarisation
+Apple dans GitHub Actions, est la prochaine mission.
+[Preuves de la validation locale](RELEASE.md#preuves-p523a).

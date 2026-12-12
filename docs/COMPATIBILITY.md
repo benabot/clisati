@@ -385,10 +385,10 @@ Le mainteneur a accepté ces résultats sur le snapshot local `-dirty`.
 Le proxy Go a servi à la compilation. L’exécution depuis l’archive a
 été vérifiée séparément avec le réseau bloqué.
 
-P5.2.2 a qualifié les quatre snapshots sur les runners
-ci-dessous. P5.2.3 doit qualifier la distribution Apple signée et
-notarisée. S2-PORT-01 reste ouverte.
-[Détails des artefacts](RELEASE.md).
+P5.2.2 a qualifié les quatre snapshots sur les runners ci-dessous.
+P5.2.3a ajoute les preuves sur les artefacts macOS signés du snapshot
+local. S2-PORT-01 reste ouverte.
+[Distribution](RELEASE.md) · [Snapshot signé](#snapshot-signe-p523a).
 
 <a id="p522-native"></a>
 
@@ -401,8 +401,11 @@ notarisée. S2-PORT-01 reste ouverte.
 | Linux ARM64 | `ubuntu-24.04-arm` | Qualification native réussie sur Ubuntu 24.04.5 LTS. |
 | Linux AMD64 | `ubuntu-24.04` | Qualification native réussie sur Ubuntu 24.04.5 LTS, avec SSH local. |
 
-Les quatre jobs natifs ont également réussi sur `dev` au même SHA.
-Les deux premiers runs et la validation locale Linux sont conservés
+Les quatre jobs natifs ont également réussi sur `dev` au même SHA,
+puis sur le commit de clôture `8fb7371` après deux annulations liées
+à la disponibilité des runners macOS ARM64.
+[Clôture définitive et attestation](RELEASE.md#cloture-p522).
+Les deux premiers runs de la branche et la validation locale Linux sont conservés
 dans le journal de qualification.
 [Preuves distantes](RELEASE.md#qualification-p522) ·
 [Historique du deuxième run](RELEASE.md#deuxieme-run-p522).
@@ -455,3 +458,27 @@ quatre runners, sous Zsh sur macOS et sous Fish sur Linux. Fish sur
 macOS, les terminaux graphiques, les serveurs SSH externes et leurs
 réglages restent hors de cette campagne. Les versions minimales et
 les artefacts définitifs de la candidate signée restent à qualifier.
+
+<a id="snapshot-signe-p523a"></a>
+
+## P5.2.3a — Snapshot macOS signé en local
+
+Recette du 12 décembre 2026 sur macOS 27.2.1 (26B131) ARM64,
+Xcode 27.2 (27B52), Go 1.27.5 et GoReleaser OSS 2.20.6. SHA
+`8fb7371dacb89cf855fb61cc3d5e0fbbef4e7fc5`, snapshot `-dirty`.
+Le mainteneur a accepté cette recette locale le 12 décembre 2026.
+[Réserves maintenues](DECISIONS.md#acceptation-p523a).
+
+| Artefact | Validation effectuée | Qualification restante |
+| --- | --- | --- |
+| macOS ARM64 `.tar.gz` | Extraction, signature et ticket, version et SHA, aide et corpus EN/FR, séance et persistance avec réseau bloqué et `PATH` vide. | Première ouverture depuis une distribution sous quarantaine sur un système propre. |
+| macOS AMD64 `.tar.gz` | Inspection croisée de Mach-O x86_64, métadonnées Go, signature et ticket. | Exécution native Intel. La traduction Rosetta est indisponible sur le Mac de test. |
+| PKG universel | Signature Installer, notarisation, stapling et évaluation Gatekeeper en mode installation. Extraction, bordereau et contrôle des deux tranches. Version lancée en ARM64 depuis le payload extrait. | Installation propre, réinstallation, mise à jour, désinstallation et coexistence avec Homebrew en P5.3. |
+
+`LC_BUILD_VERSION` annonce `minos 13.0` sur les deux architectures.
+Cela décrit l’en-tête Mach-O. Le macOS minimum pris en charge dépend d’une
+recette sur système correspondant. Les quatre cibles du build restent
+présentes dans la configuration. Les preuves Linux et macOS Intel de
+P5.2.2 concernent les snapshots des workflows à leurs SHA documentés.
+La qualification de `v1.0.0-rc.1` reste à faire.
+[Signatures, UUID et digests](RELEASE.md#preuves-p523a).

@@ -339,16 +339,200 @@ digests SHA-256 des quatre archives `.tar.gz` de ce run.
 [Snapshot dev](https://github.com/benabot/clisati/actions/runs/48828413508) ·
 [Attestation](https://github.com/benabot/clisati/attestations/79919412).
 
-### Intégration de la clôture documentaire
+<a id="cloture-p522"></a>
 
-Le mainteneur suit la [procédure Git protégée](../AGENTS.md#integration-protegee)
-pour ce premier lot soumis aux neuf checks obligatoires. Il vérifie
-les checks du commit documentaire sur la branche temporaire, puis
-les workflows de ce même SHA et son attestation après le push dans
-`dev`. La publication rendra la clôture définitive.
-[Rulesets et checks obligatoires](DECISIONS.md#protections-p522).
+### Clôture définitive publiée sur dev
 
-Les preuves P5.2.2 qualifient les snapshots. La prochaine mission
-P5.2.3 couvre la signature Apple, la notarisation et le PKG universel.
-Les [réserves de diffusion](DECISIONS.md#protections-p522) s’appliquent
-encore à la candidate et aux canaux d’installation.
+Le commit de clôture `8fb7371dacb89cf855fb61cc3d5e0fbbef4e7fc5` est
+publié sur `dev` sous les neuf checks obligatoires. Les dix jobs sur
+`dev` ont réussi, y compris l’attestation de provenance des quatre
+archives. Les deux premières tentatives du Snapshot ont été annulées
+faute de runner macOS ARM64 disponible, sans échec applicatif relevé.
+La troisième tentative a réussi.
+[CI dev](https://github.com/benabot/clisati/actions/runs/48835895893) ·
+[Snapshot dev](https://github.com/benabot/clisati/actions/runs/48835896195) ·
+[Attestation de provenance](https://github.com/benabot/clisati/attestations/80004888).
+
+Ces preuves qualifient les snapshots des workflows. La qualification
+signée locale relève de P5.2.3a et celle de la candidate reste liée
+aux réserves de diffusion et à P5.3.
+[Protections et réserves](DECISIONS.md#protections-p522).
+
+<a id="p523a-apple"></a>
+
+## P5.2.3a — Distribution Apple locale
+
+Le mainteneur a accepté le lot local le 12 décembre 2026 sans réserve
+bloquante. L’acceptation couvre les deux archives signées et notarisées
+et le PKG universel signé, notarisé et muni de son ticket. P5.2.3b traite
+ensuite l’automatisation sécurisée dans GitHub Actions.
+[Acceptation et réserves](DECISIONS.md#acceptation-p523a).
+
+### Construire et notariser un snapshot
+
+Sur macOS, depuis la racine du dépôt, lancer les scripts avec les deux
+empreintes SHA-1 publiques, le Team ID et le nom du profil `notarytool`
+du trousseau. La recette utilise Xcode, Go 1.27.5, GoReleaser OSS 2.20.6
+et Python 3.9 ou ultérieur. Une boîte de dialogue macOS peut demander
+l’autorisation d’utiliser la clé de signature. Les scripts ne lisent
+aucun mot de passe.
+
+```sh
+apple_work=$(scripts/apple-prepare.sh "$application_sha1" "$installer_sha1" "$apple_team_id")
+scripts/apple-notarize.sh "$apple_work" clisati-notary
+```
+
+[`apple-prepare.sh`](../scripts/apple-prepare.sh) ajoute un `dist` isolé
+à une copie temporaire de `.goreleaser.yaml` et compile les quatre cibles.
+Il signe les Mach-O Darwin ARM64 et AMD64 avec Developer ID Application,
+Hardened Runtime et horodatage sécurisé. Il assemble ensuite le binaire
+universel avec `lipo` et signe le résultat. Les options de compilation et
+la version snapshot de GoReleaser s’appliquent aux quatre builds. La
+commande ne crée aucun tag et le répertoire `dist/` du dépôt est préservé.
+
+[`apple-package.sh`](../scripts/apple-package.sh) construit le PKG à partir
+du binaire universel signé. Le script contrôle le contenu après extraction,
+les modes et propriétaires du bordereau, la confiance et l’horodatage du
+PKG ainsi que l’empreinte publique du certificat Installer effectivement
+utilisé. Il est appelé par `apple-prepare.sh`.
+
+[`apple-notarize.sh`](../scripts/apple-notarize.sh) produit `final/` après
+acceptation par Apple du ZIP et du PKG. Il recoupe les CDHash du journal
+Apple avec les deux exécutables individuels et les deux tranches du binaire
+universel. Les archives `tar.gz` reprennent à l’octet près les exécutables
+du ZIP. Les entrées sont à la racine, en `root:root`, avec `clisati` en
+`0755` et les trois documents en `0644`. Le script joint le ticket au PKG,
+vérifie sa signature et son évaluation Gatekeeper en mode installation,
+puis calcule `final/checksums.txt`.
+
+Pour reprendre une attente interrompue, relancer `apple-notarize.sh` avec
+le même répertoire et le même profil. Les reçus `notary/*.submit.plist`
+donnent les UUID. Les résultats `*.result.plist` et les journaux
+`*.log.json` restent à côté. Avec un reçu incomplet, consulter
+`xcrun notarytool history --keychain-profile clisati-notary` et retrouver
+la soumission dans le créneau du transfert avant de reconstituer le
+reçu via `notarytool info <UUID> --output-format plist`. Vérifier
+l’association de l’UUID à l’artefact exact avant la reprise. En cas d’arrêt
+forcé laissant `.notary-lock`, retirer ce répertoire vide uniquement après
+avoir vérifié que le traitement est arrêté.
+
+Apple publie les tickets des exécutables autonomes pour la vérification en
+ligne. `stapler` accepte le PKG. Le ZIP intermédiaire et les exécutables
+autonomes ne peuvent pas recevoir de ticket joint. Pour les archives CLI,
+contrôler la signature de chaque binaire extrait et faire correspondre son
+CDHash au journal `Accepted`. Une évaluation `spctl --type execute` de Mach-O
+nu peut appliquer un critère d’application et signaler que le fichier est
+valide mais n’est pas une application.
+[Notarisation Apple](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution) ·
+[Workflow et stapling](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow) ·
+[Diagnostic Apple](https://developer.apple.com/documentation/security/resolving-common-notarization-issues).
+
+### PKG et recette P5.3
+
+Le PKG déclare `arm64,x86_64` à Installer. Le reçu stable est
+`io.github.benabot.clisati`. Sa version numérique est `0.0.0` pour les
+snapshots locaux, tandis que le nom de fichier et `clisati --version`
+portent l’identifiant complet du snapshot. Définir la séquence numérique
+croissante des PKG de candidate et de stable avant de publier le canal.
+Avec le même reçu, une réinstallation ou une mise à jour vise les mêmes
+fichiers. Installer compare les versions du reçu. Le comportement effectif
+à version égale, à la montée de version et au retour arrière relève de P5.3.
+
+Le binaire est livré dans `/usr/local/bin/clisati` en `0755`. Les licences
+sont dans `/usr/local/share/doc/clisati/` en `0644`. Le bordereau fixe les
+répertoires en `0755` et les propriétaires en `root:wheel`. Le payload
+contient ces trois fichiers et leurs répertoires. Il ne contient aucun
+script d’installation ou service et n’écrit dans aucun emplacement XDG.
+
+`/usr/local/bin` permet de placer la CLI dans un emplacement conventionnel.
+Sur le Mac de validation, les chemins `/usr/local/bin/clisati` et
+`/opt/homebrew/bin/clisati`, le dossier de notices et le reçu étaient
+absents. Le préfixe Homebrew d’Apple Silicon, `/opt/homebrew`, est distinct
+mais le `PATH` peut privilégier l’un des deux binaires. Sur Intel ou en
+mode Rosetta, Homebrew peut utiliser `/usr/local`. Une installation
+existante peut alors entrer en collision sur `bin/clisati`. Contrôler aussi
+les propriétaires et permissions des répertoires partagés avant et après
+installation. La qualification de cette coexistence reste ouverte.
+[Préfixes Homebrew](https://docs.brew.sh/FAQ).
+
+Sur une VM macOS jetable, démarrer depuis un instantané propre et conserver
+la quarantaine normale d’un fichier téléchargé. Vérifier les sommes,
+`pkgutil --check-signature`, `xcrun stapler validate` et
+`spctl --assess --type install`, puis installer sur la VM via Installer.
+Relever `type -a clisati`, le reçu avec `pkgutil --pkg-info` et son inventaire
+avec `pkgutil --files io.github.benabot.clisati`. Vérifier les modes, l’aide et
+une séance avec des données XDG synthétiques. Avant de revenir à l’instantané,
+rejouer une réinstallation, puis une mise à jour de la recette avec un PKG
+numériquement plus récent. La désinstallation P5.3 doit vérifier la propriété
+de chaque fichier à retirer, préserver toute installation concurrente et les
+données XDG, puis oublier le reçu. `pkgutil --forget` oublie uniquement le
+reçu. Rejouer sur Intel et sur le plus ancien macOS retenu, en incluant un cas
+de collision simulé avec un fichier ou un lien déjà présent dans `/usr/local/bin`.
+
+### Raccordement futur P5.2.3b
+
+Sur un runner macOS autorisé, réutiliser les sorties Darwin de GoReleaser
+avant création des archives de diffusion. Les hooks post-build peuvent
+appeler la signature par cible. Assembler le PKG, soumettre le ZIP et le
+PKG, puis produire le manifeste final dans un job dédié après signature
+des deux Mach-O. Ne calculer les digests de provenance qu’après le stapling.
+La publication reste une étape séparée avec son autorisation existante.
+Les neuf checks de branche continuent de qualifier les snapshots habituels.
+P5.2.3b doit établir le provisionnement temporaire du trousseau et la
+protection des identifiants Apple.
+[Hooks GoReleaser](https://goreleaser.com/customization/builds/hooks/) ·
+[Autorisation de publication](DECISIONS.md#cycle-v1).
+
+<a id="preuves-p523a"></a>
+
+### Preuves locales du 12 décembre 2026
+
+Sur Apple Silicon et macOS 27.2.1 (26B131), avec Xcode 27.2 (27B52),
+Go 1.27.5 et GoReleaser OSS 2.20.6, le snapshot porte la version
+`0.0.0-snapshot.8fb7371dacb89cf855fb61cc3d5e0fbbef4e7fc5-dirty`.
+Les deux Mach-O et les deux tranches de l’universel portent le SHA
+complet `8fb7371dacb89cf855fb61cc3d5e0fbbef4e7fc5`, `vcs.modified=true`,
+`CGO_ENABLED=0`, `-trimpath=true` et le niveau CPU attendu. Les signatures
+Developer ID Application G2 et Developer ID Installer G2 correspondent
+aux empreintes demandées, avec la chaîne intermédiaire Developer ID G2,
+Apple Root CA et des horodatages de confiance. Les Mach-O utilisent le
+Hardened Runtime sans droits supplémentaires. Le Team ID correspond
+sur les trois binaires et le PKG.
+
+| Soumission | UUID | Résultat Apple |
+| --- | --- | --- |
+| ZIP `arm64/clisati` et `amd64/clisati` | `39327cfd-60ca-43b3-b647-c988d1bb3439` | `Accepted`, aucun avertissement |
+| PKG final | `151f47c5-a82e-42f5-8c12-a097aad16f05` | `Accepted`, aucun avertissement |
+
+Le premier PKG a aussi été accepté (`81ecd783-7e7e-42e9-a9e4-a7a37dafaa00`).
+Il a été écarté après détection de répertoires intermédiaires en `0700`
+dans son bordereau. Le PKG corrigé contient les répertoires en `0755`.
+Le ZIP et les deux Mach-O ont conservé leurs octets et leur soumission.
+Les journaux et reçus sont conservés avec les artefacts locaux.
+
+Les CDHash ARM64 `35e5e65c5c5fa9fa038ec2e7432041d43a081d07` et x86_64
+`7f2d10f1877b23ab17701c31270e8240488e032b` correspondent aux tickets Apple
+du ZIP et des deux tranches dans le PKG. Le contrôle en ligne
+`codesign --verify --strict --all-architectures --check-notarization` a
+réussi sur les Mach-O extraits et l’universel. En mode `execute`, `spctl`
+a renvoyé le code 3 pour chaque Mach-O autonome avec le diagnostic indiquant
+qu’il s’agit de code valide hors d’un bundle d’application. Le PKG final
+passe `pkgutil --check-signature`, `stapler validate` et `spctl --type install`
+sans cache avec la source `Notarized Developer ID`. Gatekeeper était activé.
+Ces vérifications ne constituent pas une installation sur système propre.
+
+| Artefact final | Octets | SHA-256 |
+| --- | ---: | --- |
+| macOS ARM64 `.tar.gz` | 2 319 496 | `cd43e7c52002d7d5ea16d47b58fcfab9efd5c0ae4f00e909c3eb67dafeb34496` |
+| macOS AMD64 `.tar.gz` | 2 584 410 | `066fc8fd0586b46920582191ef76f64e6fc4e9baf0c26e778ae96996507d899a` |
+| PKG universel avec ticket | 4 896 356 | `00e96708b5159ed11ee6042a64dc1b2d0bbca18ba84b3d055a4a85559f9eccb3` |
+
+Le binaire universel signé et celui extrait du PKG sont identiques
+(13 964 176 octets, SHA-256
+`9453a18c88f72b1c4e619eccb1a216614fd3b68568e6cce2c81c8473d2fd90c7`).
+Les deux archives ont été extraites. L’inventaire, les modes et
+l’identité des fichiers avec le ZIP soumis ont été confirmés. La recette
+textuelle `smoke` existante a réussi avec l’ARM64 extrait, réseau bloqué,
+`PATH` vide et données XDG synthétiques. Le binaire universel extrait du
+PKG affiche la même version sur ARM64.
+[Matrice et limites](COMPATIBILITY.md#snapshot-signe-p523a).

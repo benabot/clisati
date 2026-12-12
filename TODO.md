@@ -1,6 +1,6 @@
 # Backlog — Clisati V2
 
-**Mis à jour le 11 décembre 2026.** P3 est clôturée à `93e5760`. P4.1 a été
+**Mis à jour le 12 décembre 2026.** P3 est clôturée à `93e5760`. P4.1 a été
 acceptée, intégrée et publiée sur `dev` à `d366138`. P4.2 a été
 acceptée, intégrée et publiée sur `dev` à `af762ba`. Le correctif de
 reset (S1) a été accepté, intégré et publié sur `dev` à `317d1db`.
@@ -15,10 +15,9 @@ P4 et la transition Clisati sont clôturées. P5.0 est intégrée et publiée
 sur `dev` à `4ba82ab`. P5.1 est acceptée, intégrée et publiée sur `dev`
 à `e6334c4` et `13a1019`. P5.1.1 est acceptée localement, intégrée et
 publiée sur `dev` à `cae098d`. P5.2.1 est acceptée, intégrée et
-publiée sur `dev` à `c018b74`. P5.2.2 est acceptée techniquement,
-intégrée et publiée sur `dev` à `6764150`. La clôture documentaire
-attend sa publication sous la nouvelle protection. P5.2.3 est la
-prochaine mission.
+publiée sur `dev` à `c018b74`. P5.2.2 est définitivement clôturée.
+Le lot technique est publié à `6764150` et sa clôture à `8fb7371` sur `dev`.
+[Preuves finales](docs/RELEASE.md#cloture-p522).
 [Validation bilingue](docs/P34_BILINGUAL_VALIDATION.md) ·
 [Rapport P4.1](docs/P41_LEGACY_REFERENCES.md) ·
 [Rapport P4.2](docs/P42_RELEASE_CONSISTENCY.md).
@@ -356,7 +355,7 @@ de préparation déjà réalisées.
 | Moment | Travaux et conditions |
 | --- | --- |
 | Préparation commune | Mettre en œuvre la licence MIT choisie et qualifier les cibles de distribution, auditer les références V1, inventorier les textes et concevoir la localisation. |
-| Ordre des prochains lots | Publier la [clôture documentaire P5.2.2](#p522-ci) sous les nouvelles protections, puis traiter P5.2.3. |
+| Ordre des prochains lots | Traiter P5.2.3b après l’acceptation locale de P5.2.3a, puis converger avec P5.3 pour la candidate. |
 | Version candidate | Publier la prérelease obligatoire `v1.0.0-rc.1` à la convergence de P5.2 et P5.3. Qualifier les artefacts et canaux réels avant la stable. |
 | Lancement | La release publique bilingue exige traductions et recettes validées, binaires et installateurs vérifiés, validation de [P5.1.1](#p511-shell-independence), README fidèle, Pages et Wiki EN/FR, licence et contribution. Les annonces suivent un essai complet de découverte, d’installation et de première séance. La [publication officielle P6.6](#p66-publication-officielle) et la communication requièrent une autorisation explicite. P7 est optionnel après la première release. |
 
@@ -657,30 +656,31 @@ P5 prépare la distribution de Clisati après la clôture de P4.
     `cae098d`. Quatre archives et checksums vérifiés. Parcours du binaire
     macOS ARM64 extrait réussi sous confinement. Acceptée, intégrée et
     publiée sur `dev` à `c018b74`. [Preuves](docs/RELEASE.md).
-  - [ ] <a id="p522-ci"></a> **P5.2.2 — GitHub Actions, CI multiplateforme et contrôles de publication.**
-    - [x] Acceptation technique, neuf jobs réussis sur la branche temporaire,
-      intégration à `6764150` et dix jobs réussis sur `dev` avec attestation.
-      [Preuves](docs/RELEASE.md#qualification-p522).
-    - [ ] Publier la clôture documentaire lors de la première intégration
-      soumise aux [neuf checks obligatoires](docs/DECISIONS.md#protections-p522).
-      [Procédure Git](AGENTS.md#integration-protegee).
+  - [x] <a id="p522-ci"></a> **P5.2.2 — GitHub Actions, CI multiplateforme et contrôles de publication.**
+    Lot technique publié à `6764150`, clôture définitive sur `dev` à
+    `8fb7371` avec dix jobs réussis et attestation des quatre archives.
+    [Preuves finales](docs/RELEASE.md#cloture-p522).
   - [ ] **P5.2.3 — Signature Apple, notarisation et PKG universel.**
-    Vérifier les identités Developer ID Application et Developer ID
-    Installer. Signer les binaires ARM64/AMD64 avec Hardened Runtime
-    lorsque applicable. Produire et signer le `.pkg` universel avec
-    `LICENSE` et `THIRD_PARTY_NOTICES.md`, notariser avec `notarytool`,
-    joindre le ticket avec `stapler` et vérifier signatures et Gatekeeper.
-    Intégrer le processus à GitHub Actions et GoReleaser. Conserver les
-    certificats privés, clés et identifiants de notarisation hors de Git.
+    - [x] **P5.2.3a — Chaîne locale.** Acceptée localement sans réserve
+      bloquante le 12 décembre 2026.
+      [Acceptation et réserves](docs/DECISIONS.md#acceptation-p523a) ·
+      [Procédure et preuves](docs/RELEASE.md#p523a-apple).
+    - [ ] **P5.2.3b — Automatisation sécurisée de la signature et de la
+      notarisation Apple dans GitHub Actions.** Prochaine mission.
+      Intégrer le processus à GoReleaser et GitHub Actions. Conserver les
+      clés privées et les identifiants d’authentification hors de Git.
+      La qualification de la candidate converge avec P5.3.
 - [ ] **P5.3 — Installation.** Préparer le tap Homebrew et choisir formule
   ou Cask en vérifiant l'outillage retenu. Vérifier le chemin du module,
   le versionnement et l'installation distante avec `go install` avant
   de l'annoncer. Tester sur les cibles annoncées l'installation, la
   vérification d'intégrité, l'aide, la TUI et le premier entraînement
   hors ligne, ainsi que la mise à jour et la désinstallation. Valider le
-  parcours `.pkg` sur macOS en vérifiant la préservation des données
-  utilisateur pour ces trois opérations. Préparer un canal Homebrew de
-  test distinct si nécessaire pour qualifier la candidate.
+  parcours `.pkg` sur macOS en vérifiant l’installation, la réinstallation,
+  la mise à jour, la désinstallation et la préservation des données utilisateur.
+  Vérifier la première ouverture sous quarantaine sur un système propre et
+  la coexistence avec Homebrew. Préparer un canal Homebrew de test distinct
+  si nécessaire pour qualifier la candidate.
 - [ ] **P5.4 — Paquets Debian, complément.** Définir la matrice `.deb`,
   produire et tester les paquets de release installés depuis un fichier
   local. La distribution par un dépôt APT reste différée.

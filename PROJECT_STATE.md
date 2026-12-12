@@ -1,6 +1,6 @@
 # État du projet — Clisati
 
-**État constaté le 11 décembre 2026. P3 est clôturée.** Le mainteneur a
+**État constaté le 12 décembre 2026. P3 est clôturée.** Le mainteneur a
 accepté le corpus bilingue P3.3, la validation automatisée P3.4 et leurs
 limites. Il a intégré P3.4 par fast-forward dans `dev` et l’a publié à
 `93e5760`. Après intégration, il a confirmé la réussite de `go test ./...`,
@@ -388,12 +388,33 @@ snapshots couvrent macOS et Linux ARM64/AMD64.
 [Preuves distantes](docs/RELEASE.md#qualification-p522) ·
 [Matrice et périmètre](docs/COMPATIBILITY.md#p522-native).
 
-La clôture documentaire attend sa publication dans `dev`. Elle sera
-la première intégration sous la règle des neuf checks obligatoires
-sur le SHA exact. La prochaine mission est P5.2.3, signature Apple,
-notarisation et PKG universel.
-[Procédure Git](AGENTS.md#integration-protegee) ·
+La clôture définitive est publiée sur `dev` à
+`8fb7371dacb89cf855fb61cc3d5e0fbbef4e7fc5`. Les dix jobs ont réussi.
+Les deux premières tentatives du Snapshot ont été annulées faute de
+runner macOS ARM64 disponible. La troisième a réussi et attesté les
+quatre archives.
+[Clôture et preuves](docs/RELEASE.md#cloture-p522) ·
 [Protections et réserves](docs/DECISIONS.md#protections-p522).
+
+## P5.2.3a — Acceptée localement le 12 décembre 2026
+
+Sur macOS ARM64 27.2.1, le snapshot `0.0.0-snapshot.8fb7371dacb89cf855fb61cc3d5e0fbbef4e7fc5-dirty`
+a produit deux archives macOS signées et un PKG universel signé. Apple a
+accepté le ZIP contenant les deux Mach-O et le PKG final. Le ticket du
+PKG est joint et validé. Gatekeeper accepte le PKG en mode installation.
+Le parcours version, aide, corpus, séance et persistance sur l’exécutable
+ARM64 extrait a réussi avec réseau bloqué, `PATH` vide et données de test.
+Le PKG a été inspecté et son binaire lancé après extraction.
+Le mainteneur accepte le lot local sans réserve bloquante, y compris les
+choix de construction et d’installation du PKG.
+[Acceptation et réserves](docs/DECISIONS.md#acceptation-p523a) ·
+[Preuves locales](docs/RELEASE.md#preuves-p523a) ·
+[Limites par cible](docs/COMPATIBILITY.md#snapshot-signe-p523a).
+
+La prochaine mission est P5.2.3b, l’automatisation sécurisée de la
+signature et de la notarisation Apple dans GitHub Actions. P5.3 qualifie
+l’installation, la réinstallation, la mise à jour, la désinstallation et
+la coexistence avec Homebrew.
 
 ## Historique des jalons P0 à P2
 
