@@ -515,7 +515,7 @@ le tar macOS local. Sur Linux, la fixture adapte les options au tar GNU.
 | --- | --- |
 | SEC-01 | Avant, trois appels interrompus, zéro appel au faux trousseau. Après, erreurs persistantes sur chacun des trois fichiers, suppression du trousseau, restauration et erreurs simultanées. Reprise, idempotence et échec propagé. |
 | SEC-02 | Manifeste de v2.20.6 vérifié hors ligne avec Sigstore 4.6.0 et identité exacte. SHA-256 de l’archive officielle conforme. ELF x86-64 extrait et module v2.20.6 inspecté avec `go version -m`, sans exécution Linux. Tests d’archive conforme, altérée, empreinte absente ou invalide, réseau indisponible et mauvaise version. Aucune exécution simulée avant intégrité. |
-| SEC-03 | Jobs exclusifs et refus du gestionnaire privé même avec cinq valeurs synthétiques. Avance de dev simulée avant signature et avant soumission. La résolution tardive du SHA a été observée sur GitHub, avec un arrêt ultérieur faute de Go. |
+| SEC-03 | Jobs exclusifs et refus du gestionnaire privé même avec cinq valeurs synthétiques. Avance de dev simulée avant signature et avant soumission. La prévalidation distante complète a été acceptée sur `2e191be` avec les réserves documentées ci-dessous. |
 | SEC-04 | Avant, référence et SHA de workflow incohérents acceptés. Après, refus du mauvais fichier, de la mauvaise branche, du SHA divergent et des valeurs absentes. |
 | SEC-05 | Avant, `./bin/._fixture` et notice déplacée acceptés par le filtre. Après, refus de ces cas, doublons, modes, propriétaires, liens, scripts et composant supplémentaire. Produit non signé construit et développé sur macOS avec huit chemins et sept entrées de métadonnées BOM sans fichiers supplémentaires extraits. |
 | SEC-06 | Vérification structurelle du nom provisoire, de la dépendance de l’attestation au succès de la matrice et du résumé final après attestation. Les échecs ARM64 et Intel se propagent dans les deux parcours simulés. |
@@ -529,9 +529,15 @@ Le test structurel de préparation de Go échouait sur les trois définitions
 de jobs macOS avant la correction. Après l’ajout de Go 1.27.5, 25 tests Apple,
 4 tests du release guard, actionlint 1.7.12 et `git diff --check HEAD` passent.
 
-La [recette distante](RELEASE.md#p523b-mainteneur) doit encore confirmer la
-prévalidation complète sur un nouveau SHA. La campagne avec les identités
-Apple doit éprouver les ACL et le
+La [prévalidation distante terminée le 12 décembre](RELEASE.md#p523b-prevalidation-acceptee)
+a confirmé Go 1.27.5, Xcode 27.2 (27B52), `notarytool`, `stapler`, la
+confirmation tardive du SHA et l’intégrité des archives. Le rerun a vérifié
+le comportement combiné après retrait des trois variables. Le numéro de
+tentative seul, la confirmation absente ou divergente et l’avance de `dev`
+restent couverts en local. Le mainteneur a accepté ce périmètre et clôturé SEC-03.
+
+La [campagne avec les identités Apple](RELEASE.md#p523b-mainteneur) doit
+éprouver les ACL et le
 nettoyage réel, les deux identités G2, le rôle de la clé d’équipe, les
 horodatages, les journaux Apple, les tickets et Gatekeeper. Vérifier les
 archives et le PKG extrait sur ARM64 et Intel natifs, avec témoins IPv4/IPv6,

@@ -1336,3 +1336,20 @@ distincte. Pour les campagnes espacées, envisager aussi la révocation de
 la clé dédiée. Son rôle Developer sur toutes les apps doit encore être
 accepté explicitement. [Recette mainteneur](RELEASE.md#p523b-mainteneur) ·
 [Preuves locales et limites](COMPATIBILITY.md#apple-ci-tests).
+
+### 2026-12-12 — P5.2.3b, prévalidation distante acceptée
+
+Le mainteneur accepte la
+[prévalidation sans secrets sur `2e191be`](RELEASE.md#p523b-prevalidation-acceptee)
+et clôture SEC-03. La tentative 1 a confirmé l’approbation du job protégé,
+la confirmation tardive du SHA et les contrôles de `prevalidate`. La
+tentative 2 a ignoré tous les jobs après retrait des trois variables.
+Ce résultat couvre les gardes combinés au repos. Le numéro de tentative
+isolé, les confirmations absente ou divergente et l’avance de `dev`
+pendant l’attente restent couverts localement.
+
+La prochaine qualification portera sur le SHA issu du commit de clôture
+documentaire. P5.2.3b reste ouverte jusqu’à la qualification avec les
+identités Apple, aux deux qualifications natives et à l’attestation des
+trois artefacts finaux. Les réserves de P5.3 et de la première candidate
+demeurent.

@@ -572,8 +572,40 @@ La correction locale installe Go 1.27.5 avec `actions/setup-go` v7.1.0,
 épinglée par SHA complet et avec le cache désactivé, dans `prevalidate`,
 `sign` et les deux entrées macOS de `qualify`. Chaque job vérifie
 `go env GOVERSION` avant la lecture des métadonnées par `go version -m -json`.
-SEC-03 reste ouvert jusqu’à la réussite de la prévalidation sur un nouveau SHA.
 [Résultats locaux](COMPATIBILITY.md#apple-ci-tests).
+
+<a id="p523b-prevalidation-acceptee"></a>
+
+### Prévalidation distante acceptée le 12 décembre 2026
+
+La correction Go est intégrée par fast-forward dans `dev` à
+`2e191be0110203040e775f04aa6c374c538f74fb`. Le mainteneur accepte la prévalidation
+sans secrets sur ce SHA et clôture SEC-03 dans le périmètre ci-dessous.
+
+- Les neuf checks de la branche temporaire ont réussi.
+  [CI](https://github.com/benabot/clisati/actions/runs/48989510256) ·
+  [Snapshot](https://github.com/benabot/clisati/actions/runs/48989510181).
+- Les dix jobs ordinaires sur `dev` ont réussi.
+  [CI](https://github.com/benabot/clisati/actions/runs/48990024360) ·
+  [Snapshot avec attestation](https://github.com/benabot/clisati/actions/runs/48990024355).
+- La première tentative Apple a réussi dans `build` et `prevalidate`.
+  Le job approuvé a confirmé Go 1.27.5, Xcode 27.2 (27B52), la présence de
+  `notarytool` et `stapler`, la confirmation tardive du SHA et l’intégrité
+  des archives. Le résumé **PREVALIDATION SANS SECRETS** a été produit.
+  `sign`, `qualify` et `attest` ont été ignorés.
+  [Tentative 1](https://github.com/benabot/clisati/actions/runs/48990024353/attempts/1).
+- Après retrait de `APPLE_SIGNING_MODE`, `APPLE_SIGNING_APPROVED_SHA` et
+  `APPLE_SIGNING_CONFIRMED_SHA`, la tentative 2 a ignoré tous les jobs.
+  Le résultat couvre conjointement les gardes à l’état de repos et le
+  numéro de tentative. L’effet du numéro seul reste couvert localement.
+  [Tentative 2](https://github.com/benabot/clisati/actions/runs/48990024353/attempts/2).
+
+Les refus pour confirmation absente ou divergente et avance de `dev`
+pendant l’attente restent des résultats de tests locaux. Le mainteneur
+accepte SEC-03 avec ces réserves. `apple-signing` reste protégé et aucun
+secret Apple n’a été introduit. P5.2.3b reste ouverte jusqu’à la qualification
+avec les identités Apple, aux deux qualifications natives et à l’attestation
+des trois artefacts finaux.
 
 ### Architecture du workflow
 
@@ -774,7 +806,11 @@ Aucune exception générale pour un préfixe `._`.
    autre approbateur. Vérifier la configuration enregistrée avant de continuer.
    [Gestion des environnements](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) ·
    [Portée des règles](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments).
-#### Prévalidation obligatoire avant tout export
+#### Prévalidation sans secrets, étape acceptée
+
+Pour la première campagne, cette étape est acquise sur le
+[SHA de prévalidation accepté](#p523b-prevalidation-acceptee).
+Les scénarios ci-dessous documentent les contrôles et les réserves.
 
 **Au repos** conserver l’environnement protégé et les variables publiques
 de configuration. Aucun déploiement en attente, aucun des cinq secrets,
@@ -814,15 +850,10 @@ les versions du runner et la cause exacte de tout échec. Appliquer la fermeture
 de l’étape 10 même en échec. Une confirmation qui ne se résout pas comme prévu
 interdit le passage aux clés. Ne pas déplacer la confirmation au niveau dépôt.
 
-Le parcours nominal demande **deux campagnes autorisées sur deux SHA distincts**,
-une prévalidation positive et, après acceptation, une signature. Pour la recette
-des scénarios 2, 3 et 4, prévoir trois campagnes sans secrets sur trois vrais
-SHA, puis une privée. Le scénario 5 ajoute une campagne sans clés seulement
-si possible et T peut servir au scénario 1. Le scénario 6 réutilise un run.
-Échelonner les refus sur des intégrations utiles, sans commit vide, réécriture,
-modification factice ni suppression de check. Terminer les essais sans clés
-et faire accepter les preuves avant la campagne privée. Un compte rendu
-réel de prévalidation peut constituer le prochain changement utile.
+La prévalidation positive constitue la première des deux campagnes nominales.
+La campagne privée utilisera le nouveau SHA issu du commit de cette clôture
+documentaire, après les neuf checks sur ce SHA. Les scénarios négatifs couverts
+localement restent consignés comme réserves de l’acceptation.
 
 #### Campagne privée sur un nouveau SHA revu
 

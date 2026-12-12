@@ -417,7 +417,7 @@ jobs réussis sur `dev` à `6b64060de2bfbf1d7939874272f45f8f72517c8e`.
 [Snapshot](https://github.com/benabot/clisati/actions/runs/48972852257) ·
 [Attestation des quatre archives ordinaires](https://github.com/benabot/clisati/attestations/80254829).
 
-## P5.2.3b — Lot intégré, prévalidation à reprendre
+## P5.2.3b — Prévalidation acceptée, qualification Apple en attente
 
 La revue indépendante du 12 décembre a conclu **ACCEPTABLE SOUS CONDITIONS**.
 Le mainteneur a accepté les corrections SEC-01 à SEC-07 et intégré le lot
@@ -434,12 +434,15 @@ ordinaire restent indépendants. Les cinq secrets seront temporaires.
 Le premier job `prevalidate` a attendu l’approbation de `apple-signing` et
 reçu le SHA de confirmation renseigné pendant l’attente. Il s’est arrêté
 avec le code 127, car Go était absent du `PATH` de `xcode-27`. La correction
-locale prépare explicitement Go 1.27.5 dans `prevalidate`, `sign` et la matrice
-`qualify`. Les [25 tests Apple](docs/COMPATIBILITY.md#apple-ci-tests) passent.
-SEC-03 reste ouvert jusqu’à la réussite de la
-[prévalidation GitHub sans secrets sur un nouveau SHA](docs/RELEASE.md#p523b-mainteneur).
-Avant la campagne privée, exiger un accord sur la portée de la clé Developer
-sur toutes les applications du compte.
+intégrée à `2e191be` prépare Go 1.27.5 dans `prevalidate`, `sign` et la
+matrice `qualify`. Le 12 décembre, le mainteneur a accepté la
+[prévalidation distante sans secrets](docs/RELEASE.md#p523b-prevalidation-acceptee)
+et clôturé SEC-03 avec les réserves sur les refus testés localement.
+
+P5.2.3b reste ouverte. La campagne privée utilisera le SHA issu du commit
+de cette clôture documentaire. Elle exige l’accord sur la portée de la clé
+Developer, la qualification avec les identités Apple, les deux qualifications
+natives et l’attestation des trois artefacts finaux.
 P5.3 qualifie
 l’installation, la réinstallation, la mise à jour, la désinstallation et
 la coexistence avec Homebrew.

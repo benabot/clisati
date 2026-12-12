@@ -19,9 +19,10 @@ publiée sur `dev` à `c018b74`. P5.2.2 est définitivement clôturée.
 Le lot technique est publié à `6764150` et sa clôture à `8fb7371` sur `dev`.
 [Preuves finales](docs/RELEASE.md#cloture-p522).
 P5.2.3a est clôturée sur `dev` à `6b64060`. Les corrections SEC-01 à SEC-07
-de P5.2.3b sont intégrées à `3f5e0ad`. La confirmation tardive du SHA a été
-observée lors du premier run. Une nouvelle prévalidation sans secrets doit
-qualifier la correction locale de Go avant la campagne avec les identités Apple.
+de P5.2.3b sont intégrées à `3f5e0ad`. La prévalidation sans secrets est
+acceptée sur `2e191be` et SEC-03 est clôturé avec les
+[réserves documentées](docs/RELEASE.md#p523b-prevalidation-acceptee).
+La qualification avec les identités Apple reste à faire.
 [Validation bilingue](docs/P34_BILINGUAL_VALIDATION.md) ·
 [Rapport P4.1](docs/P41_LEGACY_REFERENCES.md) ·
 [Rapport P4.2](docs/P42_RELEASE_CONSISTENCY.md).
@@ -678,11 +679,11 @@ P5 prépare la distribution de Clisati après la clôture de P4.
         temporaire et dix jobs ordinaires réussis sur `dev`.
       - [x] Première approbation sans secrets et résolution tardive du SHA confirmée.
         [Prévalidation interrompue faute de Go](docs/RELEASE.md#p523b-premiere-prevalidation).
-      - [x] Préparation explicite de Go 1.27.5 dans les jobs Apple macOS,
-        validée localement.
-      - [ ] SEC-03, [recette distante sans secrets](docs/RELEASE.md#p523b-mainteneur)
-        sur un nouveau SHA après neuf checks. Exiger la réussite complète de
-        `prevalidate` et poursuivre les essais d’autorisation prévus.
+      - [x] Correction Go intégrée à `2e191be`, avec neuf checks sur la branche
+        temporaire et dix jobs ordinaires réussis sur `dev`.
+      - [x] SEC-03 clôturé le 12 décembre après la
+        [prévalidation distante sans secrets](docs/RELEASE.md#p523b-prevalidation-acceptee).
+        Les refus testés uniquement en local restent consignés comme réserves.
       - [ ] Accepter explicitement la portée de la clé d’équipe Developer
         sur toutes les apps avant la campagne privée sur un autre SHA.
       - [ ] [Qualification réelle](docs/RELEASE.md#p523b-mainteneur) du SHA
