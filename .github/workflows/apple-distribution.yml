@@ -1,0 +1,301 @@
+name: Apple snapshot qualification
+
+on:
+  push:
+    branches: [dev]
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  GOTOOLCHAIN: local
+  GOWORK: 'off'
+  GOENV: 'off'
+  GOFLAGS: -mod=readonly
+  APPLE_APPLICATION_CERT_SHA1: ${{ vars.APPLE_APPLICATION_CERT_SHA1 }}
+  APPLE_INSTALLER_CERT_SHA1: ${{ vars.APPLE_INSTALLER_CERT_SHA1 }}
+  APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+
+jobs:
+  build:
+    if: >-
+      github.repository == 'benabot/clisati' && !github.event.repository.fork &&
+      github.event_name == 'push' && github.ref == 'refs/heads/dev' && github.ref_protected &&
+      !github.event.deleted && !github.event.forced && github.run_attempt == '1' &&
+      github.event.after == github.sha && vars.APPLE_SIGNING_APPROVED_SHA == github.sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      mode: ${{ steps.verify.outputs.mode }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+      fingerprint: ${{ steps.verify.outputs.fingerprint }}
+    env:
+      MODE: ${{ vars.APPLE_SIGNING_MODE }}
+      APPROVED: ${{ vars.APPLE_SIGNING_APPROVED_SHA }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 -B .github/scripts/apple_ci.py guard
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - name: Verify the pinned GoReleaser archive before extraction
+        run: python3 -B .github/scripts/apple_ci.py install
+      - name: Produce and verify the clean snapshot
+        id: verify
+        run: |
+          test "$(go env GOVERSION)" = go1.27.5
+          tool="$RUNNER_TEMP/apple-tools/goreleaser"
+          python3 -B .github/scripts/apple_ci.py guard
+          "$tool" check
+          "$tool" release --snapshot
+          python3 -B .github/scripts/apple_ci.py guard
+          python3 -B .github/scripts/snapshot.py dist "$GITHUB_SHA" --go 1.27.5
+          mkdir "$RUNNER_TEMP/unsigned"
+          cp dist/clisati_0.0.0-snapshot."$GITHUB_SHA"_darwin_{arm64,amd64}.tar.gz "$RUNNER_TEMP/unsigned/"
+          python3 -B .github/scripts/apple_ci.py unsigned
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apple-inputs-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/unsigned/clisati_0.0.0-snapshot.${{ github.sha }}_darwin_arm64.tar.gz
+            ${{ runner.temp }}/unsigned/clisati_0.0.0-snapshot.${{ github.sha }}_darwin_amd64.tar.gz
+          if-no-files-found: error
+          retention-days: 2
+          compression-level: 0
+
+  prevalidate:
+    needs: build
+    if: >-
+      github.run_attempt == '1' && github.event_name == 'push' && github.ref == 'refs/heads/dev' &&
+      github.repository == 'benabot/clisati' && vars.APPLE_SIGNING_APPROVED_SHA == github.sha &&
+      needs.build.outputs.mode == 'prevalidate' && vars.APPLE_SIGNING_MODE == 'prevalidate' &&
+      needs.build.outputs.artifact != '' && needs.build.outputs.fingerprint != ''
+    environment: apple-signing
+    concurrency:
+      group: clisati-apple-signing
+      cancel-in-progress: false
+    runs-on: xcode-27
+    timeout-minutes: 55
+    permissions:
+      contents: read
+    env:
+      MODE: ${{ needs.build.outputs.mode }}
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      APPLE_NOTARY_KEY_ID: ${{ vars.APPLE_NOTARY_KEY_ID }}
+      APPLE_NOTARY_ISSUER_ID: ${{ vars.APPLE_NOTARY_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          path: ${{ runner.temp }}/unsigned
+          digest-mismatch: error
+      - name: Recheck approval, tip, tools and unsigned binaries before credentials
+        env:
+          APPROVED: ${{ vars.APPLE_SIGNING_APPROVED_SHA }}
+          CONFIRMED: ${{ vars.APPLE_SIGNING_CONFIRMED_SHA }}
+          EXPECTED: ${{ needs.build.outputs.fingerprint }}
+        run: |
+          umask 077
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$RUNNER_ARCH" = ARM64
+          sw_vers
+          xcodebuild -version
+          go version
+          test "$(xcodebuild -version)" = $'Xcode 27.2\nBuild version 27B52'
+          xcrun --find notarytool
+          xcrun --find stapler
+          python3 -B .github/scripts/apple_ci.py prepare
+      - name: Record prevalidation only
+        run: |
+          echo "## PREVALIDATION SANS SECRETS" >> "$GITHUB_STEP_SUMMARY"
+          echo "SHA $GITHUB_SHA · run $GITHUB_RUN_ID · aucune signature, notarisation ou attestation Apple" >> "$GITHUB_STEP_SUMMARY"
+
+  sign:
+    needs: build
+    if: >-
+      github.run_attempt == '1' && github.event_name == 'push' && github.ref == 'refs/heads/dev' &&
+      github.repository == 'benabot/clisati' && vars.APPLE_SIGNING_APPROVED_SHA == github.sha &&
+      needs.build.outputs.mode == 'sign' && vars.APPLE_SIGNING_MODE == 'sign' &&
+      needs.build.outputs.artifact != '' && needs.build.outputs.fingerprint != ''
+    environment: apple-signing
+    concurrency:
+      group: clisati-apple-signing
+      cancel-in-progress: false
+    runs-on: xcode-27
+    timeout-minutes: 55
+    permissions:
+      contents: read
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+      fingerprint: ${{ steps.verify.outputs.fingerprint }}
+      manifest: ${{ steps.verify.outputs.manifest }}
+    env:
+      MODE: ${{ needs.build.outputs.mode }}
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      APPLE_NOTARY_KEY_ID: ${{ vars.APPLE_NOTARY_KEY_ID }}
+      APPLE_NOTARY_ISSUER_ID: ${{ vars.APPLE_NOTARY_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          path: ${{ runner.temp }}/unsigned
+          digest-mismatch: error
+      - name: Recheck approval, tip, tools and unsigned binaries before credentials
+        env:
+          APPROVED: ${{ vars.APPLE_SIGNING_APPROVED_SHA }}
+          CONFIRMED: ${{ vars.APPLE_SIGNING_CONFIRMED_SHA }}
+          EXPECTED: ${{ needs.build.outputs.fingerprint }}
+        run: |
+          umask 077
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$RUNNER_ARCH" = ARM64
+          sw_vers
+          xcodebuild -version
+          go version
+          test "$(xcodebuild -version)" = $'Xcode 27.2\nBuild version 27B52'
+          xcrun --find notarytool
+          xcrun --find stapler
+          python3 -B .github/scripts/apple_ci.py prepare
+      - name: Sign thin and universal executables and installer
+        timeout-minutes: 10
+        env:
+          APPLE_APPLICATION_P12_BASE64: ${{ secrets.APPLE_APPLICATION_P12_BASE64 }}
+          APPLE_APPLICATION_P12_PASSWORD: ${{ secrets.APPLE_APPLICATION_P12_PASSWORD }}
+          APPLE_INSTALLER_P12_BASE64: ${{ secrets.APPLE_INSTALLER_P12_BASE64 }}
+          APPLE_INSTALLER_P12_PASSWORD: ${{ secrets.APPLE_INSTALLER_P12_PASSWORD }}
+        run: |
+          set +x
+          trap '/usr/bin/python3 -I -B .github/scripts/apple_runner.py cleanup' EXIT
+          /usr/bin/python3 -I -B .github/scripts/apple_runner.py sign
+      - name: Refresh authorization and dev before notarization
+        env:
+          APPROVED: ${{ vars.APPLE_SIGNING_APPROVED_SHA }}
+          CONFIRMED: ${{ vars.APPLE_SIGNING_CONFIRMED_SHA }}
+        run: python3 -B .github/scripts/apple_ci.py recheck
+      - name: Notarize both submissions and staple only the installer
+        timeout-minutes: 39
+        env:
+          APPLE_NOTARY_API_KEY_BASE64: ${{ secrets.APPLE_NOTARY_API_KEY_BASE64 }}
+        run: |
+          set +x
+          trap '/usr/bin/python3 -I -B .github/scripts/apple_runner.py cleanup' EXIT
+          /usr/bin/python3 -I -B .github/scripts/apple_runner.py notarize
+      - name: Remove credentials and restore keychain search list
+        if: always()
+        run: /usr/bin/python3 -I -B .github/scripts/apple_runner.py cleanup
+      - name: Check final manifest and sanitized ticket evidence
+        id: verify
+        run: |
+          cd "$RUNNER_TEMP/apple"
+          cp tickets.json final/
+          python3 -B "$GITHUB_WORKSPACE/.github/scripts/apple_ci.py" signed
+          shasum -a 256 final/checksums.txt | awk '{ print "manifest=" $1 }' >> "$GITHUB_OUTPUT"
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apple-pending-qualification-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/apple/final/clisati_0.0.0-snapshot.${{ github.sha }}_darwin_arm64.tar.gz
+            ${{ runner.temp }}/apple/final/clisati_0.0.0-snapshot.${{ github.sha }}_darwin_amd64.tar.gz
+            ${{ runner.temp }}/apple/final/clisati_0.0.0-snapshot.${{ github.sha }}_darwin_universal.pkg
+            ${{ runner.temp }}/apple/final/checksums.txt
+            ${{ runner.temp }}/apple/final/tickets.json
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+
+  qualify:
+    needs: sign
+    if: needs.sign.outputs.artifact != '' && needs.sign.outputs.fingerprint != ''
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: darwin_arm64
+            runner: macos-15
+          - target: darwin_amd64
+            runner: macos-15-intel
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.sign.outputs.artifact }}
+          path: ${{ runner.temp }}/final
+          digest-mismatch: error
+      - name: Check tickets, Gatekeeper, native execution and offline operation
+        env:
+          TARGET: ${{ matrix.target }}
+          EXPECTED: ${{ needs.sign.outputs.fingerprint }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 -B .github/scripts/apple_ci.py qualify
+
+  attest:
+    needs: [build, sign, qualify]
+    if: success() && needs.build.outputs.mode == 'sign' && needs.qualify.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.sign.outputs.artifact }}
+          path: ${{ runner.temp }}/final
+          digest-mismatch: error
+      - name: Recheck exactly three subjects without checkout
+        env:
+          MANIFEST: ${{ needs.sign.outputs.manifest }}
+        run: |
+          cd "$RUNNER_TEMP/final"
+          test "$(sha256sum checksums.txt | cut -d' ' -f1)" = "$MANIFEST"
+          sha256sum --strict -c checksums.txt
+          sha256sum clisati_0.0.0-snapshot."$GITHUB_SHA"_darwin_{arm64.tar.gz,amd64.tar.gz,universal.pkg} > ../subjects
+          diff -u <(sort checksums.txt) <(sort ../subjects)
+      - id: provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-checksums: ${{ runner.temp }}/final/checksums.txt
+      - name: Record qualification
+        env:
+          INPUT_ID: ${{ needs.build.outputs.artifact }}
+          FINAL_ID: ${{ needs.sign.outputs.artifact }}
+          ATTESTATION: ${{ steps.provenance.outputs.attestation-url }}
+        run: |
+          cd "$RUNNER_TEMP/final"
+          test -n "$ATTESTATION"
+          {
+            echo "SHA $GITHUB_SHA · run $GITHUB_RUN_ID · attempt $GITHUB_RUN_ATTEMPT"
+            echo "Artifacts $INPUT_ID → $FINAL_ID · $ATTESTATION"
+            echo '~~~'
+            cat checksums.txt tickets.json
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"

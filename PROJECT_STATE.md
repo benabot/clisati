@@ -396,7 +396,7 @@ quatre archives.
 [Clôture et preuves](docs/RELEASE.md#cloture-p522) ·
 [Protections et réserves](docs/DECISIONS.md#protections-p522).
 
-## P5.2.3a — Acceptée localement le 12 décembre 2026
+## P5.2.3a — Acceptée, intégrée et publiée le 12 décembre 2026
 
 Sur macOS ARM64 27.2.1, le snapshot `0.0.0-snapshot.8fb7371dacb89cf855fb61cc3d5e0fbbef4e7fc5-dirty`
 a produit deux archives macOS signées et un PKG universel signé. Apple a
@@ -411,8 +411,31 @@ choix de construction et d’installation du PKG.
 [Preuves locales](docs/RELEASE.md#preuves-p523a) ·
 [Limites par cible](docs/COMPATIBILITY.md#snapshot-signe-p523a).
 
-La prochaine mission est P5.2.3b, l’automatisation sécurisée de la
-signature et de la notarisation Apple dans GitHub Actions. P5.3 qualifie
+Le mainteneur confirme neuf checks sur la branche de travail puis dix
+jobs réussis sur `dev` à `6b64060de2bfbf1d7939874272f45f8f72517c8e`.
+[CI](https://github.com/benabot/clisati/actions/runs/48972852264) ·
+[Snapshot](https://github.com/benabot/clisati/actions/runs/48972852257) ·
+[Attestation des quatre archives ordinaires](https://github.com/benabot/clisati/attestations/80254829).
+
+## P5.2.3b — Implémentation locale, qualification distante en attente
+
+La revue indépendante du 12 décembre a conclu **ACCEPTABLE SOUS CONDITIONS**.
+Le mainteneur a accepté ce verdict et autorisé les corrections SEC-01 à SEC-07.
+Sur `build/p523-apple-ci`, elles sont implémentées localement. Les
+[24 tests Apple synthétiques et contrôles ciblés](docs/COMPATIBILITY.md#apple-ci-tests)
+ont réussi. P5.2.3b reste ouverte. Aucun environnement configuré par ce lot,
+aucune clé chargée et aucune opération privée ou attestation Apple distante.
+
+Le build sans clé vérifie GoReleaser, le SHA et le workflow avant de transmettre
+les entrées à un seul job protégé selon le mode. `prevalidate` s'arrête après
+les gardes. `sign` précède deux qualifications natives sans clés et une
+attestation de trois fichiers. Les neuf checks obligatoires et le Snapshot
+ordinaire restent indépendants. Les cinq secrets seront temporaires.
+
+Après acceptation des corrections, mener la [recette GitHub sans secrets](docs/RELEASE.md#p523b-mainteneur)
+pour SEC-03. Avant la campagne privée sur un nouveau SHA, exiger un accord
+sur la portée de la clé Developer sur toutes les applications du compte.
+P5.3 qualifie
 l’installation, la réinstallation, la mise à jour, la désinstallation et
 la coexistence avec Homebrew.
 

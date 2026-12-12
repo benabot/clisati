@@ -1267,3 +1267,72 @@ les propriétaires et les permissions.
 P5.2.3b, l’automatisation sécurisée de la signature et de la notarisation
 Apple dans GitHub Actions, est la prochaine mission.
 [Preuves de la validation locale](RELEASE.md#preuves-p523a).
+
+<a id="decision-p523b"></a>
+
+### 2026-12-12 — Clôture de P5.2.3a et proposition P5.2.3b
+
+Le mainteneur confirme la [clôture sur dev à `6b64060`](RELEASE.md#cloture-p523a).
+L’attestation 80254829 décrit le Snapshot ordinaire. Le lot Apple distant
+reste à accepter et à qualifier séparément.
+
+- Garder CI et Snapshot autonomes. Reconstruire sans clés dans un nouveau
+  workflow sur le SHA exact du push protégé `dev`. Cette solution supprime
+  le besoin de sélectionner des artefacts d’un autre run. La publication
+  reste hors du workflow. Aucun nouveau check imposé aux branches.
+- Croiser l’autorisation du dépôt, la confirmation propre à l’environnement,
+  le code revu, le SHA de l’événement, le checkout et la tête distante.
+  L’approbation du seul mainteneur reste une auto-approbation. Refuser les
+  reruns de signature et séparer les permissions OIDC du job Apple.
+- Utiliser une nouvelle clé API d’équipe Developer sous réserve d’acceptation
+  de sa portée sur toutes les apps. Séparer trousseau temporaire, accès
+  à la notarisation et vérification native sans clés. Garder la recette
+  locale indépendante. [Architecture et limites](RELEASE.md#p523b-apple).
+- [Jetons GitHub Apps du 2 octobre](https://github.blog/changelog/2026-10-02-stateless-github-app-installation-tokens-rolled-out/).
+  Le préfixe `ghs_` reste commun, la longueur habituelle passe de 40 à
+  environ 520 caractères. L’[en-tête de transition](https://github.blog/changelog/2026-05-15-github-app-installation-tokens-per-request-override-header/)
+  `X-GitHub-Stateless-S2S-Token` est déprécié depuis le 30 novembre.
+  L’inspection ciblée à `6b64060` des workflows, scripts et configuration
+  GoReleaser ne relève aucun traitement de jeton, en-tête d’authentification,
+  motif de détection ou masque à corriger. Les contrôles de longueur de SHA
+  visent Git et les certificats. Les actions gèrent le jeton opaque. Aucun
+  décodage, journal, PAT ou en-tête de transition ajouté.
+- Le [blocage par défaut du 2 décembre](https://blog.github.com/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2/)
+  renforce l’exclusion de `pull_request_target`. Aucune chaîne privilégiée
+  via `workflow_run`. Les [lockfiles disponibles depuis le 28 octobre](https://blog.github.com/changelog/2026-10-28-github-actions-workflow-lockfiles-are-generally-available/)
+  [couvrent aussi les dépendances transitives d’actions](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles).
+  Leur intérêt ne s’étend ni aux images ni aux outils téléchargés. Conserver
+  les six SHA complets revérifiés auprès des dépôts officiels sans migration
+  supplémentaire, dont [actions/attest v4.2.2](https://github.com/actions/attest/releases/tag/v4.2.2).
+
+### 2026-12-12 — P5.2.3b, corrections après revue indépendante
+
+Le mainteneur accepte le verdict **ACCEPTABLE SOUS CONDITIONS** et autorise
+les sept corrections. P5.2.3b demeure ouverte. Les choix suivants précisent
+la proposition initiale sans changer les protections ou la procédure locale.
+
+- SEC-01. Continuer chaque opération de nettoyage après une erreur, conserver
+  les données de restauration nécessaires et bloquer la notarisation.
+- SEC-02. Pour Apple uniquement, remplacer l’action GoReleaser par le contrôle
+  obligatoire du SHA-256 de l’archive OSS avant extraction. Authentifier le
+  manifeste par Sigstore lors du choix de l’empreinte. Cinq actions distinctes
+  restent épinglées au SHA complet dans ce workflow.
+- SEC-03 et SEC-04. Deux jobs protégés mutuellement exclusifs. Le mode, le
+  chemin et le SHA du workflow s’ajoutent aux gardes. Contrôler à nouveau
+  `dev` avant import et soumissions. Les fenêtres de concurrence demeurent.
+  La résolution de la confirmation tardive exige une première campagne
+  sans secrets avant tout chargement de clés.
+- SEC-05. Exiger huit chemins et un seul composant Installer. N’admettre
+  dans le BOM que les métadonnées AppleDouble vides précisément délimitées
+  par la [procédure](RELEASE.md#p523b-apple).
+- SEC-06 et SEC-07. Marquer le transfert en attente de qualification,
+  tester séparément chaque soumission et chaque architecture. Exiger les deux
+  succès natifs, le succès du run et la vérification des trois sujets attestés.
+
+Au repos conserver les protections, aucune demande en attente, aucun mode,
+aucun SHA d’autorisation ni secret Apple. Retirer les cinq secrets après
+chaque campagne y compris en échec ou annulation. La révocation Apple est
+distincte. Pour les campagnes espacées, envisager aussi la révocation de
+la clé dédiée. Son rôle Developer sur toutes les apps doit encore être
+accepté explicitement. [Recette mainteneur](RELEASE.md#p523b-mainteneur) ·
+[Preuves locales et limites](COMPATIBILITY.md#apple-ci-tests).

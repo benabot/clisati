@@ -18,6 +18,9 @@ publiée sur `dev` à `cae098d`. P5.2.1 est acceptée, intégrée et
 publiée sur `dev` à `c018b74`. P5.2.2 est définitivement clôturée.
 Le lot technique est publié à `6764150` et sa clôture à `8fb7371` sur `dev`.
 [Preuves finales](docs/RELEASE.md#cloture-p522).
+P5.2.3a est clôturée sur `dev` à `6b64060`. P5.2.3b attend l’acceptation
+des corrections SEC-01 à SEC-07, la prévalidation distante sans secrets et
+la qualification avec les identités Apple.
 [Validation bilingue](docs/P34_BILINGUAL_VALIDATION.md) ·
 [Rapport P4.1](docs/P41_LEGACY_REFERENCES.md) ·
 [Rapport P4.2](docs/P42_RELEASE_CONSISTENCY.md).
@@ -355,7 +358,7 @@ de préparation déjà réalisées.
 | Moment | Travaux et conditions |
 | --- | --- |
 | Préparation commune | Mettre en œuvre la licence MIT choisie et qualifier les cibles de distribution, auditer les références V1, inventorier les textes et concevoir la localisation. |
-| Ordre des prochains lots | Traiter P5.2.3b après l’acceptation locale de P5.2.3a, puis converger avec P5.3 pour la candidate. |
+| Ordre des prochains lots | Qualifier P5.2.3b sur GitHub Actions, puis converger avec P5.3 pour la candidate. |
 | Version candidate | Publier la prérelease obligatoire `v1.0.0-rc.1` à la convergence de P5.2 et P5.3. Qualifier les artefacts et canaux réels avant la stable. |
 | Lancement | La release publique bilingue exige traductions et recettes validées, binaires et installateurs vérifiés, validation de [P5.1.1](#p511-shell-independence), README fidèle, Pages et Wiki EN/FR, licence et contribution. Les annonces suivent un essai complet de découverte, d’installation et de première séance. La [publication officielle P6.6](#p66-publication-officielle) et la communication requièrent une autorisation explicite. P7 est optionnel après la première release. |
 
@@ -661,15 +664,25 @@ P5 prépare la distribution de Clisati après la clôture de P4.
     `8fb7371` avec dix jobs réussis et attestation des quatre archives.
     [Preuves finales](docs/RELEASE.md#cloture-p522).
   - [ ] **P5.2.3 — Signature Apple, notarisation et PKG universel.**
-    - [x] **P5.2.3a — Chaîne locale.** Acceptée localement sans réserve
-      bloquante le 12 décembre 2026.
+    - [x] **P5.2.3a — Chaîne locale.** Acceptée et publiée sur `dev`
+      le 12 décembre 2026 à `6b64060` après neuf puis dix jobs réussis.
+      [CI, Snapshot et attestation des quatre archives ordinaires](docs/RELEASE.md#cloture-p523a) ·
       [Acceptation et réserves](docs/DECISIONS.md#acceptation-p523a) ·
       [Procédure et preuves](docs/RELEASE.md#p523a-apple).
     - [ ] **P5.2.3b — Automatisation sécurisée de la signature et de la
-      notarisation Apple dans GitHub Actions.** Prochaine mission.
-      Intégrer le processus à GoReleaser et GitHub Actions. Conserver les
-      clés privées et les identifiants d’authentification hors de Git.
-      La qualification de la candidate converge avec P5.3.
+      notarisation Apple dans GitHub Actions.**
+      - [x] Implémentation locale et [tests sans secrets](docs/COMPATIBILITY.md#apple-ci-tests).
+      - [x] Revue indépendante **ACCEPTABLE SOUS CONDITIONS** et corrections locales SEC-01 à SEC-07.
+      - [ ] Acceptation du diff corrigé et neuf checks du SHA préparé par le mainteneur.
+      - [ ] SEC-03, [recette distante sans secrets](docs/RELEASE.md#p523b-mainteneur)
+        des autorisations, refus et contrôles du job `prevalidate`.
+      - [ ] Accepter explicitement la portée de la clé d’équipe Developer
+        sur toutes les apps avant la campagne privée sur un autre SHA.
+      - [ ] [Qualification réelle](docs/RELEASE.md#p523b-mainteneur) du SHA
+        protégé, deux acceptations Apple, deux exécutions natives et attestation
+        des trois fichiers. Retirer le mode, les deux autorisations et les cinq
+        secrets après chaque campagne, même en échec ou annulation. Consigner les preuves.
+        La qualification de la candidate converge avec P5.3.
 - [ ] **P5.3 — Installation.** Préparer le tap Homebrew et choisir formule
   ou Cask en vérifiant l'outillage retenu. Vérifier le chemin du module,
   le versionnement et l'installation distante avec `go install` avant

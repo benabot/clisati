@@ -482,3 +482,53 @@ présentes dans la configuration. Les preuves Linux et macOS Intel de
 P5.2.2 concernent les snapshots des workflows à leurs SHA documentés.
 La qualification de `v1.0.0-rc.1` reste à faire.
 [Signatures, UUID et digests](RELEASE.md#preuves-p523a).
+
+<a id="apple-ci-tests"></a>
+
+## P5.2.3b — Contrôles sans identités Apple, 12 décembre 2026
+
+La [clôture de P5.2.3a à `6b64060`](RELEASE.md#cloture-p523a) confirme
+dix jobs sur `dev` et la provenance des snapshots ordinaires. La qualification distante
+des trois fichiers signés reste ouverte.
+
+| Contrôle local sur macOS ARM64 | Résultat et portée |
+| --- | --- |
+| Bash, ShellCheck 0.12.0, actionlint 1.7.12 | Les quatre scripts Apple et les workflows passent. Le label GitHub `xcode-27` est déclaré au linter. |
+| `python3 -B .github/scripts/test_apple_ci.py` | 11 tests initiaux rejoués avant correction. Refus des autorisations, sources, identités et architectures inattendues, altération des transferts et du manifeste, secrets absents, échec de signature simulé et restauration simulée du trousseau. Vérification statique des frontières du workflow et jetons synthétiques de 40, 520 et 1 024 caractères ignorés par le garde. |
+| Notarisation simulée dans cette suite | Rejet, attente, expiration avec relecture, reprise sans deuxième envoi, avertissement, mauvais digest, ticket manquant et échec du stapling bloquent la sortie. Le témoin de diagnostic privé a décelé une sortie de stapler, désormais neutralisée en CI. |
+| `python3 -B .github/scripts/test_release_guard.py` | 4 tests réussis dans des dépôts synthétiques. |
+| `goreleaser check` et snapshot isolé | GoReleaser OSS 2.20.6, Go 1.27.5, `GOPROXY=off` avec cache disponible. Sur une copie propre de la **base** `6b64060`, quatre archives vérifiées par `snapshot.py`, 23 modules, puis deux transferts Darwin simulés localement avec réextraction et contrôle des métadonnées. Aucun build du futur commit et aucune preuve de reproductibilité. |
+| Assemblage local simulé | Avec clients Apple simulés et entrées factices, le vrai tar de macOS a produit deux archives. Réextraction, modes, documents, égalité des octets et manifeste des trois fichiers vérifiés. |
+| Outils Apple sans clé | `csreq` accepte l’exigence G2 à empreinte synthétique. Un composant PKG factice non signé a confirmé après expansion les attributs PackageInfo attendus. L’intermédiaire G2 public a été contrôlé par SHA-256. |
+
+### Revue indépendante et non-régression SEC-01 à SEC-07
+
+Verdict **ACCEPTABLE SOUS CONDITIONS**. Les corrections locales du 12 décembre
+ont passé 24 tests Apple sous Python 3.9.6 et 3.15.3, les 4 tests du release guard dans des dépôts temporaires,
+la syntaxe des quatre scripts Bash, ShellCheck 0.12.0, actionlint 1.7.12 avec
+et sans intégrations, `goreleaser check` et `git diff --check HEAD`.
+Les tests analysent aussi le YAML avec la bibliothèque standard de Ruby.
+Le check qualité existant exécute la suite Apple. Le parcours simulé utilise
+le tar macOS local. Sur Linux, la fixture adapte les options au tar GNU.
+
+| Constat | Preuve différentielle locale |
+| --- | --- |
+| SEC-01 | Avant, trois appels interrompus, zéro appel au faux trousseau. Après, erreurs persistantes sur chacun des trois fichiers, suppression du trousseau, restauration et erreurs simultanées. Reprise, idempotence et échec propagé. |
+| SEC-02 | Manifeste de v2.20.6 vérifié hors ligne avec Sigstore 4.6.0 et identité exacte. SHA-256 de l’archive officielle conforme. ELF x86-64 extrait et module v2.20.6 inspecté avec `go version -m`, sans exécution Linux. Tests d’archive conforme, altérée, empreinte absente ou invalide, réseau indisponible et mauvaise version. Aucune exécution simulée avant intégrité. |
+| SEC-03 | Jobs exclusifs et refus du gestionnaire privé même avec cinq valeurs synthétiques. Avance de dev simulée avant signature et avant soumission. Le moment de résolution GitHub reste à vérifier. |
+| SEC-04 | Avant, référence et SHA de workflow incohérents acceptés. Après, refus du mauvais fichier, de la mauvaise branche, du SHA divergent et des valeurs absentes. |
+| SEC-05 | Avant, `./bin/._fixture` et notice déplacée acceptés par le filtre. Après, refus de ces cas, doublons, modes, propriétaires, liens, scripts et composant supplémentaire. Produit non signé construit et développé sur macOS avec huit chemins et sept entrées de métadonnées BOM sans fichiers supplémentaires extraits. |
+| SEC-06 | Vérification structurelle du nom provisoire, de la dépendance de l’attestation au succès de la matrice et du résumé final après attestation. Les échecs ARM64 et Intel se propagent dans les deux parcours simulés. |
+| SEC-07 | Deux UUID, SHA-256 et journaux distincts, quatre CDHash distincts. Succès simulé avec seul PKG staplé, manifeste final et binaires comparés. Inversion, statut incohérent, avertissement, UUID, SHA-256, architecture ou CDHash erronés et échec du stapling refusés. |
+
+La [recette distante](RELEASE.md#p523b-mainteneur) doit encore éprouver le
+contrôle de l’environnement au démarrage, l’image et Xcode, les ACL et le
+nettoyage réel, les deux identités G2, le rôle de la clé d’équipe, les
+horodatages, les journaux Apple, les tickets et Gatekeeper. Vérifier les
+archives et le PKG extrait sur ARM64 et Intel natifs, avec témoins IPv4/IPv6,
+PTY, lancement sans shell, aides et corpus EN/FR, séance et persistance,
+puis l’attestation de trois sujets. Les mocks ne couvrent ni le transport
+des jetons par les actions ni le comportement des services externes.
+Les réserves de [P5.2.3a](#snapshot-signe-p523a) demeurent, dont les
+planchers système, la quarantaine, le cycle Installer, la coexistence
+Homebrew et la première véritable candidate.

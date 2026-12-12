@@ -364,8 +364,8 @@ aux réserves de diffusion et à P5.3.
 
 Le mainteneur a accepté le lot local le 12 décembre 2026 sans réserve
 bloquante. L’acceptation couvre les deux archives signées et notarisées
-et le PKG universel signé, notarisé et muni de son ticket. P5.2.3b traite
-ensuite l’automatisation sécurisée dans GitHub Actions.
+et le PKG universel signé, notarisé et muni de son ticket.
+[Clôture sur dev](#cloture-p523a) · [Automatisation P5.2.3b](#p523b-apple) ·
 [Acceptation et réserves](DECISIONS.md#acceptation-p523a).
 
 ### Construire et notariser un snapshot
@@ -469,20 +469,6 @@ données XDG, puis oublier le reçu. `pkgutil --forget` oublie uniquement le
 reçu. Rejouer sur Intel et sur le plus ancien macOS retenu, en incluant un cas
 de collision simulé avec un fichier ou un lien déjà présent dans `/usr/local/bin`.
 
-### Raccordement futur P5.2.3b
-
-Sur un runner macOS autorisé, réutiliser les sorties Darwin de GoReleaser
-avant création des archives de diffusion. Les hooks post-build peuvent
-appeler la signature par cible. Assembler le PKG, soumettre le ZIP et le
-PKG, puis produire le manifeste final dans un job dédié après signature
-des deux Mach-O. Ne calculer les digests de provenance qu’après le stapling.
-La publication reste une étape séparée avec son autorisation existante.
-Les neuf checks de branche continuent de qualifier les snapshots habituels.
-P5.2.3b doit établir le provisionnement temporaire du trousseau et la
-protection des identifiants Apple.
-[Hooks GoReleaser](https://goreleaser.com/customization/builds/hooks/) ·
-[Autorisation de publication](DECISIONS.md#cycle-v1).
-
 <a id="preuves-p523a"></a>
 
 ### Preuves locales du 12 décembre 2026
@@ -536,3 +522,452 @@ textuelle `smoke` existante a réussi avec l’ARM64 extrait, réseau bloqué,
 `PATH` vide et données XDG synthétiques. Le binaire universel extrait du
 PKG affiche la même version sur ARM64.
 [Matrice et limites](COMPATIBILITY.md#snapshot-signe-p523a).
+
+<a id="cloture-p523a"></a>
+
+### Clôture de P5.2.3a sur dev
+
+Le 12 décembre 2026, le mainteneur confirme la publication de
+`6b64060de2bfbf1d7939874272f45f8f72517c8e` après neuf checks sur la
+branche temporaire et dix jobs réussis sur `dev`.
+[CI 48972852264](https://github.com/benabot/clisati/actions/runs/48972852264) ·
+[Snapshot 48972852257](https://github.com/benabot/clisati/actions/runs/48972852257) ·
+[Attestation 80254829](https://github.com/benabot/clisati/attestations/80254829).
+Cette attestation couvre les quatre archives ordinaires de ce run. Les
+[signatures locales](#preuves-p523a) portent sur un autre build.
+
+<a id="p523b-apple"></a>
+
+## P5.2.3b — Qualification Apple depuis dev
+
+**Étape 1 au 12 décembre 2026.** [Workflow proposé](../.github/workflows/apple-distribution.yml),
+[contrôles](../.github/scripts/apple_ci.py), [gestion du trousseau](../.github/scripts/apple_runner.py)
+et [tests sans secrets](../.github/scripts/test_apple_ci.py) en revue locale.
+Aucun déploiement, secret ou run Apple configuré par ce lot. La recette
+ci-dessous est réservée au mainteneur après acceptation des corrections.
+La revue indépendante a conclu **ACCEPTABLE SOUS CONDITIONS**. Les corrections
+SEC-01 à SEC-07 sont locales. SEC-03 exige encore une recette GitHub sans clés.
+
+```text
+push protégé dev au SHA S ─┬─ CI et Snapshot ordinaires → 4 archives attestées
+                           └─ si SHA autorisé → build propre, sans clé
+                                  ↓ deux archives Darwin, ID et empreinte
+                              apple-signing, approbation et confirmation de S
+                                  ├─ prevalidate → PREVALIDATION SANS SECRETS → fin
+                                  └─ sign → signature → destruction du trousseau
+                                  ↓ notarisation → retrait de la clé → stapling PKG
+                              trois fichiers + checksums.txt + tickets.json
+                                  ↓ même ID et empreinte vérifiée
+                              ARM64 et Intel natifs, sans clé Apple
+                                  ↓ deux succès exigés
+                              attestation des trois fichiers, sans checkout
+```
+
+| Job | Runner hébergé | Permissions du jeton GitHub | Accès Apple |
+| --- | --- | --- | --- |
+| `build` | `ubuntu-24.04` | `contents: read` | Aucun |
+| `prevalidate` | `xcode-27` ARM64 | `contents: read` | Même environnement, aucun secret référencé, arrêt après contrôle |
+| `sign` | `xcode-27` ARM64 | `contents: read` | Environnement protégé, deux étapes séparées |
+| `qualify` × 2 | `macos-15`, `macos-15-intel` | `contents: read` | Vérification publique, sans secret |
+| `attest` | `ubuntu-24.04` | `contents: read`, `id-token: write`, `attestations: write` | Aucun |
+
+Le workflow retire les permissions par défaut. Chaque checkout prend `github.sha`
+sans conserver les identifiants. Le build [GoReleaser OSS](https://www.goreleaser.com/getting-started/quick-start/)
+reconstruit les quatre cibles dans ce run pour éviter une résolution inter-workflows,
+ses autorisations et la sélection d’un run externe. Il réutilise la configuration,
+les versions épinglées et `snapshot.py`. Seules les deux archives Darwin passent
+au job protégé pour deux jours. Le code de qualification n’exécute aucun des
+binaires candidats sur le runner détenant les clés. Linux reste indépendant.
+
+**SEC-02.** Le build Apple télécharge exclusivement
+[`goreleaser_Linux_x86_64.tar.gz`](https://github.com/goreleaser/goreleaser/releases/download/v2.20.6/goreleaser_Linux_x86_64.tar.gz)
+de la [release OSS v2.20.6](https://github.com/goreleaser/goreleaser/releases/tag/v2.20.6).
+Avant extraction, [install_goreleaser](../.github/scripts/apple_ci.py) impose le
+SHA-256 `73322553fcadde34cb79b8f889d97f08065d9eb33d54aa99a14500fd3c3def02`.
+Il écrit uniquement le membre régulier `goreleaser`, contrôle GitVersion puis
+emploie le chemin absolu vérifié. Toute indisponibilité ou divergence bloque le build.
+Aucun manifeste distant n’est nécessaire à l’exécution.
+
+Pour renouveler cette empreinte sous revue, vérifier la provenance du
+[manifeste](https://github.com/goreleaser/goreleaser/releases/download/v2.20.6/checksums.txt)
+avec son [bundle Sigstore](https://github.com/goreleaser/goreleaser/releases/download/v2.20.6/checksums.txt.sigstore.json),
+l’identité exacte du workflow de publication et l’émetteur GitHub. Puis comparer
+le digest de l’archive réelle à la ligne unique du manifeste signé et à la
+métadonnée de release. Vérification du 12 décembre avec Sigstore 4.6.0 et
+racines de confiance locales, hors dépendances de la CI.
+
+```bash
+sigstore verify identity --offline --bundle checksums.txt.sigstore.json \
+  --cert-identity https://github.com/goreleaser/goreleaser/.github/workflows/release.yml@refs/tags/v2.20.6 \
+  --cert-oidc-issuer https://token.actions.githubusercontent.com checksums.txt
+```
+
+Le manifeste seul provient du même hébergement. Sa signature authentifie le
+producteur du manifeste, sans démontrer la reproductibilité du binaire.
+Le Snapshot ordinaire reste inchangé. Son [action v7.3.0](https://github.com/goreleaser/goreleaser-action/blob/a4f02ab5355a589de60d917a659ce617ed19b3de/src/goreleaser.ts#L80-L96)
+peut [continuer sans contrôle](https://github.com/goreleaser/goreleaser-action/blob/a4f02ab5355a589de60d917a659ce617ed19b3de/src/goreleaser.ts#L25-L53)
+si le manifeste manque. Un durcissement analogue pourra être évalué séparément.
+
+Chaque transfert utilise l’ID retourné par le producteur du même run, le
+contrôle de digest de `download-artifact` en mode `error`, les noms exacts et
+une empreinte SHA-256 calculée sur la table triée des noms et sommes reçue
+par un canal distinct (sortie de job). Avant signature, contrôle de l’arbre,
+du SHA embarqué, de `vcs.modified=false`, du Mach-O, du Go de production,
+des options CPU, de CGO, de trimpath, des modules, modes et documents.
+Le contrôle du SHA distant relit `refs/heads/dev` uniquement pour refuser une
+branche qui a avancé. Il ne choisit jamais la source à construire.
+
+**SEC-03 et SEC-04.** Pour un [push de branche](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#push),
+le commit poussé fournit la version du [workflow](https://docs.github.com/en/actions/concepts/workflows-and-actions/workflows).
+Le garde impose les [variables GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/variables)
+`GITHUB_WORKFLOW_REF=benabot/clisati/.github/workflows/apple-distribution.yml@refs/heads/dev`
+et `GITHUB_WORKFLOW_SHA=GITHUB_SHA`, le SHA complet de l’événement, du checkout,
+de l’autorisation et de la tête distante. Un push forcé ou une suppression est refusé.
+Le mode exact validé par le build est transmis aux jobs protégés. Seul le job
+du même nom peut s’exécuter. Mode inconnu, absent avec SHA autorisé ou incohérent
+empêche toute signature. Aucun SHA autorisé laisse le workflow inactif.
+
+Le garde relit la tête distante après approbation, une deuxième fois après
+inspection des archives et du certificat G2 juste avant l’étape PKCS#12,
+puis avant l’étape de soumission des deux fichiers. Ces lectures ne verrouillent
+pas la branche. Les variables déjà résolues peuvent rester inchangées.
+L’approbation donne accès à l’environnement au niveau du job, avant le garde.
+La prévalidation ne référence aucun secret et ne comporte aucune étape privée.
+
+Le runner de signature exige Xcode 27.2 (27B52) via `DEVELOPER_DIR`,
+avant les secrets. L’[inventaire xcode-27](https://github.com/actions/runner-images/blob/main/images/macos/xcode-27-arm64-Readme.md)
+le liste aux côtés du défaut 27.1 au relevé du 12 décembre. Les
+[labels hébergés](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
+restent mobiles. [Actionlint](../.github/actionlint.yaml) 1.7.12 ignore encore
+ce label dans sa liste interne. Sa déclaration sert uniquement au lint.
+`RUNNER_ENVIRONMENT=github-hosted` et ARM64 sont exigés avant les clés.
+Les deux images de qualification reprennent les cibles natives P5.2.2,
+sans exigence de Xcode 27 sur Intel. Consigner les versions réellement
+attribuées à chaque job. Refuser toute substitution silencieuse.
+
+### Frontières de confiance et secrets
+
+La confiance suppose le dépôt officiel, les protections de `dev`, les droits
+d’administration, le code revu au SHA exact, les actions épinglées, GitHub
+Actions et les services Apple. Un environnement autorise un **job** sur une
+ref, il n’isole pas les étapes de ce job entre elles. Une action compromise
+pourrait persister sur le runner. Inspecter le workflow, les scripts importés,
+les dépendances et la configuration à chaque autorisation, y compris tout
+autre workflow susceptible de demander cet environnement. Ne jamais approuver
+une demande sur le seul nom du job, du fichier ou de l’artefact.
+
+Les cinq secrets vont exclusivement dans `apple-signing`. Aucun homonyme
+dans le dépôt ou l’organisation. Les deux mots de passe sont indépendants.
+Base64 est un encodage réversible. [GitHub limite chaque secret à 48 Ko](https://docs.github.com/en/actions/reference/security/secrets),
+valeur encodée comprise. Viser moins de 48 000 octets encodés par valeur.
+Ne pas tronquer ni fractionner une identité trop grande. Revoir l’export.
+
+| Secret d’environnement | Valeur |
+| --- | --- |
+| `APPLE_APPLICATION_P12_BASE64` | PKCS#12 de la seule identité Application G2, encodé |
+| `APPLE_APPLICATION_P12_PASSWORD` | Mot de passe de cet export |
+| `APPLE_INSTALLER_P12_BASE64` | PKCS#12 de la seule identité Installer G2, encodé |
+| `APPLE_INSTALLER_P12_PASSWORD` | Mot de passe de cet export |
+| `APPLE_NOTARY_API_KEY_BASE64` | Fichier privé p8 de la nouvelle clé d’équipe, encodé |
+
+| Variable non secrète | Portée et contenu |
+| --- | --- |
+| `APPLE_TEAM_ID` | Dépôt, `3Q33594A3N` |
+| `APPLE_APPLICATION_CERT_SHA1` | Dépôt, `EF4D1D611D8DE615E15D5481B81DF2BBC3876CD0` |
+| `APPLE_INSTALLER_CERT_SHA1` | Dépôt, `7B70035548273A5DB51A7DD6EC30209ABA7B67B1` |
+| `APPLE_NOTARY_KEY_ID`, `APPLE_NOTARY_ISSUER_ID` | Dépôt, identifiants de clé et d’émetteur, sans contenu privé |
+| `APPLE_SIGNING_MODE` | Dépôt, `prevalidate` ou `sign` uniquement, absent au repos |
+| `APPLE_SIGNING_APPROVED_SHA` | Dépôt, SHA Git complet minuscule, absent au repos |
+| `APPLE_SIGNING_CONFIRMED_SHA` | Environnement uniquement, même SHA, absent au repos et jamais défini à une autre portée |
+
+Les empreintes SHA-1 sélectionnent les identités publiques. SHA-256 contrôle
+les fichiers. L’[intermédiaire G2](https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer)
+est vérifié par SHA-256 avant import, sans changer la confiance. Le trousseau
+éphémère sous `RUNNER_TEMP/apple` (0700, umask 077) reçoit les deux clés
+non extractibles, avec accès `-T` à leur outil respectif, partitions Apple
+et verrouillage après 900 secondes d’inactivité. Les identités valides,
+le rôle et l’équipe doivent correspondre. La sélection du trousseau est explicite.
+Les partitions Apple dépassent la seule liste de deux exécutables. Ne jamais
+utiliser `security import -A`. Les commandes non interactives de `security`
+prennent les mots de passe en arguments, observables par un processus privilégié
+ou de même utilisateur. Les sorties sont capturées sans diagnostic brut.
+Aucun autre code ne doit s’exécuter en parallèle sur ce runner.
+[Installation de certificats sur macOS Actions](https://docs.github.com/en/actions/how-tos/deploy/deploy-to-third-party-platforms/sign-xcode-applications).
+
+Les exports sont supprimés après import. Le trousseau et la liste de recherche
+sont nettoyés ou restaurés avant l’étape p8. La clé p8 est passée par chemin
+à `notarytool` puis retirée. `finally`, `trap EXIT` et `always()` couvrent
+les sorties normales, erreurs et annulations lorsque le runner répond.
+Une destruction brutale peut empêcher le nettoyage. La VM hébergée jetable
+limite la persistance, sans garantie d’effacement physique. Aucun cache de
+signature, trace shell, dump d’environnement, secret en sortie ou dans le
+workspace. Les logs Apple bruts et reçus privés restent sur la VM.
+SEC-01 rend indépendantes les trois suppressions de fichiers, la suppression
+du trousseau et la restauration de la recherche. Un échec conserve la sauvegarde
+si la restauration reste à faire, rend le job en échec et bloque l’étape p8.
+
+**SEC-05.** Le [contrôle du contenu](../scripts/apple-payload.py) exige
+`Distribution` et le seul composant `component.pkg`, ses métadonnées, son BOM
+et son payload sans scripts. Les huit chemins exacts sont contrôlés par type,
+mode et propriétaire 0:0 dans le BOM, puis par type, mode, taille des fichiers
+et arborescence extraite sans liens. L’expansion non privilégiée peut appartenir
+au compte de test. Le BOM établit les propriétaires d’installation.
+Sur macOS 27.2.1, un produit synthétique sans signature a montré sept lignes
+AppleDouble en plus des huit entrées. Seuls les sept noms frères exacts
+`._<nom>` possibles sont admis une fois dans le BOM, avec même mode et
+propriétaires, taille et checksum nuls, et absence dans le payload développé.
+Aucune exception générale pour un préfixe `._`.
+
+<a id="p523b-mainteneur"></a>
+
+### Recette réservée au mainteneur après acceptation des corrections
+
+1. **Revue préalable.** Après acceptation du lot et validation de sécurité,
+   créer le commit atomique sur `build/p523-apple-ci` et pousser cette branche.
+   Relever `S=$(git rev-parse HEAD)`. Vérifier les [neuf checks](DECISIONS.md#protections-p522)
+   sur ce SHA. Toute modification exige un nouveau tour. Ne pas encore pousser `dev`.
+2. **Protéger l’environnement avant d’y déposer des secrets.** Dans le dépôt
+   public, Settings → Environments → New environment → `apple-signing`.
+   Choisir Selected branches and tags et créer une seule règle de type
+   **Branch** nommée exactement `dev`. Aucun tag, motif générique ou ref de PR.
+   Ajouter le mainteneur dans Required reviewers. Désactiver Allow administrators
+   to bypass configured protection rules. Avec ce seul approbateur qui pousse
+   lui-même, laisser Prevent self-review décoché. L’approbation est une deuxième
+   action consciente du même mainteneur. Une revue indépendante exigerait un
+   autre approbateur. Vérifier la configuration enregistrée avant de continuer.
+   [Gestion des environnements](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) ·
+   [Portée des règles](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments).
+#### Prévalidation obligatoire avant tout export
+
+**Au repos** conserver l’environnement protégé et les variables publiques
+de configuration. Aucun déploiement en attente, aucun des cinq secrets,
+aucun mode ni SHA d’autorisation. Contrôler aussi les portées organisation
+et dépôt pour exclure les homonymes. Jusqu’à la fin des essais sans clés,
+les cinq secrets doivent être totalement absents.
+
+Pour chaque essai autorisé, appliquer l’étape 1 au nouveau commit utile
+sur sa branche temporaire, avec les neuf checks sur son SHA exact.
+Renseigner les deux empreintes et le Team ID publics. Les deux identifiants
+API peuvent rester ensemble absents en prévalidation, sans créer de clé.
+Dans Settings → Secrets and variables → Actions → Variables, définir
+`APPLE_SIGNING_MODE=prevalidate`, puis `APPLE_SIGNING_APPROVED_SHA=S` (valeur
+réelle des 40 caractères) **avant** le fast-forward et le push de `dev`.
+Laisser la confirmation absente jusqu’à l’attente d’approbation.
+
+**Avant toute approbation**, vérifier le dépôt, le chemin du workflow ci-dessus,
+le job exact (`prevalidate` ici, `sign` seulement pour la campagne privée),
+l’événement push, l’acteur attendu, l’ID du run, la tentative 1, le code au
+SHA S, ses dépendances, l’ID des entrées, la tête de `dev` et les dix succès
+ordinaires sur `dev`. Examiner toutes les demandes de déploiement en attente.
+Un autre workflow sur `dev` pourrait demander le même environnement.
+Refuser tout écart, sauf celui volontairement testé sans secrets.
+Le code déjà intégré et approuvé pourrait supprimer les gardes.
+
+| Scénario | Action du mainteneur et résultat attendu |
+| --- | --- |
+| 1. Push ordinaire | Sans autorisation correspondante, aucun build Apple ni déploiement. |
+| 2. Confirmation absente | Approuver le job de prévalidation sans confirmation. Le garde échoue. |
+| 3. Confirmation divergente | Définir dans l’environnement un autre SHA complet avant approbation. Même refus. |
+| 4. Confirmation tardive correcte | Pendant l’attente, définir `APPLE_SIGNING_CONFIRMED_SHA` à S dans les variables de `apple-signing` puis approuver. Exiger le succès de `build` et `prevalidate`, le résumé **PREVALIDATION SANS SECRETS**, aucun job privé, aucune qualification native ou attestation Apple. |
+| 5. Avance légitime de dev | Si une autre intégration est déjà prévue, laisser une prévalidation de S en attente, pousser T dûment qualifié sans autoriser T, puis confirmer S et approuver uniquement ce test sans secrets. Attendre le refus de S sur la tête distante. Sinon conserver cette réserve. |
+| 6. Rerun | Relancer le workflow Apple d’un ancien essai sans clés. La tentative supérieure à 1 doit empêcher build et jobs protégés. |
+
+Après chaque essai, relever le SHA, l’ID, la tentative, les jobs ignorés,
+les versions du runner et la cause exacte de tout échec. Appliquer la fermeture
+de l’étape 10 même en échec. Une confirmation qui ne se résout pas comme prévu
+interdit le passage aux clés. Ne pas déplacer la confirmation au niveau dépôt.
+
+Le parcours nominal demande **deux campagnes autorisées sur deux SHA distincts**,
+une prévalidation positive et, après acceptation, une signature. Pour la recette
+des scénarios 2, 3 et 4, prévoir trois campagnes sans secrets sur trois vrais
+SHA, puis une privée. Le scénario 5 ajoute une campagne sans clés seulement
+si possible et T peut servir au scénario 1. Le scénario 6 réutilise un run.
+Échelonner les refus sur des intégrations utiles, sans commit vide, réécriture,
+modification factice ni suppression de check. Terminer les essais sans clés
+et faire accepter les preuves avant la campagne privée. Un compte rendu
+réel de prévalidation peut constituer le prochain changement utile.
+
+#### Campagne privée sur un nouveau SHA revu
+
+Répéter l’étape 1 et contrôler les protections de l’étape 2. Exiger l’accord
+explicite du mainteneur sur la portée Developer pour toutes les applications
+avant export ou création. Aucune clé API de production réutilisée.
+
+3. **Exporter ultérieurement les deux identités.** Dans Trousseaux d’accès →
+   Mes certificats, comparer l’émetteur G2, le Team ID, chaque empreinte et
+   l’expiration annoncée au 11 janvier 2028. Déplier l’identité pour vérifier
+   sa clé associée. Sélectionner une seule identité à la fois, Fichier →
+   Exporter les éléments, format PKCS#12. Utiliser un répertoire privé 0700
+   hors dépôt et hors synchronisation sur un volume chiffré, fichiers 0600,
+   mots de passe aléatoires forts et distincts conservés dans un gestionnaire.
+   Laisser le G1 et les réglages de confiance intacts.
+   [Export Apple](https://support.apple.com/guide/keychain-access/import-and-export-keychain-items-kyca35961/mac).
+4. **Authentification dédiée.** Si nécessaire, l’Account Holder demande
+   l’accès API. Dans App Store Connect → Users and Access → Integrations →
+   App Store Connect API → Team Keys, l’Account Holder ou un Admin crée une
+   clé nommée pour cette CI avec le rôle **Developer**. La ligne « Notarize
+   software » des [permissions Apple](https://developer.apple.com/support/roles/)
+   inclut Developer. C’est le rôle retenu à vérifier sur ce compte, sans
+   élévation automatique. Relever Key ID et Issuer ID, télécharger le p8
+   une seule fois et le protéger comme les exports. Les [clés individuelles](https://developer.apple.com/documentation/appstoreconnectapi/creating-api-keys-for-app-store-connect-api)
+   sont exclues par la documentation Apple malgré la mention dans l’aide
+   de Xcode 27.2. Une [clé d’équipe](https://developer.apple.com/help/app-store-connect/get-started/app-store-connect-api)
+   donne les droits du rôle sur **toutes les apps du compte**, dont des
+   capacités de dépôt de builds. Elle n’est pas limitée à la notarisation.
+   Si cette portée est inacceptable, suspendre la qualification. Un
+   [mot de passe d’application](https://support.apple.com/en-us/102654)
+   dédié est révocable séparément, reste lié à un compte personnel avec 2FA
+   et dépend de son cycle de mot de passe. Il ne garantit pas non plus une
+   portée par application. Il nécessiterait une adaptation et une nouvelle
+   revue. Garder `clisati-notary` local et les clés de production séparés.
+5. **Charger sans afficher.** Depuis un terminal privé sans trace ni mode
+   debug, vérifier le dépôt cible et le compte GitHub. Avec les chemins locaux
+   dans `application`, `installer` et `notary`, exécuter ce bloc uniquement
+   pendant la campagne privée. Les deux questions interactives de `gh` reçoivent les
+   mots de passe sans les inscrire dans la ligne de commande. Ne jamais coller
+   de secret dans une conversation. Conserver ou supprimer les copies de
+   transfert conformément à la politique de sauvegarde chiffrée.
+   [Saisie des secrets avec gh](https://cli.github.com/manual/gh_secret_set).
+
+```bash
+(
+  set +x
+  set -euo pipefail
+  umask 077
+  repo=benabot/clisati
+  for file in "$application" "$installer" "$notary"; do
+    test -s "$file"
+    test "$(base64 < "$file" | tr -d '\r\n' | wc -c)" -lt 48000
+  done
+  base64 < "$application" | tr -d '\r\n' | gh secret set APPLE_APPLICATION_P12_BASE64 -R "$repo" --env apple-signing
+  gh secret set APPLE_APPLICATION_P12_PASSWORD -R "$repo" --env apple-signing
+  base64 < "$installer" | tr -d '\r\n' | gh secret set APPLE_INSTALLER_P12_BASE64 -R "$repo" --env apple-signing
+  gh secret set APPLE_INSTALLER_P12_PASSWORD -R "$repo" --env apple-signing
+  base64 < "$notary" | tr -d '\r\n' | gh secret set APPLE_NOTARY_API_KEY_BASE64 -R "$repo" --env apple-signing
+)
+```
+
+6. **Autoriser une seule intégration.** Settings → Secrets and variables →
+   Actions → Variables, renseigner les cinq variables de configuration du
+   dépôt et `APPLE_SIGNING_MODE=sign`. Vérifier à nouveau le SHA et les neuf checks. Définir alors
+   `APPLE_SIGNING_APPROVED_SHA` au SHA `S` **avant** le push de `dev`.
+   Laisser la confirmation d’environnement absente. Intégrer par
+   fast-forward le commit qualifié, vérifier `git rev-parse HEAD` sur `dev`
+   et pousser cette même tête. Le workflow s’active sur ce push uniquement.
+   Une autorisation absente ou divergente laisse les jobs Apple ignorés.
+   Un nouveau [workflow_dispatch](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
+   exigerait la présence du workflow dans `main`, branche par défaut.
+7. **Approuver ce run.** Appliquer toute la vérification préalable ci-dessus
+   pour `sign`. Sur `dev`, attendre les dix succès ordinaires,
+   attestation Snapshot comprise. Vérifier le SHA, l’auteur, le run, la
+   première tentative, les journaux du build et l’ID des deux entrées.
+   Vérifier que `dev` pointe toujours sur `S`. Dans Settings → Environments →
+   apple-signing → Environment variables, définir `APPLE_SIGNING_CONFIRMED_SHA`
+   à `S` juste avant [Review deployments → Approve and deploy](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/review-deployments).
+   Les [variables d’environnement](https://docs.github.com/en/actions/reference/workflows-and-actions/variables)
+   sont destinées au runner après démarrage du job. Le contrôle utilise une
+   variable distincte au niveau de l’étape. Sa résolution effective après
+   attente reste à confirmer lors de la première recette. Tout échec de
+   résolution bloque la signature.
+   Dès la fin du job protégé, appliquer l’étape 10 sans attendre les deux
+   qualifications. En cas d’arrêt anticipé depuis l’étape 5, faire de même.
+8. **Contrôler le résultat.** Exiger cinq jobs Apple réussis, `prevalidate` ignoré et comparer
+   le résumé du run avec le SHA Git, les ID d’entrée et de sortie, les trois
+   sommes finales, les deux UUID, les SHA-256 soumis et les quatre tickets.
+   Vérifier les deux statuts `Accepted`, zéro problème et le lien d’attestation.
+   Les archives CLI contiennent les octets du ZIP soumis. Seul le PKG reçoit
+   un ticket joint, donc son empreinte finale peut différer de celle soumise.
+   Les deux jobs natifs vérifient le code et la notarisation en ligne, le
+   PKG extrait, `stapler validate`, la source Gatekeeper `Notarized Developer ID`
+   en mode installation, la CLI et le confinement. Aucun code de retour de
+   `spctl --type execute` sur un Mach-O nu ne vaut preuve d’acceptation.
+   **SEC-06.** La signature identifie le signataire et protège les octets.
+   La notarisation confirme l’acceptation Apple. Le PKG seul est staplé.
+   Les deux jobs natifs établissent la qualification fonctionnelle et GitHub
+   atteste la provenance. L’artefact `apple-pending-qualification-<SHA>`
+   peut être [téléchargé](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)
+   avant la fin des essais sur ce dépôt public et subsiste trois jours même
+   en cas d’échec aval. Seul un run intégralement réussi, avec les deux jobs
+   natifs réussis et les trois sujets vérifiés pour ce workflow, qualifie les fichiers.
+
+9. **Vérifier les trois sujets de l’attestation.** Dans un dossier vide,
+   renseigner `run` avec l’ID du run Apple et `S` avec le SHA qualifié.
+   Comparer l’ID de l’artefact affiché sur ce run au résumé avant le
+   [téléchargement](https://cli.github.com/manual/gh_run_download).
+   [Vérification contrainte par workflow, ref et commit](https://cli.github.com/manual/gh_attestation_verify).
+
+```bash
+(
+  set -eu
+  gh run download "$run" -R benabot/clisati --name "apple-pending-qualification-$S" --dir final
+  cd final
+  shasum -a 256 -c checksums.txt
+  for suffix in arm64.tar.gz amd64.tar.gz universal.pkg; do
+    gh attestation verify "clisati_0.0.0-snapshot.${S}_darwin_$suffix" \
+      -R benabot/clisati --source-ref refs/heads/dev --source-digest "$S" \
+      --signer-workflow benabot/clisati/.github/workflows/apple-distribution.yml
+  done
+)
+```
+
+10. **Fermer immédiatement l’accès après le job protégé, même en échec ou annulation.**
+    Ne pas attendre la qualification aval. Retirer le mode et le SHA autorisé
+    du dépôt, la confirmation de l’environnement, rejeter les autres demandes
+    et vérifier l’absence de run protégé en attente. Dans Settings → Environments
+    → apple-signing → Environment secrets, supprimer systématiquement
+    `APPLE_APPLICATION_P12_BASE64`, `APPLE_APPLICATION_P12_PASSWORD`,
+    `APPLE_INSTALLER_P12_BASE64`, `APPLE_INSTALLER_P12_PASSWORD` et
+    `APPLE_NOTARY_API_KEY_BASE64`. Vérifier le retour à l’état de repos.
+    Conserver les protections. Pour des campagnes espacées, envisager aussi
+    la révocation de la clé dédiée dans App Store Connect. Supprimer un secret
+    GitHub ne révoque ni la clé Apple ni un certificat. Archiver
+    les preuves expurgées avant expiration des trois jours. Consigner le résultat
+    et les réserves dans le suivi avant toute décision d’acceptation. Les
+    fichiers Actions d’un dépôt public sont accessibles aux utilisateurs
+    autorisés à les télécharger. Ils restent des snapshots de qualification.
+
+### Arrêt, reprise et rotation
+
+- En cas de doute, retirer les autorisations et le mode, rejeter le déploiement
+  en attente, annuler explicitement le run et appliquer l’étape 10. Une variable modifiée après
+  mise en file ne révoque pas à elle seule une autorisation déjà résolue.
+  Les secrets d’environnement sont lus au démarrage du job. Une approbation
+  ne révoque ni une clé déjà importée ni une soumission Apple. La concurrence
+  sérialise la signature sans annuler automatiquement le job actif.
+- Les attentes sont limitées à 15 minutes par soumission, puis `info`
+  vérifie l’état. Le job et ses étapes ont aussi des délais maximaux.
+  Un statut incomplet, un rejet, une divergence ou un avertissement bloque
+  les sorties. Relever les empreintes des entrées et les UUID disponibles
+  dans le journal. Après interruption, consulter localement `history`, `info`
+  et `log` via le profil existant si autorisé, comme en [P5.2.3a](#p523a-apple).
+  Rapprocher UUID, créneau, SHA-256 et CDHash. Ne pas resoumettre à l’aveugle.
+  Les reçus locaux permettent la reprise avec les mêmes octets. La VM CI
+  ne conserve pas le ZIP ou le PKG avant stapling. Sans ces octets, prendre
+  une nouvelle décision explicite de signature après diagnostic.
+- Aucun rerun de build ou de signature ne peut ouvrir une nouvelle session
+  de clés. Si seul un job aval a échoué, relancer uniquement les jobs échoués
+  tant que l’artefact signé reste disponible et vérifier le même ID. Si la
+  signature doit être refaite ou si l’autorisation a manqué le push, passer
+  par un nouveau commit revu et qualifié sur branche temporaire, une nouvelle
+  autorisation et un nouveau push protégé. Ne pas déplacer `dev` en arrière.
+- En cas de fuite, isoler les runs et preuves, retirer les cinq secrets de
+  l’environnement et révoquer la clé d’équipe compromise dans App Store Connect.
+  Examiner les actions du compte sur toutes les apps. Remplacer la clé et
+  ses identifiants avant toute réactivation. Pour une rotation ordinaire,
+  remplacer les exports protégés et leurs mots de passe ensemble. Supprimer
+  un secret GitHub ne révoque pas le certificat. Changer le mot de passe
+  d’un nouvel export ne neutralise pas une clé privée déjà copiée. Si une
+  clé de signature a pu sortir, le mainteneur doit traiter l’incident avec
+  Apple et décider de la révocation et du remplacement du certificat concerné.
+  Aucune révocation automatique des certificats personnels.
+
+### Passage à la candidate
+
+Le workflow actuel ne sait qualifier que `0.0.0-snapshot.<SHA>`, avec le
+reçu numérique `0.0.0`. Pour `v1.0.0-rc.1` depuis `dev`, puis `v1.0.0`
+depuis `main`, adapter sous revue le garde de canal, la source immuable,
+la version injectée, les noms et la suite croissante des versions numériques
+Installer. Reprendre le découpage et qualifier les fichiers réellement
+distribués, y compris P5.3. Les tags restent immuables. Chaque publication
+requiert une autorisation explicite distincte. La candidate n’alimente
+jamais le tap stable. [Cycle décidé](DECISIONS.md#cycle-v1).

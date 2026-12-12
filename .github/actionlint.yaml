@@ -1,0 +1,4 @@
+# actionlint 1.7.12 lacks this GitHub-hosted label. This list only extends
+# lint recognition. The protected job checks RUNNER_ENVIRONMENT at runtime.
+self-hosted-runner:
+  labels: [xcode-27]

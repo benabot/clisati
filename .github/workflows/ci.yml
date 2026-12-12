@@ -89,6 +89,9 @@ jobs:
           cat "$RUNNER_TEMP/unformatted"
           test ! -s "$RUNNER_TEMP/unformatted"
           python3 -B .github/scripts/test_release_guard.py
+          for script in scripts/apple-*.sh; do bash -n "$script"; done
+          shellcheck scripts/apple-*.sh
+          python3 -B .github/scripts/test_apple_ci.py
       - name: Source scanners
         run: |
           export PATH="$RUNNER_TEMP/clisati-tools:$PATH"
