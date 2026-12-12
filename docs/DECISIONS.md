@@ -1353,3 +1353,21 @@ documentaire. P5.2.3b reste ouverte jusqu’à la qualification avec les
 identités Apple, aux deux qualifications natives et à l’attestation des
 trois artefacts finaux. Les réserves de P5.3 et de la première candidate
 demeurent.
+
+### 2026-12-12 — P5.2.3b, qualification Apple distante définitivement acceptée
+
+Le mainteneur accepte définitivement la qualification technique du SHA
+`1552d65f9cd85cdccf62277415f5f93e013fa970`. La campagne privée est terminée
+après les deux acceptations Apple, les qualifications natives ARM64 et
+Intel et l’attestation des trois fichiers. La réserve Intel de P5.2.3a
+est levée pour ce snapshot. [Preuves de clôture](RELEASE.md#cloture-p523b).
+
+Le mainteneur accepte explicitement la portée de la clé d’équipe Developer
+sur toutes les applications du compte. Il confirme le retrait des cinq
+secrets GitHub et des trois variables temporaires. La suppression des
+secrets GitHub est distincte de la révocation de la clé Apple.
+
+La clôture documentaire doit encore être intégrée dans `dev`. P5.3 est
+la prochaine mission. Les réserves en matière de versions minimales de
+macOS, de quarantaine, de cycle d’installation et de coexistence avec
+Homebrew demeurent, ainsi que la qualification de `v1.0.0-rc.1`.

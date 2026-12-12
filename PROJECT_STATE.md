@@ -417,7 +417,7 @@ jobs réussis sur `dev` à `6b64060de2bfbf1d7939874272f45f8f72517c8e`.
 [Snapshot](https://github.com/benabot/clisati/actions/runs/48972852257) ·
 [Attestation des quatre archives ordinaires](https://github.com/benabot/clisati/attestations/80254829).
 
-## P5.2.3b — Prévalidation acceptée, qualification Apple en attente
+## P5.2.3b — Qualification Apple distante définitivement acceptée
 
 La revue indépendante du 12 décembre a conclu **ACCEPTABLE SOUS CONDITIONS**.
 Le mainteneur a accepté les corrections SEC-01 à SEC-07 et intégré le lot
@@ -429,7 +429,7 @@ Le build sans clé vérifie GoReleaser, le SHA et le workflow avant de transmett
 les entrées à un seul job protégé selon le mode. `prevalidate` s'arrête après
 les gardes. `sign` précède deux qualifications natives sans clés et une
 attestation de trois fichiers. Les neuf checks obligatoires et le Snapshot
-ordinaire restent indépendants. Les cinq secrets seront temporaires.
+ordinaire restent indépendants. Les cinq secrets sont temporaires.
 
 Le premier job `prevalidate` a attendu l’approbation de `apple-signing` et
 reçu le SHA de confirmation renseigné pendant l’attente. Il s’est arrêté
@@ -439,13 +439,20 @@ matrice `qualify`. Le 12 décembre, le mainteneur a accepté la
 [prévalidation distante sans secrets](docs/RELEASE.md#p523b-prevalidation-acceptee)
 et clôturé SEC-03 avec les réserves sur les refus testés localement.
 
-P5.2.3b reste ouverte. La campagne privée utilisera le SHA issu du commit
-de cette clôture documentaire. Elle exige l’accord sur la portée de la clé
-Developer, la qualification avec les identités Apple, les deux qualifications
-natives et l’attestation des trois artefacts finaux.
-P5.3 qualifie
+Le 12 décembre, le mainteneur a accepté définitivement la qualification
+technique sur `1552d65f9cd85cdccf62277415f5f93e013fa970`. Les deux
+soumissions Apple ont été acceptées, le PKG a été staplé et validé, les
+qualifications natives ARM64 et Intel ont réussi et les trois fichiers
+finaux ont été attestés. Leurs SHA-256 téléchargés concordent avec le manifeste.
+Le mainteneur confirme la fin de la campagne privée et la suppression des
+cinq secrets et des trois variables temporaires.
+[Preuves, sommes et nettoyage](docs/RELEASE.md#cloture-p523b).
+
+La clôture documentaire reste locale. La prochaine mission est P5.3,
+avec la première ouverture sous quarantaine sur un système propre,
 l’installation, la réinstallation, la mise à jour, la désinstallation et
-la coexistence avec Homebrew.
+la coexistence avec Homebrew. Les versions minimales de macOS et
+`v1.0.0-rc.1` restent à qualifier.
 
 ## Historique des jalons P0 à P2
 

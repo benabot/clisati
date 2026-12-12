@@ -602,10 +602,101 @@ sans secrets sur ce SHA et clôture SEC-03 dans le périmètre ci-dessous.
 
 Les refus pour confirmation absente ou divergente et avance de `dev`
 pendant l’attente restent des résultats de tests locaux. Le mainteneur
-accepte SEC-03 avec ces réserves. `apple-signing` reste protégé et aucun
-secret Apple n’a été introduit. P5.2.3b reste ouverte jusqu’à la qualification
-avec les identités Apple, aux deux qualifications natives et à l’attestation
-des trois artefacts finaux.
+accepte SEC-03 avec ces réserves. Aucun secret Apple n’était présent pendant
+la prévalidation. La campagne suivante a apporté les preuves ci-dessous.
+
+<a id="cloture-p523b"></a>
+
+### Qualification Apple distante acceptée le 12 décembre 2026
+
+Le mainteneur accepte définitivement la qualification technique de P5.2.3b
+sur `1552d65f9cd85cdccf62277415f5f93e013fa970`. La clôture documentaire
+reste locale jusqu’à son intégration dans `dev` par le mainteneur.
+
+- Les neuf checks de la branche temporaire ont réussi.
+  [CI](https://github.com/benabot/clisati/actions/runs/48999241324) ·
+  [Snapshot](https://github.com/benabot/clisati/actions/runs/48999241325).
+- Les dix jobs ordinaires sur `dev` ont réussi, attestation Snapshot comprise.
+  La première tentative Snapshot a échoué faute de capacité sur un runner
+  macOS ARM64, avec une erreur interne signalée par GitHub. La seconde a
+  réussi sur le même SHA, en relançant les jobs non réussis et leurs
+  dépendances. [CI](https://github.com/benabot/clisati/actions/runs/49003911665) ·
+  [Snapshot ordinaire](https://github.com/benabot/clisati/actions/runs/49003911626).
+- Le workflow Apple a réussi dès la première tentative en 31 min 05 s,
+  attente d’approbation comprise. Les cinq jobs exécutés sont `build`,
+  `sign`, les deux `qualify` et `attest`. `prevalidate` a été ignoré
+  comme prévu en mode `sign`. [Workflow Apple](https://github.com/benabot/clisati/actions/runs/49003911630).
+
+#### Signature, notarisation et qualification native
+
+Les identités Developer ID Application G2 et Developer ID Installer G2
+ont signé les binaires et le paquet sur le runner éphémère. Le job a
+vérifié les quatre tickets, staplé et validé le PKG. Le nettoyage du
+trousseau éphémère a été exécuté.
+[Job de signature](https://github.com/benabot/clisati/actions/runs/49003911630/job/150727256011).
+
+| Soumission | UUID Apple | Statut | SHA-256 du fichier soumis |
+| --- | --- | --- | --- |
+| ZIP des exécutables | `6c784f2c-b1a2-4842-a5be-bb466f6fa8ce` | Accepted, zéro problème | `d83e1cd8f6b45968d4fcde0093b5ced5ff8be7768b449e004da9c141533c58ac` |
+| PKG universel avant stapling | `8359ce0d-9325-4b29-8162-cbbe02da2add` | Accepted, zéro problème | `3a0ace6c60eb915d627439abc9f7ed2ca84fd7a26df8c2bd6bd1fb3b0a1400a6` |
+
+Les deux soumissions contiennent les CDHash ARM64
+`47e275d1b9cb50df76bf7b5d9f94c535f28ed012` et AMD64
+`c415fed606638a4003dbdf9bfb83c44e9c20a896` dans `tickets.json`.
+Les qualifications natives signées ont réussi sur
+[ARM64](https://github.com/benabot/clisati/actions/runs/49003911630/job/150736246431)
+et [AMD64](https://github.com/benabot/clisati/actions/runs/49003911630/job/150736246414).
+La réserve Intel de P5.2.3a est levée pour ce snapshot précis.
+
+#### Provenance et intégrité des fichiers finaux
+
+Le Snapshot ordinaire atteste quatre archives. Le workflow Apple produit
+une attestation distincte pour les deux archives macOS signées et le PKG
+universel signé, notarisé et staplé. Cette attestation de provenance est
+signée via Sigstore et enregistrée dans Rekor.
+[Job d’attestation](https://github.com/benabot/clisati/actions/runs/49003911630/job/150737050449) ·
+[Attestation Apple 80323333](https://github.com/benabot/clisati/attestations/80323333).
+
+Artefact d’entrée `16629416925`, artefact final `16630935939`.
+SHA-256 du **conteneur de transfert final**
+`504488e08b1732b68bccc559e49eb04d235ff1a8e5c647d1aa97deb2c614f42f`.
+Les empreintes individuelles ci-dessous portent sur les fichiers distribuables.
+
+| Fichier téléchargé | Taille en octets | SHA-256 individuel |
+| --- | ---: | --- |
+| `clisati_0.0.0-snapshot.1552d65f9cd85cdccf62277415f5f93e013fa970_darwin_arm64.tar.gz` | 2 319 480 | `1679c0f85bbb29539168e44e39be41276b3fad782041d60c2c774cee780ad7b4` |
+| `clisati_0.0.0-snapshot.1552d65f9cd85cdccf62277415f5f93e013fa970_darwin_amd64.tar.gz` | 2 584 387 | `21617fdb1b838a0481d9253bfb53dbf3ec341af15b319fffde8297539719ce1b` |
+| `clisati_0.0.0-snapshot.1552d65f9cd85cdccf62277415f5f93e013fa970_darwin_universal.pkg` | 4 895 349 | `99ac14e85f43d30aedd4e0b17aa9d1c4b3212ee99b92b9963f4a1c383bc1ccd4` |
+
+Les trois SHA-256 recalculés dans le sous-répertoire de téléchargement
+correspondent à `checksums.txt`. Les UUID, statuts et CDHash de
+`tickets.json` concordent avec les preuves de la campagne. Les exécutables
+lus directement dans les deux archives correspondent aussi aux SHA-256
+des binaires du ZIP consignés dans `tickets.json`. Ce contrôle local porte
+sur l’intégrité des fichiers téléchargés. La preuve de provenance est
+celle produite par le job GitHub lié ci-dessus.
+
+#### Fermeture de la campagne et prochaines qualifications
+
+Le mainteneur confirme la suppression des cinq secrets Apple et des trois
+variables temporaires d’autorisation et de mode. Ses vérifications ont
+trouvé zéro secret d’environnement, zéro secret de dépôt et zéro variable
+d’environnement. Les cinq variables publiques permanentes du dépôt et les
+protections de `apple-signing` restent en place. Les éléments supprimés
+sont les cinq secrets listés dans la procédure et les variables
+`APPLE_SIGNING_APPROVED_SHA`, `APPLE_SIGNING_MODE` et
+`APPLE_SIGNING_CONFIRMED_SHA`.
+
+Le mainteneur a accepté la portée de la clé API d’équipe Developer sur
+l’ensemble de ses applications Apple. Il conserve les deux PKCS#12 et la
+clé dédiée hors dépôt, sous permissions restrictives et FileVault.
+La suppression du secret GitHub est distincte de la révocation de la clé
+API Apple.
+
+P5.3 est la prochaine mission. Elle couvre la première ouverture sous
+quarantaine sur système propre, l’installation, la réinstallation, la mise à
+jour, la désinstallation et la coexistence avec Homebrew. Les versions
+minimales de macOS et la qualification de `v1.0.0-rc.1` restent à établir.
 
 ### Architecture du workflow
 
@@ -850,10 +941,9 @@ les versions du runner et la cause exacte de tout échec. Appliquer la fermeture
 de l’étape 10 même en échec. Une confirmation qui ne se résout pas comme prévu
 interdit le passage aux clés. Ne pas déplacer la confirmation au niveau dépôt.
 
-La prévalidation positive constitue la première des deux campagnes nominales.
-La campagne privée utilisera le nouveau SHA issu du commit de cette clôture
-documentaire, après les neuf checks sur ce SHA. Les scénarios négatifs couverts
-localement restent consignés comme réserves de l’acceptation.
+La prévalidation positive a constitué la première campagne nominale.
+La [campagne privée suivante](#cloture-p523b) est terminée. Les scénarios
+négatifs couverts localement restent consignés comme réserves.
 
 #### Campagne privée sur un nouveau SHA revu
 

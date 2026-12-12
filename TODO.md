@@ -22,7 +22,9 @@ P5.2.3a est clôturée sur `dev` à `6b64060`. Les corrections SEC-01 à SEC-07
 de P5.2.3b sont intégrées à `3f5e0ad`. La prévalidation sans secrets est
 acceptée sur `2e191be` et SEC-03 est clôturé avec les
 [réserves documentées](docs/RELEASE.md#p523b-prevalidation-acceptee).
-La qualification avec les identités Apple reste à faire.
+La qualification avec les identités Apple est définitivement acceptée
+sur `1552d65`. [Preuves de clôture](docs/RELEASE.md#cloture-p523b).
+P5.3 est la prochaine mission.
 [Validation bilingue](docs/P34_BILINGUAL_VALIDATION.md) ·
 [Rapport P4.1](docs/P41_LEGACY_REFERENCES.md) ·
 [Rapport P4.2](docs/P42_RELEASE_CONSISTENCY.md).
@@ -360,7 +362,7 @@ de préparation déjà réalisées.
 | Moment | Travaux et conditions |
 | --- | --- |
 | Préparation commune | Mettre en œuvre la licence MIT choisie et qualifier les cibles de distribution, auditer les références V1, inventorier les textes et concevoir la localisation. |
-| Ordre des prochains lots | Qualifier P5.2.3b sur GitHub Actions, puis converger avec P5.3 pour la candidate. |
+| Ordre des prochains lots | Mener P5.3, puis qualifier la candidate. P5.2.3b est acceptée. |
 | Version candidate | Publier la prérelease obligatoire `v1.0.0-rc.1` à la convergence de P5.2 et P5.3. Qualifier les artefacts et canaux réels avant la stable. |
 | Lancement | La release publique bilingue exige traductions et recettes validées, binaires et installateurs vérifiés, validation de [P5.1.1](#p511-shell-independence), README fidèle, Pages et Wiki EN/FR, licence et contribution. Les annonces suivent un essai complet de découverte, d’installation et de première séance. La [publication officielle P6.6](#p66-publication-officielle) et la communication requièrent une autorisation explicite. P7 est optionnel après la première release. |
 
@@ -665,13 +667,13 @@ P5 prépare la distribution de Clisati après la clôture de P4.
     Lot technique publié à `6764150`, clôture définitive sur `dev` à
     `8fb7371` avec dix jobs réussis et attestation des quatre archives.
     [Preuves finales](docs/RELEASE.md#cloture-p522).
-  - [ ] **P5.2.3 — Signature Apple, notarisation et PKG universel.**
+  - [x] **P5.2.3 — Signature Apple, notarisation et PKG universel.**
     - [x] **P5.2.3a — Chaîne locale.** Acceptée et publiée sur `dev`
       le 12 décembre 2026 à `6b64060` après neuf puis dix jobs réussis.
       [CI, Snapshot et attestation des quatre archives ordinaires](docs/RELEASE.md#cloture-p523a) ·
       [Acceptation et réserves](docs/DECISIONS.md#acceptation-p523a) ·
       [Procédure et preuves](docs/RELEASE.md#p523a-apple).
-    - [ ] **P5.2.3b — Automatisation sécurisée de la signature et de la
+    - [x] **P5.2.3b — Automatisation sécurisée de la signature et de la
       notarisation Apple dans GitHub Actions.**
       - [x] Implémentation locale et [tests sans secrets](docs/COMPATIBILITY.md#apple-ci-tests).
       - [x] Revue indépendante **ACCEPTABLE SOUS CONDITIONS** et corrections locales SEC-01 à SEC-07.
@@ -684,13 +686,12 @@ P5 prépare la distribution de Clisati après la clôture de P4.
       - [x] SEC-03 clôturé le 12 décembre après la
         [prévalidation distante sans secrets](docs/RELEASE.md#p523b-prevalidation-acceptee).
         Les refus testés uniquement en local restent consignés comme réserves.
-      - [ ] Accepter explicitement la portée de la clé d’équipe Developer
-        sur toutes les apps avant la campagne privée sur un autre SHA.
-      - [ ] [Qualification réelle](docs/RELEASE.md#p523b-mainteneur) du SHA
-        protégé, deux acceptations Apple, deux exécutions natives et attestation
-        des trois fichiers. Retirer le mode, les deux autorisations et les cinq
-        secrets après chaque campagne, même en échec ou annulation. Consigner les preuves.
-        La qualification de la candidate converge avec P5.3.
+      - [x] Portée de la clé d’équipe Developer sur toutes les applications
+        Apple explicitement acceptée.
+      - [x] [Qualification distante définitivement acceptée le 12 décembre](docs/RELEASE.md#cloture-p523b)
+        sur `1552d65`. Deux acceptations Apple, deux qualifications natives,
+        trois sujets attestés et nettoyage distant confirmé par le mainteneur.
+        Clôture documentaire locale en attente d’intégration.
 - [ ] **P5.3 — Installation.** Préparer le tap Homebrew et choisir formule
   ou Cask en vérifiant l'outillage retenu. Vérifier le chemin du module,
   le versionnement et l'installation distante avec `go install` avant

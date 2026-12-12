@@ -482,14 +482,16 @@ présentes dans la configuration. Les preuves Linux et macOS Intel de
 P5.2.2 concernent les snapshots des workflows à leurs SHA documentés.
 La qualification de `v1.0.0-rc.1` reste à faire.
 [Signatures, UUID et digests](RELEASE.md#preuves-p523a).
+La réserve d’exécution native Intel est levée pour le snapshot distant
+`1552d65` de P5.2.3b. [Qualification distante](RELEASE.md#cloture-p523b).
 
 <a id="apple-ci-tests"></a>
 
 ## P5.2.3b — Contrôles sans identités Apple, 12 décembre 2026
 
 La [clôture de P5.2.3a à `6b64060`](RELEASE.md#cloture-p523a) confirme
-dix jobs sur `dev` et la provenance des snapshots ordinaires. La qualification distante
-des trois fichiers signés reste ouverte.
+dix jobs sur `dev` et la provenance des snapshots ordinaires. La recette
+des trois fichiers signés figure séparément ci-dessous.
 
 | Contrôle local sur macOS ARM64 | Résultat et portée |
 | --- | --- |
@@ -536,14 +538,17 @@ le comportement combiné après retrait des trois variables. Le numéro de
 tentative seul, la confirmation absente ou divergente et l’avance de `dev`
 restent couverts en local. Le mainteneur a accepté ce périmètre et clôturé SEC-03.
 
-La [campagne avec les identités Apple](RELEASE.md#p523b-mainteneur) doit
-éprouver les ACL et le
-nettoyage réel, les deux identités G2, le rôle de la clé d’équipe, les
-horodatages, les journaux Apple, les tickets et Gatekeeper. Vérifier les
-archives et le PKG extrait sur ARM64 et Intel natifs, avec témoins IPv4/IPv6,
-PTY, lancement sans shell, aides et corpus EN/FR, séance et persistance,
-puis l’attestation de trois sujets. Les mocks ne couvrent ni le transport
-des jetons par les actions ni le comportement des services externes.
-Les réserves de [P5.2.3a](#snapshot-signe-p523a) demeurent, dont les
-planchers système, la quarantaine, le cycle Installer, la coexistence
-Homebrew et la première véritable candidate.
+### Qualification signée sur GitHub Actions
+
+Le 12 décembre, le mainteneur a accepté la
+[campagne avec les identités Apple](RELEASE.md#cloture-p523b) sur `1552d65`.
+Les deux qualifications ont réussi sur les runners macOS ARM64 et Intel
+natifs. Le PKG universel a été staplé et validé. L’attestation Apple
+porte sur les trois fichiers finaux, distincts des quatre archives du
+Snapshot ordinaire. Le contrôle local confirme les trois empreintes du
+manifeste et les preuves publiques de `tickets.json`.
+
+La qualification couvre ce snapshot sur les runners utilisés. Les versions
+minimales de macOS, la première ouverture sous quarantaine sur système
+propre, l’installation, la réinstallation, la mise à jour, la désinstallation,
+la coexistence avec Homebrew et `v1.0.0-rc.1` restent à qualifier.
