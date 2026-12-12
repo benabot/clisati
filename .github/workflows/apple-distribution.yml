@@ -104,6 +104,10 @@ jobs:
           artifact-ids: ${{ needs.build.outputs.artifact }}
           path: ${{ runner.temp }}/unsigned
           digest-mismatch: error
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.5'
+          cache: false
       - name: Recheck approval, tip, tools and unsigned binaries before credentials
         env:
           APPROVED: ${{ vars.APPLE_SIGNING_APPROVED_SHA }}
@@ -115,7 +119,7 @@ jobs:
           test "$RUNNER_ARCH" = ARM64
           sw_vers
           xcodebuild -version
-          go version
+          test "$(go env GOVERSION)" = go1.27.5
           test "$(xcodebuild -version)" = $'Xcode 27.2\nBuild version 27B52'
           xcrun --find notarytool
           xcrun --find stapler
@@ -159,6 +163,10 @@ jobs:
           artifact-ids: ${{ needs.build.outputs.artifact }}
           path: ${{ runner.temp }}/unsigned
           digest-mismatch: error
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.5'
+          cache: false
       - name: Recheck approval, tip, tools and unsigned binaries before credentials
         env:
           APPROVED: ${{ vars.APPLE_SIGNING_APPROVED_SHA }}
@@ -170,7 +178,7 @@ jobs:
           test "$RUNNER_ARCH" = ARM64
           sw_vers
           xcodebuild -version
-          go version
+          test "$(go env GOVERSION)" = go1.27.5
           test "$(xcodebuild -version)" = $'Xcode 27.2\nBuild version 27B52'
           xcrun --find notarytool
           xcrun --find stapler
@@ -248,12 +256,17 @@ jobs:
           artifact-ids: ${{ needs.sign.outputs.artifact }}
           path: ${{ runner.temp }}/final
           digest-mismatch: error
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.5'
+          cache: false
       - name: Check tickets, Gatekeeper, native execution and offline operation
         env:
           TARGET: ${{ matrix.target }}
           EXPECTED: ${{ needs.sign.outputs.fingerprint }}
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(go env GOVERSION)" = go1.27.5
           python3 -B .github/scripts/apple_ci.py qualify
 
   attest:

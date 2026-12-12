@@ -18,9 +18,10 @@ publiée sur `dev` à `cae098d`. P5.2.1 est acceptée, intégrée et
 publiée sur `dev` à `c018b74`. P5.2.2 est définitivement clôturée.
 Le lot technique est publié à `6764150` et sa clôture à `8fb7371` sur `dev`.
 [Preuves finales](docs/RELEASE.md#cloture-p522).
-P5.2.3a est clôturée sur `dev` à `6b64060`. P5.2.3b attend l’acceptation
-des corrections SEC-01 à SEC-07, la prévalidation distante sans secrets et
-la qualification avec les identités Apple.
+P5.2.3a est clôturée sur `dev` à `6b64060`. Les corrections SEC-01 à SEC-07
+de P5.2.3b sont intégrées à `3f5e0ad`. La confirmation tardive du SHA a été
+observée lors du premier run. Une nouvelle prévalidation sans secrets doit
+qualifier la correction locale de Go avant la campagne avec les identités Apple.
 [Validation bilingue](docs/P34_BILINGUAL_VALIDATION.md) ·
 [Rapport P4.1](docs/P41_LEGACY_REFERENCES.md) ·
 [Rapport P4.2](docs/P42_RELEASE_CONSISTENCY.md).
@@ -673,9 +674,15 @@ P5 prépare la distribution de Clisati après la clôture de P4.
       notarisation Apple dans GitHub Actions.**
       - [x] Implémentation locale et [tests sans secrets](docs/COMPATIBILITY.md#apple-ci-tests).
       - [x] Revue indépendante **ACCEPTABLE SOUS CONDITIONS** et corrections locales SEC-01 à SEC-07.
-      - [ ] Acceptation du diff corrigé et neuf checks du SHA préparé par le mainteneur.
+      - [x] Lot accepté et intégré à `3f5e0ad` après neuf checks sur la branche
+        temporaire et dix jobs ordinaires réussis sur `dev`.
+      - [x] Première approbation sans secrets et résolution tardive du SHA confirmée.
+        [Prévalidation interrompue faute de Go](docs/RELEASE.md#p523b-premiere-prevalidation).
+      - [x] Préparation explicite de Go 1.27.5 dans les jobs Apple macOS,
+        validée localement.
       - [ ] SEC-03, [recette distante sans secrets](docs/RELEASE.md#p523b-mainteneur)
-        des autorisations, refus et contrôles du job `prevalidate`.
+        sur un nouveau SHA après neuf checks. Exiger la réussite complète de
+        `prevalidate` et poursuivre les essais d’autorisation prévus.
       - [ ] Accepter explicitement la portée de la clé d’équipe Developer
         sur toutes les apps avant la campagne privée sur un autre SHA.
       - [ ] [Qualification réelle](docs/RELEASE.md#p523b-mainteneur) du SHA

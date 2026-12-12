@@ -417,14 +417,13 @@ jobs réussis sur `dev` à `6b64060de2bfbf1d7939874272f45f8f72517c8e`.
 [Snapshot](https://github.com/benabot/clisati/actions/runs/48972852257) ·
 [Attestation des quatre archives ordinaires](https://github.com/benabot/clisati/attestations/80254829).
 
-## P5.2.3b — Implémentation locale, qualification distante en attente
+## P5.2.3b — Lot intégré, prévalidation à reprendre
 
 La revue indépendante du 12 décembre a conclu **ACCEPTABLE SOUS CONDITIONS**.
-Le mainteneur a accepté ce verdict et autorisé les corrections SEC-01 à SEC-07.
-Sur `build/p523-apple-ci`, elles sont implémentées localement. Les
-[24 tests Apple synthétiques et contrôles ciblés](docs/COMPATIBILITY.md#apple-ci-tests)
-ont réussi. P5.2.3b reste ouverte. Aucun environnement configuré par ce lot,
-aucune clé chargée et aucune opération privée ou attestation Apple distante.
+Le mainteneur a accepté les corrections SEC-01 à SEC-07 et intégré le lot
+sur `dev` par fast-forward à `3f5e0ad`. Les neuf checks de la branche temporaire
+et les dix jobs ordinaires de `dev` ont réussi.
+[Preuves CI et Snapshot](docs/RELEASE.md#p523b-premiere-prevalidation).
 
 Le build sans clé vérifie GoReleaser, le SHA et le workflow avant de transmettre
 les entrées à un seul job protégé selon le mode. `prevalidate` s'arrête après
@@ -432,9 +431,15 @@ les gardes. `sign` précède deux qualifications natives sans clés et une
 attestation de trois fichiers. Les neuf checks obligatoires et le Snapshot
 ordinaire restent indépendants. Les cinq secrets seront temporaires.
 
-Après acceptation des corrections, mener la [recette GitHub sans secrets](docs/RELEASE.md#p523b-mainteneur)
-pour SEC-03. Avant la campagne privée sur un nouveau SHA, exiger un accord
-sur la portée de la clé Developer sur toutes les applications du compte.
+Le premier job `prevalidate` a attendu l’approbation de `apple-signing` et
+reçu le SHA de confirmation renseigné pendant l’attente. Il s’est arrêté
+avec le code 127, car Go était absent du `PATH` de `xcode-27`. La correction
+locale prépare explicitement Go 1.27.5 dans `prevalidate`, `sign` et la matrice
+`qualify`. Les [25 tests Apple](docs/COMPATIBILITY.md#apple-ci-tests) passent.
+SEC-03 reste ouvert jusqu’à la réussite de la
+[prévalidation GitHub sans secrets sur un nouveau SHA](docs/RELEASE.md#p523b-mainteneur).
+Avant la campagne privée, exiger un accord sur la portée de la clé Developer
+sur toutes les applications du compte.
 P5.3 qualifie
 l’installation, la réinstallation, la mise à jour, la désinstallation et
 la coexistence avec Homebrew.

@@ -540,13 +540,42 @@ Cette attestation couvre les quatre archives ordinaires de ce run. Les
 
 ## P5.2.3b — Qualification Apple depuis dev
 
-**Étape 1 au 12 décembre 2026.** [Workflow proposé](../.github/workflows/apple-distribution.yml),
-[contrôles](../.github/scripts/apple_ci.py), [gestion du trousseau](../.github/scripts/apple_runner.py)
-et [tests sans secrets](../.github/scripts/test_apple_ci.py) en revue locale.
-Aucun déploiement, secret ou run Apple configuré par ce lot. La recette
-ci-dessous est réservée au mainteneur après acceptation des corrections.
-La revue indépendante a conclu **ACCEPTABLE SOUS CONDITIONS**. Les corrections
-SEC-01 à SEC-07 sont locales. SEC-03 exige encore une recette GitHub sans clés.
+Au 12 décembre 2026, le premier lot du [workflow Apple](../.github/workflows/apple-distribution.yml)
+et les corrections SEC-01 à SEC-07 sont intégrés dans `dev` à
+`3f5e0ad26fe34474d8b65e25142de8f497de8313`, après la revue indépendante
+**ACCEPTABLE SOUS CONDITIONS** et l’acceptation du mainteneur.
+
+<a id="p523b-premiere-prevalidation"></a>
+
+### Première prévalidation sur dev
+
+- Branche temporaire, neuf checks réussis.
+  [CI](https://github.com/benabot/clisati/actions/runs/48985345529) ·
+  [Snapshot](https://github.com/benabot/clisati/actions/runs/48985345535).
+- Après fast-forward de `dev`, dix jobs ordinaires réussis.
+  [CI](https://github.com/benabot/clisati/actions/runs/48987238547) ·
+  [Snapshot avec attestation](https://github.com/benabot/clisati/actions/runs/48987238515).
+- Premier run Apple, `build` réussi. Le job `prevalidate` a démarré après
+  approbation manuelle de `apple-signing`. Le mainteneur a créé
+  `APPLE_SIGNING_CONFIRMED_SHA` entre la mise en attente et l’approbation.
+  L’étape a reçu `APPROVED` et `CONFIRMED` égaux au SHA autorisé.
+  [Run Apple](https://github.com/benabot/clisati/actions/runs/48987238630) ·
+  [Journal de prevalidate](https://github.com/benabot/clisati/actions/runs/48987238630/job/150673718474).
+
+Le journal confirme le checkout exact et le digest de transfert de l’artefact
+`16622242529`. Il relève `xcode-27-arm64`, l’image `20261123.0387.2`, macOS
+27.0.1 (26A434) et Xcode 27.2 (27B52). Le job a échoué avant le garde Python,
+avec `go: command not found` et le code 127. Aucun secret Apple n’était présent.
+Les jobs `sign`, `qualify` et `attest` ont été ignorés.
+
+La correction locale installe Go 1.27.5 avec `actions/setup-go` v7.1.0,
+épinglée par SHA complet et avec le cache désactivé, dans `prevalidate`,
+`sign` et les deux entrées macOS de `qualify`. Chaque job vérifie
+`go env GOVERSION` avant la lecture des métadonnées par `go version -m -json`.
+SEC-03 reste ouvert jusqu’à la réussite de la prévalidation sur un nouveau SHA.
+[Résultats locaux](COMPATIBILITY.md#apple-ci-tests).
+
+### Architecture du workflow
 
 ```text
 push protégé dev au SHA S ─┬─ CI et Snapshot ordinaires → 4 archives attestées
@@ -644,6 +673,14 @@ ce label dans sa liste interne. Sa déclaration sert uniquement au lint.
 Les deux images de qualification reprennent les cibles natives P5.2.2,
 sans exigence de Xcode 27 sur Intel. Consigner les versions réellement
 attribuées à chaque job. Refuser toute substitution silencieuse.
+
+L’inventaire de l’image `20261123.0387.2` donne Python 3, Bash, Git et Curl.
+`xcrun --find notarytool` et `xcrun --find stapler` restent des contrôles
+de présence avant toute étape privée. Les outils système de signature et de
+paquetage, dont `codesign`, `lipo`, `pkgbuild`, `productbuild`,
+`productsign`, `pkgutil`, `xar`, `xmllint` et `lsbom`, ont été
+localisés sur le Mac de test. Leur exécution sur le runner relève de la
+recette distante.
 
 ### Frontières de confiance et secrets
 
@@ -866,9 +903,9 @@ avant export ou création. Aucune clé API de production réutilisée.
    à `S` juste avant [Review deployments → Approve and deploy](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/review-deployments).
    Les [variables d’environnement](https://docs.github.com/en/actions/reference/workflows-and-actions/variables)
    sont destinées au runner après démarrage du job. Le contrôle utilise une
-   variable distincte au niveau de l’étape. Sa résolution effective après
-   attente reste à confirmer lors de la première recette. Tout échec de
-   résolution bloque la signature.
+   variable distincte au niveau de l’étape. Sa résolution après attente a
+   été observée lors de la [première prévalidation](#p523b-premiere-prevalidation).
+   Tout échec de résolution bloque la signature.
    Dès la fin du job protégé, appliquer l’étape 10 sans attendre les deux
    qualifications. En cas d’arrêt anticipé depuis l’étape 5, faire de même.
 8. **Contrôler le résultat.** Exiger cinq jobs Apple réussis, `prevalidate` ignoré et comparer

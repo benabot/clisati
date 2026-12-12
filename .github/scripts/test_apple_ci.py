@@ -267,17 +267,45 @@ class WorkflowTests(unittest.TestCase):
             for source in ("needs.build.outputs.mode", "vars.APPLE_SIGNING_MODE"):
                 self.assertIn(f"{source} == '{mode}'", job["if"].split(" && "))
             ci.authorize(ENV | dict(MODE=mode, GITHUB_JOB=mode), EVENT, SHA, SHA, True)
-        self.assertEqual(pre["steps"][:-1], sign["steps"][:3])
-        self.assertEqual(pre["steps"][2]["env"]["CONFIRMED"], "${{ vars.APPLE_SIGNING_CONFIRMED_SHA }}")
+        shared = pre["steps"][:-1]
+        self.assertEqual(shared, sign["steps"][:len(shared)])
+        self.assertEqual(shared[-1]["env"]["CONFIRMED"], "${{ vars.APPLE_SIGNING_CONFIRMED_SHA }}")
         self.assertIn("PREVALIDATION SANS SECRETS", pre["steps"][-1]["run"])
         self.assertNotRegex(json.dumps(pre), r"secrets\.|apple_runner|apple-notarize|actions/attest|upload-artifact")
         private = [i for i, step in enumerate(sign["steps"]) if "secrets." in json.dumps(step)]
-        self.assertEqual(private, [3, 5])
-        self.assertIn("apple_ci.py recheck", sign["steps"][4]["run"])
-        for step in sign["steps"][2:6]:
+        self.assertEqual(private, [len(shared), len(shared) + 2])
+        self.assertIn("apple_ci.py recheck", sign["steps"][private[0] + 1]["run"])
+        for step in sign["steps"][len(shared) - 1:private[-1] + 1]:
             self.assertNotIn("continue-on-error", step)
             self.assertNotIn("if", step)
         self.assertIn("apple-pending-qualification-", sign["steps"][-1]["with"]["name"])
+
+    def test_macos_jobs_provision_go_before_binary_checks(self):
+        for job, command in (("prevalidate", "prepare"), ("sign", "prepare"), ("qualify", "qualify")):
+            with self.subTest(job=job):
+                steps = self.jobs[job]["steps"]
+                setup_steps = [i for i, step in enumerate(steps)
+                               if step.get("uses", "").startswith("actions/setup-go@")]
+                self.assertEqual(len(setup_steps), 1)
+                setup_index = setup_steps[0]
+                self.assertEqual(steps[setup_index]["uses"],
+                                 "actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5")
+                self.assertEqual(steps[setup_index]["with"], {"go-version": "1.27.5", "cache": False})
+                self.assertNotIn("if", steps[setup_index])
+                self.assertNotIn("continue-on-error", steps[setup_index])
+
+                version_check = 'test "$(go env GOVERSION)" = go1.27.5'
+                binary_check = f"python3 -B .github/scripts/apple_ci.py {command}"
+                check_steps = [i for i, step in enumerate(steps) if binary_check in step.get("run", "")]
+                self.assertEqual(len(check_steps), 1)
+                check_index = check_steps[0]
+                self.assertLess(setup_index, check_index)
+                commands = steps[check_index]["run"].splitlines()
+                self.assertIn(version_check, commands)
+                self.assertLess(commands.index(version_check), commands.index(binary_check))
+                for i, step in enumerate(steps):
+                    if "secrets." in json.dumps(step):
+                        self.assertLess(check_index, i)
 
     def test_no_private_path_in_prevalidation(self):
         with tempfile.TemporaryDirectory() as temp:
