@@ -17,7 +17,7 @@ from urllib.request import urlopen
 
 from installation_reference import ARCHIVE, SOURCE_SHA, TARGET, VERSION, digest
 from qualify import fixture, run, verify_native
-from snapshot import FILES, ROOT, require
+from snapshot import FILES, ROOT, build_settings, require
 
 
 PREFIX = Path("/home/linuxbrew/.linuxbrew")
@@ -86,7 +86,7 @@ def qualify_go(root, go_version):
             and module["Path"] == MODULE and module["Version"] == PSEUDO_VERSION
             and re.fullmatch(r"h1:[A-Za-z0-9+/]{43}=", module["Sum"]) and "Replace" not in module,
             "unexpected Go binary module metadata")
-    settings = {item["Key"]: item["Value"] for item in meta["Settings"]}
+    settings = build_settings(meta)
     require(settings.get("GOOS") == "linux" and settings.get("GOARCH") == "amd64", "unexpected Go build target")
     sha = settings.get("vcs.revision", "unknown")
     require(sha in {"unknown", SOURCE_SHA}, "Go binary reports another Git revision")

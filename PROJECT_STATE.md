@@ -523,7 +523,7 @@ Linux AMD64, Homebrew et PKG sur macOS propre et les tags réels restent
 [Procédure et résultats](docs/RELEASE.md#p53b1-linux-arm64) ·
 [Matrice](docs/COMPATIBILITY.md#p53b1-native).
 
-## P5.3b.2 — Qualification Linux AMD64 préparée localement le 13 décembre 2026
+## P5.3b.2 — Première tentative Linux AMD64 et correctif local le 13 décembre 2026
 
 Le workflow ponctuel cible un runner GitHub hébergé `ubuntu-24.04` X64.
 Le dépôt, la branche et le SHA du push doivent correspondre à
@@ -531,9 +531,14 @@ l’autorisation `P53_QUALIFICATION_SHA`. Le snapshot à installer provient
 du SHA source publié de P5.3b.1. Le ZIP et l’attestation de l’archive
 AMD64 ont été vérifiés localement. Les deux révisions du Cask local ont
 été générées depuis cette archive et les documents du checkout source.
-La qualification native et l’intégration de P5.3b.2 restent en attente.
-Le mainteneur lance le workflow en autorisant le SHA de qualification
-avant son push sur `build/p53-installation`.
+Sur `d025f6f`, le premier run a vérifié la provenance et produit le
+binaire Go natif. Il s’est arrêté sur une valeur vide omise dans les
+métadonnées Go, avant la recette hors ligne et le cycle Homebrew.
+Le correctif local interprète cette omission comme une chaîne vide.
+La qualification complète et l’intégration de P5.3b.2 restent en attente.
+Le mainteneur autorise le SHA du correctif avant son push sur
+`build/p53-installation`.
+[Première tentative](https://github.com/benabot/clisati/actions/runs/49141920100) ·
 [Activation et preuves attendues](docs/RELEASE.md#p53b2-linux-amd64).
 
 ## Historique des jalons P0 à P2

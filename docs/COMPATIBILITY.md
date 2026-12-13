@@ -644,5 +644,10 @@ candidat ou stable restent à qualifier.
 | `go install` | Le proxy Go a résolu le SHA source exact en `v0.0.0-20261213165944-1fa05f11b065`. | Installation depuis le SHA avec Go 1.27.5 natif dans un `GOBIN` dédié, ELF AMD64, métadonnées Go et affichage de la pseudo-version avec le SHA disponible. |
 | Exécution des deux canaux | Suite fonctionnelle et PTY rejouée sur une compilation locale macOS ARM64. | Suite des binaires installés sous namespace Linux, témoins IPv4/IPv6, trace `execve`, données synthétiques préservées et nettoyage vérifié. |
 
-La qualification du runner et l’intégration de P5.3b.2 restent en attente.
+La première tentative sur `d025f6f` a confirmé la compilation Go 1.27.5
+native, la pseudo-version attendue et l’ELF AMD64. Le parseur a échoué sur
+une valeur vide omise par Go avant les essais hors ligne et Homebrew.
+Le correctif est validé localement. La qualification complète du runner
+et l’intégration de P5.3b.2 restent en attente.
+[Première tentative](https://github.com/benabot/clisati/actions/runs/49141920100) ·
 [Procédure et activation](RELEASE.md#p53b2-linux-amd64).

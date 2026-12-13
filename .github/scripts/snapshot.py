@@ -21,6 +21,11 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def build_settings(metadata):
+    # Go omits the JSON Value field when a build setting is empty.
+    return {item["Key"]: item.get("Value", "") for item in metadata["Settings"]}
+
+
 def snapshot_version(sha, dirty=False):
     require(re.fullmatch(r"[a-f0-9]{40}", sha), "expected a full SHA")
     return f"0.0.0-snapshot.{sha}" + ("-dirty" if dirty else "")
@@ -89,7 +94,7 @@ def verify_binary(binary, target, sha, dirty, go_version, *, source_root=ROOT):
     metadata = json.loads(subprocess.check_output(["go", "version", "-m", "-json", binary]))
     require(metadata["Path"] == "github.com/benabot/clisati/cmd/clisati", "unexpected Go package")
     require(metadata["GoVersion"] == f"go{go_version}", "unexpected Go build version")
-    settings = {item["Key"]: item["Value"] for item in metadata["Settings"]}
+    settings = build_settings(metadata)
     expected = {
         "GOOS": os_name, "GOARCH": arch, "CGO_ENABLED": "0", "-trimpath": "true",
         "vcs": "git", "vcs.revision": sha, "vcs.modified": str(dirty).lower(),

@@ -1641,7 +1641,27 @@ Le ZIP réel passe les contrôles du manifeste et de provenance. Un ZIP
 altéré est refusé avant extraction. La partie fonctionnelle et PTY de
 la suite d’installation passe sur un binaire macOS ARM64 local. Le
 cycle Homebrew, `go install` et le confinement Linux du nouveau
-workflow restent à exécuter sur le runner.
+workflow restaient à exécuter sur le runner.
+
+Le 13 décembre 2026, CI et Snapshot ont réussi sur
+`d025f6fb5ebe4817403025fa125aa8a66adb3958`. La première qualification
+d’installation a vérifié l’artefact et son attestation, généré les deux
+Casks, résolu la pseudo-version Go et compilé l’ELF AMD64. Le journal
+affiche notamment des options CGO vides. Go omet alors la propriété JSON
+`Value` et le parseur a levé `KeyError: 'Value'`. Le parcours hors ligne
+et le cycle Homebrew n’ont pas été atteints.
+[CI](https://github.com/benabot/clisati/actions/runs/49141919936) ·
+[Snapshot](https://github.com/benabot/clisati/actions/runs/49141919939) ·
+[Qualification d’installation](https://github.com/benabot/clisati/actions/runs/49141920100) ·
+[Sérialisation des métadonnées Go](https://go.dev/src/runtime/debug/mod.go).
+
+Le correctif local mutualise la lecture des options entre le vérificateur
+de l’installation Go et celui du snapshot. Une propriété `Value` omise est
+lue comme une chaîne vide. Les quatre tests ciblés couvrent la régression,
+les refus sur la cible, la version, la somme et le remplacement du module,
+et les révisions Git. L’inspection locale de l’ELF du snapshot de référence
+passe également avec ce parseur. La nouvelle tentative doit autoriser le
+SHA exact du correctif et utiliser la référence d’origine ci-dessous.
 
 | Référence | Valeur |
 | --- | --- |
