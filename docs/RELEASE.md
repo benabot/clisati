@@ -1663,6 +1663,29 @@ et les révisions Git. L’inspection locale de l’ELF du snapshot de référen
 passe également avec ce parseur. La nouvelle tentative doit autoriser le
 SHA exact du correctif et utiliser la référence d’origine ci-dessous.
 
+Sur `0927a9c3df3bb57625f56c20f1f6d0c55769dd73`, CI et Snapshot ont réussi.
+La deuxième qualification a validé la provenance, l’installation Go
+native et son parcours hors ligne, avec témoins IPv4/IPv6 et trace
+`execve`. Homebrew 7.0.17 a refusé le Cask sans confiance et a refusé
+l’archive après injection d’un checksum incorrect. Le script n’a pas
+reconnu le libellé de ce second refus. Le nettoyage a réussi.
+[CI](https://github.com/benabot/clisati/actions/runs/49143940593) ·
+[Snapshot](https://github.com/benabot/clisati/actions/runs/49143940550) ·
+[Deuxième qualification](https://github.com/benabot/clisati/actions/runs/49143940510).
+
+Le correctif local reconnaît le diagnostic de la file de téléchargement
+Homebrew et la forme `SHA-256 mismatch`. Il vérifie le code de sortie,
+le motif de refus et les empreintes affichées, en associant la valeur
+attendue au Cask modifié et la valeur calculée à l’archive attestée.
+Quatre tests ciblés couvrent le diagnostic réel, les autres formulations
+et le rejet des diagnostics ou empreintes qui ne correspondent pas.
+Les journaux Debian ARM64 montrent que les collisions sur fichier et
+lien correspondent déjà au motif `EEXIST` sur `bin/clisati`. La sélection
+de l’archive et le cycle d’installation Homebrew restent à vérifier lors
+d’une nouvelle tentative sur le runner AMD64.
+[Homebrew 7.0.17](https://github.com/Homebrew/brew/blob/7.0.17/Library/Homebrew/download_queue.rb#L168-L174) ·
+[Homebrew 7.0.21](https://github.com/Homebrew/brew/blob/7.0.21/Library/Homebrew/download_queue.rb#L168-L174).
+
 | Référence | Valeur |
 | --- | --- |
 | Source de l’artefact et cible de `go install` | `1fa05f11b065970bac89fb9311f55b4ffec51055` |

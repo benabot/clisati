@@ -28,6 +28,10 @@ MODULE = "github.com/benabot/clisati"
 PACKAGE = f"{MODULE}/cmd/clisati"
 PSEUDO_VERSION = "v0.0.0-20261213165944-1fa05f11b065"
 TRUST_REFUSAL = r"untrusted|not trusted|requires? explicit trust"
+CASK_CHECKSUM_LABEL = rf"Cask {re.escape(CASK_NAME)} \([^\r\n]+\) reports different checksum"
+CHECKSUM_REFUSAL = (
+    rf"(?m)^[ \t]*(?:Error: )?(?:{CASK_CHECKSUM_LABEL}:|(?:SHA-?256|checksum) mismatch[!:]?[ \t]*$)"
+)
 
 
 @contextmanager
@@ -48,11 +52,23 @@ def command(args, env, *, reject=None, log=True, timeout=180):
     if result.stderr:
         print(result.stderr, end="", file=sys.stderr, flush=True)
     if reject is not None:
-        require(result.returncode > 0 and re.search(reject, result.stdout + result.stderr, re.IGNORECASE),
+        diagnostic = f"{result.stdout}\n{result.stderr}"
+        require(result.returncode > 0 and re.search(reject, diagnostic, re.IGNORECASE),
                 f"expected refusal ({reject}) from {args[0]}")
-    else:
-        result.check_returncode()
+        return diagnostic
+    result.check_returncode()
     return result.stdout.strip()
+
+
+def check_checksum_diagnostic(diagnostic, expected, actual):
+    # Homebrew's download queue puts the recipe digest on the Cask error line.
+    for role, label, digest_value in (
+        ("expected", rf"(?:{CASK_CHECKSUM_LABEL}|Expected)", expected),
+        ("downloaded", r"(?:SHA-256 checksum of downloaded file|Actual)", actual),
+    ):
+        values = re.findall(rf"^[ \t]*(?:Error: )?{label}:([^\r\n]*)", diagnostic, re.IGNORECASE | re.MULTILINE)
+        for value in values:
+            require(value.strip().lower() == digest_value, f"Homebrew reported the wrong {role} SHA-256")
 
 
 def tool_env(root):
@@ -210,7 +226,8 @@ def qualify_homebrew(work, root, go_binary, go_sha, data, data_env):
             require(first.count(archive_hash) == 1, "verified checksum missing from the recipe")
             wrong_hash = ("0" if archive_hash[0] != "0" else "1") + archive_hash[1:]
             recipe.write_text(first.replace(archive_hash, wrong_hash))
-            brew("fetch", "--cask", "--verbose", CASK, reject=r"SHA-?256 mismatch|checksum mismatch")
+            diagnostic = brew("fetch", "--cask", "--verbose", CASK, reject=CHECKSUM_REFUSAL)
+            check_checksum_diagnostic(diagnostic, wrong_hash, archive_hash)
         with scenario("select and fetch the Linux AMD64 archive"):
             recipe.write_text(first)
             brew("fetch", "--cask", "--verbose", CASK)

@@ -26,8 +26,9 @@ La qualification avec les identités Apple est définitivement acceptée
 sur `1552d65`. Sa clôture documentaire est publiée sur `dev` à `37f5df9`.
 [Preuves de clôture](docs/RELEASE.md#cloture-p523b).
 P5.3a est intégrée à `1ef437e`. P5.3b.1 est acceptée, intégrée et publiée
-sur `dev` à `1fa05f1`. P5.3b.2 attend une nouvelle tentative native après
-correction locale du parseur Go. P5.3 reste ouverte pour les autres
+sur `dev` à `1fa05f1`. P5.3b.2 a validé le canal Go sur le runner et
+attend une nouvelle tentative après correction locale de l’assertion
+de refus du checksum Homebrew. P5.3 reste ouverte pour les autres
 cibles et les canaux publiés.
 [Intégration P5.3b.1](docs/RELEASE.md#p53b1-integration) ·
 [Qualification AMD64](docs/RELEASE.md#p53b2-linux-amd64).
@@ -731,8 +732,9 @@ P5 prépare la distribution de Clisati après la clôture de P4.
       [Résultats et limites](docs/RELEASE.md#p53b1-linux-arm64) ·
       [Preuves de publication](docs/RELEASE.md#p53b1-integration).
     - [ ] **P5.3b.2 — Linux AMD64.** Workflow ponctuel Homebrew et
-      `go install` pour `ubuntu-24.04`. Première tentative arrêtée au
-      parseur des métadonnées Go sur `d025f6f`. Correctif validé localement.
+      `go install` pour `ubuntu-24.04`. Le canal Go a réussi sur
+      `0927a9c`, y compris hors ligne. L’assertion qui a rejeté le
+      diagnostic Homebrew de checksum est corrigée et testée localement.
       Autoriser puis pousser le SHA exact du correctif. Examiner
       les résultats natifs, retirer l’autorisation puis traiter
       l’intégration sous protections après acceptation.

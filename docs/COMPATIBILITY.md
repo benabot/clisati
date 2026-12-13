@@ -647,7 +647,12 @@ candidat ou stable restent à qualifier.
 La première tentative sur `d025f6f` a confirmé la compilation Go 1.27.5
 native, la pseudo-version attendue et l’ELF AMD64. Le parseur a échoué sur
 une valeur vide omise par Go avant les essais hors ligne et Homebrew.
-Le correctif est validé localement. La qualification complète du runner
-et l’intégration de P5.3b.2 restent en attente.
+Le deuxième run sur `0927a9c` a validé le parseur Go et les essais
+hors ligne, notamment IPv4/IPv6, `execve`, TUI sous PTY et sauvegarde.
+Homebrew 7.0.17 a fonctionné au préfixe standard. Les refus de confiance
+et de checksum ont été observés et le nettoyage a réussi. Le cycle
+d’installation Homebrew reste à exécuter après correction locale de
+l’assertion sur le diagnostic de checksum. L’intégration reste en attente.
 [Première tentative](https://github.com/benabot/clisati/actions/runs/49141920100) ·
+[Deuxième tentative](https://github.com/benabot/clisati/actions/runs/49143940510) ·
 [Procédure et activation](RELEASE.md#p53b2-linux-amd64).
