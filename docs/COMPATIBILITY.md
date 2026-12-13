@@ -562,7 +562,7 @@ la coexistence avec Homebrew et `v1.0.0-rc.1` restent à qualifier.
 | macOS ARM64 | Mach-O signé et attesté de `1552d65`. Exécution native depuis le Cask. | Homebrew 7.0.21 sur macOS 27.2.1, en préfixe temporaire. Installation, réinstallation, révisions de recette 1 → 2, désinstallation et refus des collisions réussis. Préfixe standard `/opt/homebrew` à exercer sur machine propre. | PKG d’origine inspecté et binaire universel extrait exécuté. `go install` distant du SHA `37f5df9` réussi avec Go 1.27.5. |
 | macOS AMD64 | Mach-O signé et attesté de `1552d65`. Exécution native antérieure en P5.2.3b sur macOS 15.8.3. | Archive Intel et empreinte choisies par `brew fetch` depuis ARM64. Cycle natif et chemin partagé `/usr/local` encore à qualifier. Rosetta indisponible sur l’hôte de recette. | Tranche présente dans le PKG et inspectée. Installation PKG et `go install` Intel à exercer. |
 | Linux ARM64 | ELF statique attesté de `1552d65`, architecture et métadonnées relues. La qualification native antérieure porte sur le Snapshot ordinaire. | Lecture du bloc Linux ARM64 par `brew fetch` et empreinte vérifiée. Installation native sous `/home/linuxbrew/.linuxbrew` à exercer. | `go install` natif à exercer. |
-| Linux AMD64 | ELF statique attesté de `1552d65`, architecture et métadonnées relues. La qualification native antérieure porte sur le Snapshot ordinaire. | Lecture du bloc Linux Intel par `brew fetch` et empreinte vérifiée. Installation native sous `/home/linuxbrew/.linuxbrew` à exercer. | `go install` natif à exercer. |
+| Linux AMD64 | ELF statique attesté de `1552d65`, architecture et métadonnées relues. La qualification native antérieure porte sur le Snapshot ordinaire. | Lecture du bloc Linux Intel par `brew fetch` et empreinte vérifiée en P5.3a. Le cycle natif au préfixe standard a ensuite réussi en [P5.3b.2](#p53b2-native). | `go install` natif par SHA qualifié en [P5.3b.2](#p53b2-native). |
 
 | Canal | Prérequis et portée |
 | --- | --- |
@@ -628,31 +628,31 @@ de Clisati dans les emplacements de recette et la conservation des deux
 JSON, des attestations et des journaux. La VM reste accessible par SSH
 avec Homebrew et Go installés.
 
-La recette Linux AMD64, les autres distributions ou planchers Linux,
-le cycle Homebrew et Installer sur macOS propre et les canaux par tag
-candidat ou stable restent à qualifier.
+La qualification Linux AMD64 est consignée en [P5.3b.2](#p53b2-native).
+Les autres distributions ou planchers Linux, le cycle Homebrew et Installer
+sur macOS propre et les canaux par tag candidat ou stable restent à qualifier.
 [Procédure et preuves](RELEASE.md#p53b1-linux-arm64) ·
 [Intégration sur dev](RELEASE.md#p53b1-integration).
 
 <a id="p53b2-native"></a>
 
-## P5.3b.2 — Ubuntu 24.04 AMD64, exécution native en attente
+## P5.3b.2 — Ubuntu 24.04.5 LTS AMD64, qualification native acceptée
 
-| Canal | Preuve locale au 13 décembre 2026 | Preuve attendue du runner |
-| --- | --- | --- |
-| Homebrew | Archive du snapshot `1fa05f1` attestée, ELF AMD64 inspecté, notices comparées au SHA source. Deux révisions de recette rendues et vérifiées en syntaxe Ruby. | Version effective de Homebrew et docs de la même version, préfixe Linux standard, confiance ciblée, sélection AMD64, installation, réinstallation, upgrade, refus des collisions et retrait. |
-| `go install` | Le proxy Go a résolu le SHA source exact en `v0.0.0-20261213165944-1fa05f11b065`. | Installation depuis le SHA avec Go 1.27.5 natif dans un `GOBIN` dédié, ELF AMD64, métadonnées Go et affichage de la pseudo-version avec le SHA disponible. |
-| Exécution des deux canaux | Suite fonctionnelle et PTY rejouée sur une compilation locale macOS ARM64. | Suite des binaires installés sous namespace Linux, témoins IPv4/IPv6, trace `execve`, données synthétiques préservées et nettoyage vérifié. |
+La qualification du 13 décembre 2026 sur
+`5b065f541ac1a27ae282d4c9ce3cf4f2c03e9f37` a réussi 20/20 scénarios.
+Runner GitHub hébergé AMD64 natif, Ubuntu 24.04.5 LTS et noyau
+`7.0.0-1020-azure`.
 
-La première tentative sur `d025f6f` a confirmé la compilation Go 1.27.5
-native, la pseudo-version attendue et l’ELF AMD64. Le parseur a échoué sur
-une valeur vide omise par Go avant les essais hors ligne et Homebrew.
-Le deuxième run sur `0927a9c` a validé le parseur Go et les essais
-hors ligne, notamment IPv4/IPv6, `execve`, TUI sous PTY et sauvegarde.
-Homebrew 7.0.17 a fonctionné au préfixe standard. Les refus de confiance
-et de checksum ont été observés et le nettoyage a réussi. Le cycle
-d’installation Homebrew reste à exécuter après correction locale de
-l’assertion sur le diagnostic de checksum. L’intégration reste en attente.
-[Première tentative](https://github.com/benabot/clisati/actions/runs/49141920100) ·
-[Deuxième tentative](https://github.com/benabot/clisati/actions/runs/49143940510) ·
-[Procédure et activation](RELEASE.md#p53b2-linux-amd64).
+| Canal | Preuve native |
+| --- | --- |
+| Homebrew 7.0.17 | Cask local `clisati-test` au préfixe `/home/linuxbrew/.linuxbrew`, avec l’archive AMD64 attestée du snapshot `1fa05f11b065970bac89fb9311f55b4ffec51055` (artefact `16686895520`). Confiance ciblée, refus du checksum erroné, installation, réinstallation, upgrade 1 → 2, collisions et retrait vérifiés. |
+| `go install` avec Go 1.27.5 | Installation de ce même SHA dans un `GOBIN` dédié. ELF AMD64, pseudo-version `v0.0.0-20261213165944-1fa05f11b065` et somme du module vérifiés. |
+| Exécution des deux canaux | Témoins IPv4/IPv6, trace `execve`, corpus EN/FR, TUI et restauration du terminal sous PTY, progression et préférences. Préservation des JSON synthétiques et nettoyage vérifiés. |
+
+Les correctifs du parseur Go et du diagnostic Homebrew sont validés sur le
+runner. L’intégration dans `dev` reste en attente. Les recettes ont utilisé
+un tap local et un SHA Go précis. Les canaux publics par tag, les autres
+distributions et les planchers Linux restent à qualifier.
+[Run 49146306248, job 151182675224](https://github.com/benabot/clisati/actions/runs/49146306248/job/151182675224) ·
+[Attestation 80612715](https://github.com/benabot/clisati/attestations/80612715) ·
+[Procédure et bilan](RELEASE.md#p53b2-linux-amd64).

@@ -1440,9 +1440,9 @@ l’exécutable voulu.
 
 ### P5.3b — Scénarios de qualification restants
 
-1. **Homebrew sur les cibles restantes.** La recette Debian ARM64 est
-   acquise pour le snapshot de référence. Sur Linux AMD64 et macOS ARM64
-   et AMD64, utiliser les préfixes standard. Tester la confiance du seul Cask, les
+1. **Homebrew sur les cibles restantes.** Les recettes Linux ARM64 et
+   AMD64 sont acquises pour leurs snapshots de référence. Sur macOS
+   ARM64 et AMD64, utiliser les préfixes standard. Tester la confiance du seul Cask, les
    empreintes finales, l’installation, la réinstallation, l’upgrade et
    la désinstallation. Vérifier le chemin commun sur Intel natif et,
    si disponible, sous Rosetta. Vérifier aussi ARM64 natif avec les
@@ -1466,9 +1466,10 @@ l’exécutable voulu.
    Pour tout autre volume annoncé, vérifier la propriété activée
    et le refus lorsque cette propriété est désactivée. Exécuter les
    opérations de gestionnaire en série sur le même préfixe.
-4. **Go et exécution hors ligne.** Le SHA publié portant le correctif a
-   passé la recette Debian ARM64. Rejouer sur les cibles restant à
-   qualifier, puis au tag candidat autorisé.
+4. **Go et exécution hors ligne.** L’installation par SHA et l’exécution
+   hors ligne ont réussi sur les environnements Linux ARM64 et AMD64 de
+   recette. Rejouer sur les cibles restant à qualifier, puis au tag
+   candidat autorisé.
    Pour chaque canal installé, exécuter
    [install_smoke.py](../testdata/install_smoke.py) avec le chemin du
    binaire, sa version et le SHA réellement affiché, dans le profil
@@ -1627,6 +1628,47 @@ référence de la recette Linux AMD64.
 
 ### P5.3b.2 — Qualification Homebrew et Go sur Linux AMD64
 
+#### Acceptation native du 13 décembre 2026
+
+Le mainteneur accepte P5.3b.2 sur le commit de qualification
+`5b065f541ac1a27ae282d4c9ce3cf4f2c03e9f37`. L’intégration dans `dev`
+reste en attente.
+
+| Preuve GitHub | Résultat sur le commit de qualification |
+| --- | --- |
+| [CI 49146306272](https://github.com/benabot/clisati/actions/runs/49146306272) | 4/4 jobs réussis. |
+| [Snapshot 49146306228](https://github.com/benabot/clisati/actions/runs/49146306228) | 5/5 jobs obligatoires réussis. L’attestation réservée aux snapshots de `dev` a été ignorée sur la branche de qualification. |
+| [Installation qualification 49146306248](https://github.com/benabot/clisati/actions/runs/49146306248) · [Job 151182675224](https://github.com/benabot/clisati/actions/runs/49146306248/job/151182675224) | 20/20 scénarios réussis. |
+
+Le runner GitHub hébergé utilisait Ubuntu 24.04.5 LTS AMD64 natif,
+le noyau `7.0.0-1020-azure`, Homebrew 7.0.17 au préfixe
+`/home/linuxbrew/.linuxbrew` et Go 1.27.5. Le Cask local `clisati-test`
+a utilisé l’archive du snapshot de `dev`
+`1fa05f11b065970bac89fb9311f55b4ffec51055`, artefact `16686895520`.
+`go install` a ciblé ce même SHA dans un `GOBIN` dédié.
+[Attestation 80612715 du snapshot source](https://github.com/benabot/clisati/attestations/80612715).
+
+La confiance ciblée, le refus du checksum erroné, l’installation,
+la réinstallation, l’upgrade de recette 1 → 2 et la désinstallation ont
+réussi. Les collisions avec fichier, lien actif, lien pendant et binaire
+Go ont préservé les obstacles. La désinstallation a conservé le lien tiers
+de remplacement et sa cible. Les parcours hors ligne du binaire Go et
+des deux révisions du Cask ont vérifié les témoins IPv4/IPv6, le corpus
+EN/FR, la TUI et la restauration du terminal sous PTY, la progression,
+les préférences et la trace `execve`. Le contrôle final confirme la
+préservation des JSON synthétiques et le retrait des installations
+de recette, du tap, de sa confiance et du répertoire temporaire.
+Le run valide les deux correctifs du parseur Go et de l’assertion sur
+le diagnostic Homebrew sur le runner réel.
+
+L’upgrade a utilisé deux révisions du Cask local pour le même snapshot.
+La qualification couvre cet environnement Ubuntu et les recettes locales
+Homebrew et Go par SHA. Les autres distributions et planchers Linux,
+le Cask public et les installations par tag candidat ou stable restent
+à qualifier. Les recettes macOS et du PKG relèvent des autres étapes P5.3b.
+
+#### Préparation et historique des tentatives
+
 Préparation locale le 13 décembre 2026. Le workflow
 [Installation qualification](../.github/workflows/installation-qualification.yml)
 exerce les canaux sur un runner GitHub hébergé `ubuntu-24.04` X64. Le
@@ -1660,8 +1702,8 @@ de l’installation Go et celui du snapshot. Une propriété `Value` omise est
 lue comme une chaîne vide. Les quatre tests ciblés couvrent la régression,
 les refus sur la cible, la version, la somme et le remplacement du module,
 et les révisions Git. L’inspection locale de l’ELF du snapshot de référence
-passe également avec ce parseur. La nouvelle tentative doit autoriser le
-SHA exact du correctif et utiliser la référence d’origine ci-dessous.
+passe également avec ce parseur. La deuxième tentative a exercé ce
+correctif sur le runner.
 
 Sur `0927a9c3df3bb57625f56c20f1f6d0c55769dd73`, CI et Snapshot ont réussi.
 La deuxième qualification a validé la provenance, l’installation Go
@@ -1680,9 +1722,9 @@ attendue au Cask modifié et la valeur calculée à l’archive attestée.
 Quatre tests ciblés couvrent le diagnostic réel, les autres formulations
 et le rejet des diagnostics ou empreintes qui ne correspondent pas.
 Les journaux Debian ARM64 montrent que les collisions sur fichier et
-lien correspondent déjà au motif `EEXIST` sur `bin/clisati`. La sélection
-de l’archive et le cycle d’installation Homebrew restent à vérifier lors
-d’une nouvelle tentative sur le runner AMD64.
+lien correspondent déjà au motif `EEXIST` sur `bin/clisati`. La troisième
+tentative a validé le correctif, la sélection de l’archive et le cycle
+d’installation Homebrew sur le runner AMD64.
 [Homebrew 7.0.17](https://github.com/Homebrew/brew/blob/7.0.17/Library/Homebrew/download_queue.rb#L168-L174) ·
 [Homebrew 7.0.21](https://github.com/Homebrew/brew/blob/7.0.21/Library/Homebrew/download_queue.rb#L168-L174).
 
@@ -1775,8 +1817,7 @@ gh variable list --repo benabot/clisati --json name \
     --jq '.[] | select(.name == "P53_QUALIFICATION_SHA") | .name'
 ```
 
-La liste filtrée doit rester vide. Consigner le SHA de qualification,
-le run, les conclusions et les éventuelles réserves. La recette native
-doit réussir sur GitHub avant acceptation de P5.3b.2. L’intégration du
-même SHA dans `dev` vient ensuite selon la
+La liste filtrée doit rester vide. Pour chaque campagne, consigner le SHA
+de qualification, le run, les conclusions et les éventuelles réserves.
+L’intégration dans `dev` suit la
 [procédure sous protections](../AGENTS.md#integration-protegee).

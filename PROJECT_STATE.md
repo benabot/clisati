@@ -518,12 +518,12 @@ Le binaire Go de recette a été retiré après vérification de sa provenance.
 Le tap de recette a été retiré et l’absence de confiance associée a été
 confirmée. Les emplacements testés sont exempts d’installation Clisati.
 Homebrew, Go, les JSON synthétiques et les preuves restent disponibles.
-Linux AMD64, Homebrew et PKG sur macOS propre et les tags réels restent
-à qualifier.
+La qualification Linux AMD64 est consignée dans P5.3b.2. Homebrew et
+PKG sur macOS propre et les canaux par tag restent à qualifier.
 [Procédure et résultats](docs/RELEASE.md#p53b1-linux-arm64) ·
 [Matrice](docs/COMPATIBILITY.md#p53b1-native).
 
-## P5.3b.2 — Deuxième tentative Linux AMD64 et correctif local le 13 décembre 2026
+## P5.3b.2 — Qualification native Linux AMD64 acceptée le 13 décembre 2026
 
 Le workflow ponctuel cible un runner GitHub hébergé `ubuntu-24.04` X64.
 Le dépôt, la branche et le SHA du push doivent correspondre à
@@ -538,14 +538,19 @@ Sur `0927a9c`, le deuxième run a validé le correctif Go, l’installation
 native et la recette hors ligne. Homebrew 7.0.17 a refusé le Cask sans
 confiance, puis le checksum volontairement incorrect après l’octroi
 de la confiance ciblée. Le script a rejeté le libellé du second refus.
-Le correctif local reconnaît ce libellé et contrôle les empreintes
-affichées. Le nettoyage a réussi sur le runner.
-La qualification complète et l’intégration de P5.3b.2 restent en attente.
-Le mainteneur autorise le SHA du correctif avant son push sur
-`build/p53-installation`.
+Le troisième run, sur `5b065f541ac1a27ae282d4c9ce3cf4f2c03e9f37`,
+a réussi les 20 scénarios sur Ubuntu 24.04.5 LTS AMD64 natif avec
+Homebrew 7.0.17 au préfixe standard et Go 1.27.5. Il valide les deux
+correctifs, les collisions, les parcours hors ligne IPv4/IPv6 et TUI
+sous PTY, la préservation des données synthétiques et le nettoyage.
+Le mainteneur accepte P5.3b.2. L’intégration dans `dev` reste en
+attente. La recette porte sur le Cask local `clisati-test` et
+`go install` par SHA. Les canaux publics par tag seront qualifiés
+lors des campagnes de distribution.
 [Première tentative](https://github.com/benabot/clisati/actions/runs/49141920100) ·
 [Deuxième tentative](https://github.com/benabot/clisati/actions/runs/49143940510) ·
-[Activation et preuves attendues](docs/RELEASE.md#p53b2-linux-amd64).
+[Qualification réussie](https://github.com/benabot/clisati/actions/runs/49146306248/job/151182675224) ·
+[Bilan et limites](docs/RELEASE.md#p53b2-linux-amd64).
 
 ## Historique des jalons P0 à P2
 

@@ -26,10 +26,9 @@ La qualification avec les identités Apple est définitivement acceptée
 sur `1552d65`. Sa clôture documentaire est publiée sur `dev` à `37f5df9`.
 [Preuves de clôture](docs/RELEASE.md#cloture-p523b).
 P5.3a est intégrée à `1ef437e`. P5.3b.1 est acceptée, intégrée et publiée
-sur `dev` à `1fa05f1`. P5.3b.2 a validé le canal Go sur le runner et
-attend une nouvelle tentative après correction locale de l’assertion
-de refus du checksum Homebrew. P5.3 reste ouverte pour les autres
-cibles et les canaux publiés.
+sur `dev` à `1fa05f1`. P5.3b.2 est acceptée après qualification native
+Linux AMD64 sur `5b065f5` et attend son intégration dans `dev`. P5.3
+reste ouverte pour les autres cibles et les canaux publics par tag.
 [Intégration P5.3b.1](docs/RELEASE.md#p53b1-integration) ·
 [Qualification AMD64](docs/RELEASE.md#p53b2-linux-amd64).
 [Validation bilingue](docs/P34_BILINGUAL_VALIDATION.md) ·
@@ -731,14 +730,12 @@ P5 prépare la distribution de Clisati après la clôture de P4.
       à `1fa05f1`.
       [Résultats et limites](docs/RELEASE.md#p53b1-linux-arm64) ·
       [Preuves de publication](docs/RELEASE.md#p53b1-integration).
-    - [ ] **P5.3b.2 — Linux AMD64.** Workflow ponctuel Homebrew et
-      `go install` pour `ubuntu-24.04`. Le canal Go a réussi sur
-      `0927a9c`, y compris hors ligne. L’assertion qui a rejeté le
-      diagnostic Homebrew de checksum est corrigée et testée localement.
-      Autoriser puis pousser le SHA exact du correctif. Examiner
-      les résultats natifs, retirer l’autorisation puis traiter
-      l’intégration sous protections après acceptation.
-      [Déclenchement et critères](docs/RELEASE.md#p53b2-linux-amd64).
+    - [x] **P5.3b.2 — Linux AMD64.** Recette Homebrew locale et
+      `go install` par SHA acceptés sur `5b065f5`, avec 20/20 scénarios
+      natifs réussis. CI 4/4 et Snapshot 5/5 obligatoires réussis.
+      [Preuves et limites](docs/RELEASE.md#p53b2-linux-amd64).
+      - [ ] Intégrer le lot dans `dev` selon la
+        [procédure sous protections](AGENTS.md#integration-protegee).
 - [ ] **P5.4 — Paquets Debian, complément.** Définir la matrice `.deb`,
   produire et tester les paquets de release installés depuis un fichier
   local. La distribution par un dépôt APT reste différée.
