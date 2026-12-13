@@ -494,7 +494,7 @@ P5.3a est acceptée et intégrée sur `dev` à
 [Snapshot](https://github.com/benabot/clisati/actions/runs/49120075933) ·
 [Apple snapshot qualification](https://github.com/benabot/clisati/actions/runs/49120075940).
 
-## P5.3b.1 — Canaux natifs Debian ARM64, acceptée localement le 13 décembre 2026
+## P5.3b.1 — Canaux natifs Debian ARM64, intégrée le 13 décembre 2026
 
 Recette locale réussie sur une VM Debian 13.8 ARM64 dédiée et joignable
 par SSH. Homebrew 7.0.21 a installé l’ELF statique du snapshot attesté
@@ -507,8 +507,12 @@ espace réseau isolé et conservé les deux JSON synthétiques à l’octet prè
 
 Le complément local du générateur cible une seule archive Linux pour
 `clisati-test`. Il vérifie son attestation et son contenu. Les Casks
-candidat et stable exigent les quatre archives finales. Ce complément
-et le relevé P5.3b.1 sont en attente d’intégration dans `dev`.
+candidat et stable exigent les quatre archives finales. Le mainteneur a
+accepté le lot, intégré le complément et le relevé, puis publié `dev`
+à `1fa05f11b065970bac89fb9311f55b4ffec51055`. CI et Snapshot ont réussi
+avec 4/4 et 6/6 jobs. Le workflow Apple a été ignoré conformément à
+la politique d’autorisation.
+[Preuves GitHub de l’intégration](docs/RELEASE.md#p53b1-integration).
 La VM est démarrée et accessible par SSH avec élévation non interactive.
 Le binaire Go de recette a été retiré après vérification de sa provenance.
 Le tap de recette a été retiré et l’absence de confiance associée a été
@@ -518,6 +522,19 @@ Linux AMD64, Homebrew et PKG sur macOS propre et les tags réels restent
 à qualifier.
 [Procédure et résultats](docs/RELEASE.md#p53b1-linux-arm64) ·
 [Matrice](docs/COMPATIBILITY.md#p53b1-native).
+
+## P5.3b.2 — Qualification Linux AMD64 préparée localement le 13 décembre 2026
+
+Le workflow ponctuel cible un runner GitHub hébergé `ubuntu-24.04` X64.
+Le dépôt, la branche et le SHA du push doivent correspondre à
+l’autorisation `P53_QUALIFICATION_SHA`. Le snapshot à installer provient
+du SHA source publié de P5.3b.1. Le ZIP et l’attestation de l’archive
+AMD64 ont été vérifiés localement. Les deux révisions du Cask local ont
+été générées depuis cette archive et les documents du checkout source.
+La qualification native et l’intégration de P5.3b.2 restent en attente.
+Le mainteneur lance le workflow en autorisant le SHA de qualification
+avant son push sur `build/p53-installation`.
+[Activation et preuves attendues](docs/RELEASE.md#p53b2-linux-amd64).
 
 ## Historique des jalons P0 à P2
 

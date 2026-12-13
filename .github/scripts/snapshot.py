@@ -43,7 +43,7 @@ def checksums(directory, version):
     return found
 
 
-def extract(directory, name, digest, destination):
+def extract(directory, name, digest, destination, *, source_root=ROOT):
     archive = directory / name
     require(hashlib.sha256(archive.read_bytes()).hexdigest() == digest, f"invalid SHA-256: {name}")
     with tarfile.open(archive, "r:gz") as tar:
@@ -61,13 +61,13 @@ def extract(directory, name, digest, destination):
                 binary.write_bytes(content)
                 binary.chmod(member.mode)
             else:
-                require(content == (ROOT / member.name).read_bytes(),
+                require(content == (source_root / member.name).read_bytes(),
                         f"document differs from checkout: {name}/{member.name}")
     print(f"OK {name} sha256={digest} files, permissions and documents", flush=True)
     return binary
 
 
-def verify_binary(binary, target, sha, dirty, go_version):
+def verify_binary(binary, target, sha, dirty, go_version, *, source_root=ROOT):
     os_name, arch = target.split("_")
     with binary.open("rb") as file:
         header = file.read(64)
@@ -97,7 +97,8 @@ def verify_binary(binary, target, sha, dirty, go_version):
     }
     for key, value in expected.items():
         require(settings.get(key) == value, f"{target}: {key}={settings.get(key)!r}, expected {value!r}")
-    notices = (ROOT / "THIRD_PARTY_NOTICES.md").read_text().split("## Composants Go des binaires inspectés", 1)[1]
+    notices = (source_root / "THIRD_PARTY_NOTICES.md").read_text().split(
+        "## Composants Go des binaires inspectés", 1)[1]
     documented = set(re.findall(r"^\| `([^`]+)` \| `([^`]+)` \|", notices.split("\n## ", 1)[0], re.M))
     actual = {(item["Path"], item["Version"]) for item in metadata["Deps"]}
     require(actual == documented and all("Replace" not in item for item in metadata["Deps"]),

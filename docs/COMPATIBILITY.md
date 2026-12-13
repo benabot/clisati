@@ -622,7 +622,8 @@ héritées et les préférences. Les deux JSON communs restent identiques
 après les opérations d’installation et de retrait. L’upgrade de Cask
 exerce deux révisions de recette contenant le même snapshot.
 
-Qualification acceptée localement. Le contrôle final confirme l’absence
+Qualification acceptée, relevé et générateur intégrés et publiés sur
+`dev` à `1fa05f1`. Le contrôle final de la VM confirme l’absence
 de Clisati dans les emplacements de recette et la conservation des deux
 JSON, des attestations et des journaux. La VM reste accessible par SSH
 avec Homebrew et Go installés.
@@ -630,4 +631,18 @@ avec Homebrew et Go installés.
 La recette Linux AMD64, les autres distributions ou planchers Linux,
 le cycle Homebrew et Installer sur macOS propre et les canaux par tag
 candidat ou stable restent à qualifier.
-[Procédure et preuves](RELEASE.md#p53b1-linux-arm64).
+[Procédure et preuves](RELEASE.md#p53b1-linux-arm64) ·
+[Intégration sur dev](RELEASE.md#p53b1-integration).
+
+<a id="p53b2-native"></a>
+
+## P5.3b.2 — Ubuntu 24.04 AMD64, exécution native en attente
+
+| Canal | Preuve locale au 13 décembre 2026 | Preuve attendue du runner |
+| --- | --- | --- |
+| Homebrew | Archive du snapshot `1fa05f1` attestée, ELF AMD64 inspecté, notices comparées au SHA source. Deux révisions de recette rendues et vérifiées en syntaxe Ruby. | Version effective de Homebrew et docs de la même version, préfixe Linux standard, confiance ciblée, sélection AMD64, installation, réinstallation, upgrade, refus des collisions et retrait. |
+| `go install` | Le proxy Go a résolu le SHA source exact en `v0.0.0-20261213165944-1fa05f11b065`. | Installation depuis le SHA avec Go 1.27.5 natif dans un `GOBIN` dédié, ELF AMD64, métadonnées Go et affichage de la pseudo-version avec le SHA disponible. |
+| Exécution des deux canaux | Suite fonctionnelle et PTY rejouée sur une compilation locale macOS ARM64. | Suite des binaires installés sous namespace Linux, témoins IPv4/IPv6, trace `execve`, données synthétiques préservées et nettoyage vérifié. |
+
+La qualification du runner et l’intégration de P5.3b.2 restent en attente.
+[Procédure et activation](RELEASE.md#p53b2-linux-amd64).

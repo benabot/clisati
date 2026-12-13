@@ -13,7 +13,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / ".github" / "scripts"))
-from snapshot import TARGETS, archive_name, extract, require, verify_binary
+from snapshot import ROOT, TARGETS, archive_name, extract, require, verify_binary
 
 
 REPOSITORY = "benabot/clisati"
@@ -53,11 +53,12 @@ def manifest(directory, version, os_name, targets):
     return {name: sums[name] for name in sorted(expected)}
 
 
-def attest(archive, digest, workflow, revision):
+def attest(archive, digest, workflow, revision, *, bundle=None):
+    bundle_args = ["--bundle", bundle] if bundle is not None else []
     proof = json.loads(subprocess.check_output([
         "gh", "attestation", "verify", archive, "--repo", REPOSITORY, "--deny-self-hosted-runners",
         "--signer-workflow", f"{REPOSITORY}/.github/workflows/{workflow}.yml",
-        "--source-digest", revision, "--format", "json",
+        "--source-digest", revision, "--format", "json", *bundle_args,
     ], timeout=90))
     require(any(
         [subject["digest"].get("sha256") for subject in entry["verificationResult"]["statement"]["subject"]
@@ -66,7 +67,7 @@ def attest(archive, digest, workflow, revision):
     ), f"no matching attested filename and SHA-256: {archive.name}")
 
 
-def archives(apple, ordinary, version, revision, go_version, targets=TARGETS):
+def archives(apple, ordinary, version, revision, go_version, targets=TARGETS, *, source_root=ROOT, bundle=None):
     if apple is not None:
         require(apple.resolve() != ordinary.resolve(), "use separate Apple and ordinary directories")
     selected = {}
@@ -84,11 +85,11 @@ def archives(apple, ordinary, version, revision, go_version, targets=TARGETS):
             digest = sums[name]
             require(digest not in {value[1] for value in selected.values()}, f"duplicate archive: {name}")
             require(hashlib.sha256(path.read_bytes()).hexdigest() == digest, f"invalid SHA-256: {name}")
-            attest(path, digest, workflow, revision)
+            attest(path, digest, workflow, revision, bundle=bundle)
             with tempfile.TemporaryDirectory() as work, redirect_stdout(sys.stderr):
                 # The shared inspector compares the archived documents with the source checkout.
-                binary = extract(directory, name, digest, Path(work))
-                verify_binary(binary, target, revision, False, go_version)
+                binary = extract(directory, name, digest, Path(work), source_root=source_root)
+                verify_binary(binary, target, revision, False, go_version, source_root=source_root)
             selected[target] = path, digest
     return selected
 
@@ -142,12 +143,17 @@ def main():
     parser.add_argument("--recipe", type=int, help="local-only Cask recipe revision, with file:// URLs")
     parser.add_argument("--recipe-target", choices=LINUX_TARGETS,
                         help="restrict a local recipe to one Linux archive without Apple inputs")
+    parser.add_argument("--source-root", type=Path, default=ROOT, help="checkout used to compare archived documents")
+    parser.add_argument("--attestation-bundle", type=Path, help="local Sigstore bundle for a single Linux recipe target")
     args = parser.parse_args()
     try:
         channel(args.version, args.revision, args.recipe)
         require(args.recipe_target is None or args.recipe is not None, "--recipe-target requires --recipe")
+        require(args.attestation_bundle is None or args.recipe_target is not None,
+                "--attestation-bundle requires --recipe-target")
         targets = (args.recipe_target,) if args.recipe_target is not None else TARGETS
-        selected = archives(args.apple, args.ordinary, args.version, args.revision, args.go, targets)
+        selected = archives(args.apple, args.ordinary, args.version, args.revision, args.go, targets,
+                            source_root=args.source_root, bundle=args.attestation_bundle)
         sys.stdout.write(render(args.version, args.revision, args.recipe, selected))
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f"{error}\n")

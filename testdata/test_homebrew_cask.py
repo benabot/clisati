@@ -70,10 +70,10 @@ class CaskTests(unittest.TestCase):
             result = cask.archives(None, self.ordinary, VERSION, SHA, "1.27.5", (target,))
         path, digest = self.selected[target]
         self.assertEqual(result, {target: (path, digest)})
-        attest.assert_called_once_with(path, digest, "snapshot", SHA)
+        attest.assert_called_once_with(path, digest, "snapshot", SHA, bundle=None)
         extract.assert_called_once()
         self.assertEqual(extract.call_args.args[:3], (self.ordinary, path.name, digest))
-        verify_binary.assert_called_once_with(extract.return_value, target, SHA, False, "1.27.5")
+        verify_binary.assert_called_once_with(extract.return_value, target, SHA, False, "1.27.5", source_root=cask.ROOT)
         ruby = cask.render(VERSION, SHA, 1, result)
         self.assertIn('cask "clisati-test"', ruby)
         self.assertIn("on_linux do\n    on_arm do", ruby)
@@ -83,6 +83,29 @@ class CaskTests(unittest.TestCase):
         for tag in ("v1.0.0-rc.1", "v1.0.0"):
             with self.subTest(tag=tag), self.assertRaisesRegex(ValueError, "release requires all four archives"):
                 cask.render(tag, SHA, None, result)
+
+    def test_amd64_recipe_uses_reference_documents_and_local_bundle(self):
+        target = "linux_amd64"
+        bundle = self.ordinary / "attestations.jsonl"
+        source_root = self.ordinary.parent / "reference"
+        with (
+            patch.object(cask.subprocess, "check_output") as run,
+            patch.object(cask, "extract") as extract,
+            patch.object(cask, "verify_binary") as verify_binary,
+        ):
+            path, digest = self.selected[target]
+            run.return_value = json.dumps([{"verificationResult": {"statement": {
+                "subject": [{"name": path.name, "digest": {"sha256": digest}}],
+            }}}])
+            result = cask.archives(None, self.ordinary, VERSION, SHA, "1.27.5", (target,),
+                                   source_root=source_root, bundle=bundle)
+            self.assertEqual(result, {target: (path, digest)})
+            self.assertEqual(run.call_args.args[0][-2:], ["--bundle", bundle])
+            self.assertEqual(extract.call_args.kwargs, {"source_root": source_root})
+            self.assertEqual(verify_binary.call_args.kwargs, {"source_root": source_root})
+            ruby = cask.render(VERSION, SHA, 2, result)
+            self.assertIn("on_linux do\n    on_intel do", ruby)
+            self.assertNotIn("on_arm", ruby)
 
     def test_recipe_target_requires_a_recipe_revision(self):
         result = subprocess.run([

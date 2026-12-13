@@ -25,10 +25,11 @@ acceptée sur `2e191be` et SEC-03 est clôturé avec les
 La qualification avec les identités Apple est définitivement acceptée
 sur `1552d65`. Sa clôture documentaire est publiée sur `dev` à `37f5df9`.
 [Preuves de clôture](docs/RELEASE.md#cloture-p523b).
-P5.3a est intégrée à `1ef437e`. P5.3b.1 est acceptée localement
-sur Debian ARM64. P5.3 reste ouverte pour les autres cibles et les canaux
-publiés.
-[Recette P5.3b.1](docs/RELEASE.md#p53b1-linux-arm64).
+P5.3a est intégrée à `1ef437e`. P5.3b.1 est acceptée, intégrée et publiée
+sur `dev` à `1fa05f1`. P5.3b.2 est préparée localement. P5.3 reste
+ouverte pour les autres cibles et les canaux publiés.
+[Intégration P5.3b.1](docs/RELEASE.md#p53b1-integration) ·
+[Qualification AMD64](docs/RELEASE.md#p53b2-linux-amd64).
 [Validation bilingue](docs/P34_BILINGUAL_VALIDATION.md) ·
 [Rapport P4.1](docs/P41_LEGACY_REFERENCES.md) ·
 [Rapport P4.2](docs/P42_RELEASE_CONSISTENCY.md).
@@ -724,8 +725,16 @@ P5 prépare la distribution de Clisati après la clôture de P4.
     - [x] **P5.3b.1 — Linux ARM64.** Homebrew au préfixe standard et
       `go install` par SHA qualifiés localement avec tests hors ligne sur
       Debian 13.8 ARM64. Retrait des installations de recette et du tap
-      confirmé. Générateur et relevé en attente d’intégration.
-      [Résultats et limites](docs/RELEASE.md#p53b1-linux-arm64).
+      confirmé. Générateur et relevé intégrés et publiés sur `dev`
+      à `1fa05f1`.
+      [Résultats et limites](docs/RELEASE.md#p53b1-linux-arm64) ·
+      [Preuves de publication](docs/RELEASE.md#p53b1-integration).
+    - [ ] **P5.3b.2 — Linux AMD64.** Workflow ponctuel Homebrew et
+      `go install` pour `ubuntu-24.04`, préparé localement.
+      Autoriser puis pousser le SHA exact de qualification. Examiner
+      les résultats natifs, retirer l’autorisation puis traiter
+      l’intégration sous protections après acceptation.
+      [Déclenchement et critères](docs/RELEASE.md#p53b2-linux-amd64).
 - [ ] **P5.4 — Paquets Debian, complément.** Définir la matrice `.deb`,
   produire et tester les paquets de release installés depuis un fichier
   local. La distribution par un dépôt APT reste différée.

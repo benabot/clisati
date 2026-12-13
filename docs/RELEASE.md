@@ -1607,6 +1607,133 @@ métadonnées de l’archive sélectionnée. Le rendu à quatre cibles reste
 identique pour la recette, la candidate et la stable. Les tests Go
 ciblés sur `--version` ont réussi pendant la qualification initiale.
 
-P5.3b.1 est acceptée localement. Le relevé et le complément du
-générateur restent en attente d’intégration dans `dev`.
-[Qualifications P5.3b restantes](#p53b-recette).
+<a id="p53b1-integration"></a>
+
+#### Intégration de P5.3b.1 sur dev
+
+Le mainteneur a accepté définitivement la recette Debian ARM64 et a
+publié le relevé et le complément du générateur sur `dev` à
+`1fa05f11b065970bac89fb9311f55b4ffec51055` le 13 décembre 2026.
+La CI `49138096890` a réussi (4/4 jobs) et le Snapshot `49138096843`
+a réussi (6/6). Le run Apple `49138096874` a été ignoré conformément
+à la politique d’autorisation. Le nouveau Snapshot attesté fournit la
+référence de la recette Linux AMD64.
+[CI](https://github.com/benabot/clisati/actions/runs/49138096890) ·
+[Snapshot](https://github.com/benabot/clisati/actions/runs/49138096843) ·
+[Attestation](https://github.com/benabot/clisati/attestations/80612715) ·
+[Apple snapshot qualification](https://github.com/benabot/clisati/actions/runs/49138096874).
+
+<a id="p53b2-linux-amd64"></a>
+
+### P5.3b.2 — Qualification Homebrew et Go sur Linux AMD64
+
+Préparation locale le 13 décembre 2026. Le workflow
+[Installation qualification](../.github/workflows/installation-qualification.yml)
+exerce les canaux sur un runner GitHub hébergé `ubuntu-24.04` X64. Le
+SHA de qualification est le nouveau commit contenant le workflow. Le
+SHA source vérifié est celui de P5.3b.1 publié sur `dev`.
+
+Contrôles locaux réussis le 13 décembre 2026. La syntaxe Python, Bash et
+Ruby ainsi qu’`actionlint` passent. La simulation du filtre et le garde
+Bash couvrent 17 cas dont 16 refus. Les tests ciblés couvrent le générateur
+(10), la référence (6) et les contrôles de workflow existants (29).
+Le ZIP réel passe les contrôles du manifeste et de provenance. Un ZIP
+altéré est refusé avant extraction. La partie fonctionnelle et PTY de
+la suite d’installation passe sur un binaire macOS ARM64 local. Le
+cycle Homebrew, `go install` et le confinement Linux du nouveau
+workflow restent à exécuter sur le runner.
+
+| Référence | Valeur |
+| --- | --- |
+| Source de l’artefact et cible de `go install` | `1fa05f11b065970bac89fb9311f55b4ffec51055` |
+| Run et tentative Snapshot | `49138096843/attempts/1` |
+| Artefact Actions | `16686895520`, `clisati-snapshot-1` |
+| SHA-256 du ZIP | `4a2e44409eb2c429c5287d136467605aac14df6619a854a6119ee2f599e1e2d6` |
+| SHA-256 de l’archive Linux AMD64 | `84b45dcacde271ef0ccecb27ebcf794067ef561ed2c8ecfc787e4639ee0b81c6` |
+| SHA-256 du binaire snapshot Linux AMD64 | `1492b182c8d665f7647bc62e8603cadccd1c8ea2cf6274ac260cdac6926c40c0` |
+| Pseudo-version Go résolue | `v0.0.0-20261213165944-1fa05f11b065` |
+
+GitHub annonce une expiration le 20 décembre 2026 à 17:05:29 UTC.
+L’expiration, une identité divergente ou une attestation invérifiable
+bloquent le job. Un changement de référence impose de vérifier et
+d’autoriser de nouveau le commit contenant les références exactes.
+[Artefact](https://github.com/benabot/clisati/actions/runs/49138096843/artifacts/16686895520).
+
+Le jeton de lecture injecté dans l’étape de récupération sert aux appels
+REST GitHub pour le run, l’artefact et les bundles. Les deux checkouts
+n’enregistrent pas d’identifiants. Le job contrôle le digest du ZIP, son
+contenu et les quatre checksums. La vérification Sigstore reçoit ensuite
+le bundle local dans une étape dédiée sans jeton. Elle impose le workflow
+signataire, `refs/heads/dev`, le SHA et l’invocation issue du certificat
+signé. Le générateur utilise `--recipe-target linux_amd64`, le bundle et
+le checkout source pour les documents. Le cycle Homebrew utilise la
+version disponible sur le runner, relève les liens vers sa documentation
+officielle versionnée et conserve le préfixe `/home/linuxbrew/.linuxbrew`.
+Le Cask et le tap de recette sont locaux.
+[Image du runner](https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2404-Readme.md) ·
+[Vérification d’attestation](https://cli.github.com/manual/gh_attestation_verify).
+
+Le résumé Actions et les journaux donnent l’environnement, les versions
+et chemins, les empreintes, chaque résultat et le nettoyage. Vérifier la
+réussite du job `Installation channels (Linux AMD64)` et la trace des
+scénarios. Les témoins TCP IPv4 et IPv6 doivent être joignables hors du
+namespace et refusés à l’intérieur. La suite `testdata/install_smoke.py`
+exerce aide, version, corpus bilingue, entraînement, TUI et restauration
+PTY. La trace `execve` et le témoin sur disque contrôlent le refus
+d’exécution d’une réponse. Le cycle Homebrew vérifie les deux révisions,
+les refus, les liens tiers et la conservation des mêmes JSON synthétiques
+lus par les deux canaux. Un diagnostic de Homebrew au contrôle de version,
+de préfixe ou d’accès relève d’abord de l’environnement du runner. Le
+relevé du scénario et son journal permettent de situer les autres échecs.
+
+#### Activation et retrait par le mainteneur
+
+Exécuter depuis le checkout après création et revue du commit de
+qualification. Créer la variable de dépôt **avant** le premier push du
+commit. La branche par défaut `main` ne contient pas ce workflow lors
+de la préparation. Le déclencheur est un push sur
+`build/p53-installation`, avec égalité stricte du SHA autorisé et du SHA
+du push. Un push sans autorisation peut apparaître avec le job ignoré.
+Les relances du même run sont exclues par le contrôle de la première
+tentative. Si le SHA a déjà été poussé, un nouveau push sans changement
+de ref ne déclenche aucune qualification. Autoriser alors un nouveau
+commit de qualification revu.
+
+```sh
+(
+set -e
+p53_sha=$(git rev-parse --verify 'refs/heads/build/p53-installation^{commit}')
+git cat-file -e "$p53_sha:.github/workflows/installation-qualification.yml"
+gh variable set P53_QUALIFICATION_SHA --repo benabot/clisati --body "$p53_sha"
+git push origin "$p53_sha:refs/heads/build/p53-installation"
+gh run list --repo benabot/clisati --branch build/p53-installation --commit "$p53_sha" --event push \
+    --json databaseId,workflowName,status,conclusion \
+    --jq '.[] | select(.workflowName == "Installation qualification")'
+)
+```
+
+Le run peut apparaître après quelques secondes. Reprendre son
+`databaseId` et consulter la conclusion du job même si le run lui-même
+est vert.
+
+```sh
+gh run watch "$p53_run_id" --repo benabot/clisati --exit-status
+gh run view "$p53_run_id" --repo benabot/clisati --json jobs \
+    --jq '.jobs[] | [.name, .conclusion] | @tsv'
+```
+
+Après la campagne, retirer la variable même si le job a échoué.
+Le retrait écarte les prochains pushs. Pour interrompre un run déjà
+autorisé qui tourne encore, utiliser `gh run cancel` sur cet identifiant.
+
+```sh
+gh variable delete P53_QUALIFICATION_SHA --repo benabot/clisati
+gh variable list --repo benabot/clisati --json name \
+    --jq '.[] | select(.name == "P53_QUALIFICATION_SHA") | .name'
+```
+
+La liste filtrée doit rester vide. Consigner le SHA de qualification,
+le run, les conclusions et les éventuelles réserves. La recette native
+doit réussir sur GitHub avant acceptation de P5.3b.2. L’intégration du
+même SHA dans `dev` vient ensuite selon la
+[procédure sous protections](../AGENTS.md#integration-protegee).

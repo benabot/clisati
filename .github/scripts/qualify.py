@@ -1,7 +1,7 @@
 """Qualify an extracted snapshot natively with verified network isolation."""
 
 import argparse
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 import errno
 import json
 import os
@@ -87,17 +87,22 @@ def check_sockets(addresses, isolated):
                 require(result == 0, f"online TCP witness failed: {outcome}")
 
 
-def offline_child(binary, version, sha, addresses, namespace):
+def check_network_isolation(addresses, namespace):
     if not DARWIN:
         require(os.readlink("/proc/self/ns/net") != namespace
                 and {name for _, name in socket.if_nameindex()} == {"lo"}, "Linux network namespace is not isolated")
     check_sockets(addresses, isolated=True)
+
+
+def offline_child(binary, version, sha, addresses, namespace):
+    check_network_isolation(addresses, namespace)
     with tempfile.TemporaryDirectory() as temp:
         smoke(binary, version, sha, Path(temp))
     capture_pty.run_checks(str(binary))
 
 
-def offline(binary, version, sha):
+@contextmanager
+def network_sandbox():
     with ExitStack() as stack:
         addresses = []
         for family, address in ((socket.AF_INET, "127.0.0.1"), (socket.AF_INET6, "::1")):
@@ -113,12 +118,16 @@ def offline(binary, version, sha):
             namespace = os.readlink("/proc/self/ns/net")
             wrapper = ["sudo", "-n", "unshare", "--net", "--setgid", str(os.getgid()),
                        "--setuid", str(os.getuid()), "--"]
+        yield wrapper, json.dumps(addresses), namespace
+    print("OK network isolation: reachable IPv4/IPv6 witnesses outside, refused inside", flush=True)
+
+
+def offline(binary, version, sha):
+    with network_sandbox() as (wrapper, addresses, namespace):
         subprocess.run(
-            [*wrapper, sys.executable, "-B", __file__, "--offline-child", binary, version, sha,
-             json.dumps(addresses), namespace],
+            [*wrapper, sys.executable, "-B", __file__, "--offline-child", binary, version, sha, addresses, namespace],
             check=True, timeout=180,
         )
-    print("OK network isolation: reachable IPv4/IPv6 witnesses outside, refused inside", flush=True)
 
 
 def verify_native(target):
