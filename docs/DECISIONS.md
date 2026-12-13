@@ -1367,7 +1367,46 @@ sur toutes les applications du compte. Il confirme le retrait des cinq
 secrets GitHub et des trois variables temporaires. La suppression des
 secrets GitHub est distincte de la révocation de la clé Apple.
 
-La clôture documentaire doit encore être intégrée dans `dev`. P5.3 est
-la prochaine mission. Les réserves en matière de versions minimales de
-macOS, de quarantaine, de cycle d’installation et de coexistence avec
-Homebrew demeurent, ainsi que la qualification de `v1.0.0-rc.1`.
+La clôture documentaire a été intégrée et publiée sur `dev` à
+`37f5df935d9933782947f6777b1302a21f6a1306`. Les dix jobs ordinaires ont
+réussi et le workflow Apple a ignoré tous ses jobs au repos. La branche
+temporaire a été supprimée. Les réserves concernent la qualification de
+l’installation et de `v1.0.0-rc.1`.
+[Preuves finales](RELEASE.md#cloture-p523b).
+
+## 2026-12-13 — P5.3a, canaux et propriété des fichiers installés
+
+Le canal Homebrew utilise un Cask binaire. GoReleaser OSS 2.20.6 sait
+générer les blocs pour macOS et Linux et calcule les empreintes des
+archives présentes à son étape de génération. Le lot Apple reconstruit
+ses archives après cette étape. Un générateur local prend donc les
+deux manifestes finaux en entrée et vérifie par fichier le nom attesté,
+le SHA-256, le workflow et le SHA source attendu. Le Cask garde les
+licences et notices dans le Caskroom.
+[Casks GoReleaser](https://goreleaser.com/customization/publish/homebrew_casks/) ·
+[Code de GoReleaser OSS 2.20.6](https://github.com/goreleaser/goreleaser/blob/v2.20.6/internal/pipe/cask/cask.go).
+
+Le stable `clisati` dans `benabot/tap` accepte seulement un tag stable.
+La candidate `clisati-rc` et le snapshot de recette `clisati-test` ont
+des identifiants distincts. La recette locale référence les archives
+présentes sur disque et peut faire évoluer le numéro de recette sans
+changer la version du binaire. Les installations Homebrew utilisent le
+nom pleinement qualifié et la confiance du seul Cask.
+
+Le Cask et le PKG peuvent coexister sur des préfixes distincts. Vérifier
+`type -a clisati` et utiliser le chemin voulu. Sur le même chemin,
+l’étape Homebrew crée son lien atomiquement sans écrasement et retire
+uniquement son propre lien. Le garde du PKG accepte un fichier existant
+uniquement si le reçu correspond, si le fichier appartient à `root:wheel`
+et si son contenu correspond au bordereau. Les liens et les fichiers
+tiers provoquent un refus. Les opérations sur un même préfixe sont à
+effectuer successivement.
+
+Le reçu `io.github.benabot.clisati` reste commun. Un snapshot a la version
+Installer `0.0.0`. La troisième composante d’une release vaut
+`1000 × correctif + phase`, avec la phase `1…998` pour les RC et `999`
+pour la stable. Le garde refuse un retour arrière avec un reçu plus
+récent. Un retrait explicite de l’installation vérifiée précède un
+retour arrière intentionnel. L’installateur et le retrait ciblé laissent
+les JSON utilisateur à leur emplacement.
+[Procédure, résultats et critères de P5.3b](RELEASE.md#p53a-installation).

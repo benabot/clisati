@@ -448,11 +448,32 @@ Le mainteneur confirme la fin de la campagne privée et la suppression des
 cinq secrets et des trois variables temporaires.
 [Preuves, sommes et nettoyage](docs/RELEASE.md#cloture-p523b).
 
-La clôture documentaire reste locale. La prochaine mission est P5.3,
-avec la première ouverture sous quarantaine sur un système propre,
-l’installation, la réinstallation, la mise à jour, la désinstallation et
-la coexistence avec Homebrew. Les versions minimales de macOS et
-`v1.0.0-rc.1` restent à qualifier.
+La clôture documentaire est publiée sur `dev` à
+`37f5df935d9933782947f6777b1302a21f6a1306`. Les dix jobs ordinaires
+ont réussi et tous les jobs Apple ont été ignorés au repos. La branche
+temporaire a été supprimée localement et à distance.
+[Preuves finales](docs/RELEASE.md#cloture-p523b).
+
+## P5.3a — Installation et recette locale, 13 décembre 2026
+
+Le générateur Homebrew rend un Cask à partir des quatre archives finales
+vérifiées individuellement. Les deux archives macOS viennent de la chaîne
+Apple et les deux ELF du Snapshot ordinaire. Le Cask de test porte son
+propre nom. Le lien dans le préfixe est créé sans écrasement et le retrait
+vise uniquement le lien de la recette installée.
+
+L’installation Go distante du SHA publié réussit. La version publique
+de ce commit affiche `dev (SHA unknown)`. Le correctif local récupère la
+version du module téléchargé à partir des informations de compilation.
+Un build depuis le checkout conserve `dev` et les métadonnées injectées
+par GoReleaser restent prioritaires.
+
+Le PKG de recette vérifie les collisions et la séquence numérique
+Installer. La recette locale inspecte le PKG, exerce le garde sur des
+fixtures et exécute le binaire extrait. La [matrice](docs/COMPATIBILITY.md#p53-installation)
+distingue ces résultats des essais sur une machine propre.
+[Procédure et validations](docs/RELEASE.md#p53a-installation).
+P5.3 reste ouverte pour la qualification des canaux et de la candidate.
 
 ## Historique des jalons P0 à P2
 

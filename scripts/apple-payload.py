@@ -31,10 +31,10 @@ def entries(path):
     return {item.name for item in path.iterdir()}
 
 
-def verify_product(root):
+def verify_product(root, version="0.0.0", guarded=False):
     require(entries(root) == {"Distribution", "component.pkg"})
     component = root / "component.pkg"
-    require(entries(component) == {"PackageInfo", "Bom", "Payload"})
+    require(entries(component) == {"PackageInfo", "Bom", "Payload"} | ({"Scripts"} if guarded else set()))
     for path in (root / "Distribution", component / "PackageInfo", component / "Bom"):
         regular(path)
     distribution = ET.parse(root / "Distribution").getroot()
@@ -45,11 +45,26 @@ def verify_product(root):
                     for node in distribution.iter()))
     refs = list(distribution.iter("pkg-ref"))
     require(all(ref.get("id") == PACKAGE for ref in refs))
-    require([ref.text.strip() for ref in refs if ref.text and ref.text.strip()] == ["#component.pkg"])
+    content_refs = [ref for ref in refs if ref.text and ref.text.strip()]
+    require([ref.text.strip() for ref in content_refs] == ["#component.pkg"])
+    if guarded:
+        require(content_refs[0].get("version") == version)
     info = ET.parse(component / "PackageInfo").getroot()
     require(info.tag == "pkg-info" and info.get("identifier") == PACKAGE
-            and info.get("version") == "0.0.0" and info.get("install-location") == "/usr/local"
-            and info.find(".//scripts") is None)
+            and info.get("version") == version and info.get("install-location") == "/usr/local")
+    scripts = info.find("scripts")
+    if guarded:
+        require(scripts is not None and [(node.tag, node.get("file")) for node in scripts] ==
+                [("preinstall", "./preinstall")])
+        directory = component / "Scripts"
+        require(entries(directory) == {"preinstall", "version"})
+        preinstall, label = directory / "preinstall", directory / "version"
+        require(stat.S_IMODE(regular(preinstall).st_mode) == 0o755)
+        regular(label)
+        require(preinstall.read_bytes() == Path(__file__).with_name("apple-preinstall.sh").read_bytes()
+                and label.read_text() == version + "\n")
+    else:
+        require(scripts is None)
     return component / "Payload"
 
 
@@ -82,4 +97,6 @@ def verify_payload(payload, rows):
 
 
 if __name__ == "__main__":
-    verify_payload(verify_product(Path(sys.argv[1])), sys.stdin)
+    version = sys.argv[2] if len(sys.argv) > 2 else "0.0.0"
+    guarded = version != "0.0.0" or sys.argv[3:] == ["--guarded"]
+    verify_payload(verify_product(Path(sys.argv[1]), version, guarded), sys.stdin)

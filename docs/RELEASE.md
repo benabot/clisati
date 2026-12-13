@@ -432,8 +432,8 @@ valide mais n’est pas une application.
 Le PKG déclare `arm64,x86_64` à Installer. Le reçu stable est
 `io.github.benabot.clisati`. Sa version numérique est `0.0.0` pour les
 snapshots locaux, tandis que le nom de fichier et `clisati --version`
-portent l’identifiant complet du snapshot. Définir la séquence numérique
-croissante des PKG de candidate et de stable avant de publier le canal.
+portent l’identifiant complet du snapshot. La [séquence numérique P5.3](#p53-pkg)
+réserve une plage aux candidates et aux correctifs.
 Avec le même reçu, une réinstallation ou une mise à jour vise les mêmes
 fichiers. Installer compare les versions du reçu. Le comportement effectif
 à version égale, à la montée de version et au retour arrière relève de P5.3.
@@ -611,7 +611,13 @@ la prévalidation. La campagne suivante a apporté les preuves ci-dessous.
 
 Le mainteneur accepte définitivement la qualification technique de P5.2.3b
 sur `1552d65f9cd85cdccf62277415f5f93e013fa970`. La clôture documentaire
-reste locale jusqu’à son intégration dans `dev` par le mainteneur.
+est intégrée et publiée sur `dev` à `37f5df935d9933782947f6777b1302a21f6a1306`.
+Les dix jobs ordinaires ont réussi. Les cinq jobs Apple ont été ignorés
+au repos après retrait des autorisations. Le mainteneur a supprimé
+`build/p523-apple-ci` localement et à distance.
+[CI de clôture](https://github.com/benabot/clisati/actions/runs/49016844362) ·
+[Snapshot de clôture](https://github.com/benabot/clisati/actions/runs/49016844338) ·
+[Apple au repos](https://github.com/benabot/clisati/actions/runs/49016844346).
 
 - Les neuf checks de la branche temporaire ont réussi.
   [CI](https://github.com/benabot/clisati/actions/runs/48999241324) ·
@@ -693,10 +699,8 @@ clé dédiée hors dépôt, sous permissions restrictives et FileVault.
 La suppression du secret GitHub est distincte de la révocation de la clé
 API Apple.
 
-P5.3 est la prochaine mission. Elle couvre la première ouverture sous
-quarantaine sur système propre, l’installation, la réinstallation, la mise à
-jour, la désinstallation et la coexistence avec Homebrew. Les versions
-minimales de macOS et la qualification de `v1.0.0-rc.1` restent à établir.
+Les questions d’installation, de quarantaine, de versions système minimales
+et de qualification de `v1.0.0-rc.1` se poursuivent en [P5.3](#p53a-installation).
 
 ### Architecture du workflow
 
@@ -1129,3 +1133,298 @@ Installer. Reprendre le découpage et qualifier les fichiers réellement
 distribués, y compris P5.3. Les tags restent immuables. Chaque publication
 requiert une autorisation explicite distincte. La candidate n’alimente
 jamais le tap stable. [Cycle décidé](DECISIONS.md#cycle-v1).
+
+<a id="p53a-installation"></a>
+
+## P5.3a — Canaux d’installation et recette locale
+
+### Homebrew et provenance
+
+Le canal stable prévu est `brew install --cask benabot/tap/clisati`, dans
+le futur dépôt `benabot/homebrew-tap`. Un tag candidat produit uniquement
+un Cask `clisati-rc`. La recette locale emploie le Cask `clisati-test` dans
+le tap local `benabot/clisati-test`. Si la qualification nécessite ensuite
+un tap distant, placer `clisati-rc` dans un tap de test dédié. La recette
+stable est réservée à un tag stable autorisé et à ses fichiers réels.
+[Choix Formula ou Cask](https://docs.brew.sh/Adding-Software-to-Homebrew) ·
+[Organisation d’un tap](https://docs.brew.sh/How-to-Create-and-Maintain-a-Tap).
+
+GoReleaser OSS 2.20.6 sait produire un Cask macOS et Linux et offre
+`skip_upload`. Sa génération calcule le SHA-256 des fichiers du build
+courant. Les empreintes macOS changent quand Apple signe les binaires
+et que le workflow reconstruit les archives. La génération se fait donc
+après les deux qualifications avec [homebrew-cask.py](../scripts/homebrew-cask.py).
+Les anciennes formules binaires GoReleaser sont dépréciées.
+[Casks GoReleaser](https://goreleaser.com/customization/publish/homebrew_casks/) ·
+[Formules GoReleaser](https://goreleaser.com/customization/publish/homebrew_formulas/).
+
+Transférer les sorties qualifiées dans deux répertoires distincts, avec
+leurs `checksums.txt`. Choisir un checkout contenant les documents
+embarqués à l’identique. Pour macOS, prendre la sortie Apple **finale**.
+Pour Linux, prendre les deux archives du workflow ordinaire. Le script
+recalcule chaque SHA-256 individuel, impose le SHA source et le
+workflow signataire dans `gh attestation verify` et compare le nom exact
+du sujet attesté. Il inspecte l’exécutable et les notices avec les
+vérificateurs existants. La présence des noms macOS pré-signature dans
+le manifeste ordinaire est prévue. Ils ne servent jamais au rendu. Le
+digest du conteneur de transfert GitHub Actions sert au transfert du
+conteneur et diffère des quatre empreintes inscrites dans le Cask.
+[Vérification d’attestation](https://cli.github.com/manual/gh_attestation_verify).
+
+Le Cask emploie quatre blocs OS/architecture, des URL versionnées et
+une étape native `postflight_steps` pour relier `clisati` dans le
+préfixe. Cette étape refuse aussi un lien pendant et retire seulement
+le lien exact vers l’archive installée. Les licences, notices et le
+README restent avec le binaire dans le Caskroom. La procédure ne
+demande ni outil d’entraînement tiers, ni Go à l’exécution ni
+activation automatique de complétions. Gatekeeper et la quarantaine
+restent gouvernés par la configuration normale du système.
+[DSL Homebrew](https://docs.brew.sh/Cask-Cookbook#stanza-flight_steps).
+
+Homebrew 6 a introduit Tap Trust. Installer par nom pleinement qualifié
+accorde la confiance à ce Cask. Pour `fetch` ou `audit` avant la première
+installation, `brew trust --cask benabot/clisati-test/clisati-test` suffit
+dans la recette. Avant Homebrew 6, la confiance explicite des taps tiers
+n’était pas exigée par défaut. Le nom pleinement qualifié reste utilisable
+pour lever l’ambiguïté. La recette complète a été exercée avec
+Homebrew 7.0.21.
+[Tap Trust](https://docs.brew.sh/Tap-Trust) · [Manuel brew](https://docs.brew.sh/Manpage).
+
+### Recette Homebrew locale reproductible
+
+Utiliser une installation Homebrew dédiée. La recette locale a cloné
+Homebrew 7.0.21 dans un préfixe temporaire avec une copie de son Ruby
+portable, un HOME et des caches dédiés. Elle a utilisé le lanceur du
+préfixe isolé avec `HOMEBREW_NO_AUTO_UPDATE=1`,
+`HOMEBREW_NO_ANALYTICS=1` et `HOMEBREW_NO_SUDO=1`. Dans les commandes
+suivantes, `recipe` désigne le répertoire jetable et `brew_recipe` appelle
+le `brew` de ce préfixe avec son environnement isolé. Pour obtenir les
+entrées à la racine du dépôt, partir d’un `recipe` neuf créé par
+`mktemp -d`, puis préparer les deux ensembles.
+
+```sh
+(
+set -e
+mkdir -p "$recipe/apple" "$recipe/ordinary"
+cd "$HOME/.clisati-signing/qualification-1552d65"
+shasum -c checksums.txt
+cp checksums.txt clisati_*_darwin_*.tar.gz "$recipe/apple/"
+gh run download 49003911626 -R benabot/clisati -n clisati-snapshot-1 -D "$recipe/ordinary"
+)
+```
+
+```sh
+(
+set -e
+sha=1552d65f9cd85cdccf62277415f5f93e013fa970
+version="0.0.0-snapshot.$sha"
+token=benabot/clisati-test/clisati-test
+tap="$(brew_recipe --repository)/Library/Taps/benabot/homebrew-clisati-test/Casks"
+mkdir -p "$tap"
+for n in 1 2; do
+    python3 -B scripts/homebrew-cask.py "$version" "$sha" \
+        --apple "$recipe/apple" --ordinary "$recipe/ordinary" \
+        --go 1.27.5 --recipe "$n" > "$recipe/clisati-test-$n.rb"
+    ruby -c "$recipe/clisati-test-$n.rb"
+done
+cp "$recipe/clisati-test-1.rb" "$tap/clisati-test.rb"
+brew_recipe trust --cask "$token"
+brew_recipe audit --cask "$token"
+brew_recipe fetch --cask --all-platforms --verbose "$token"
+brew_recipe install --cask "$token"
+)
+```
+
+Les archives Apple de cette recette viennent du sous-répertoire
+`~/.clisati-signing/qualification-1552d65/` après vérification de son
+manifeste. Les archives ordinaires viennent de l’artefact
+`clisati-snapshot-1` du [run 49003911626](https://github.com/benabot/clisati/actions/runs/49003911626).
+Le préfixe isolé est obtenu avec `brew_recipe --prefix`. Relever
+`type -a clisati` avec ce préfixe dans le PATH, puis inspecter
+`readlink "$prefix/bin/clisati"`, la version, le SHA et les notices.
+Avec un HOME et un `XDG_DATA_HOME` synthétiques, entraîner une réponse
+`pwd`, passer les préférences en français et enregistrer les SHA-256
+des deux JSON. Rejouer `brew_recipe reinstall --cask "$token"`, copier
+`clisati-test-2.rb` au même emplacement dans le tap et lancer
+`brew_recipe upgrade --cask "$token"`. Contrôler le suffixe de recette
+`,2`, la version et le SHA du binaire, puis `stats` et les empreintes des
+JSON. Après `brew_recipe uninstall --cask "$token"`, seul le lien de ce
+Cask doit avoir disparu et les JSON doivent rester identiques.
+
+Dans le préfixe jetable, recommencer avec chaque obstacle sur
+`bin/clisati` avant installation, un fichier tiers, un lien actif et
+un lien pendant. Attendre un refus et vérifier que l’obstacle reste
+intact. Après une installation réussie, remplacer le lien dans le
+préfixe de recette par un lien tiers et vérifier sa conservation à la
+désinstallation. Comparer les données et le contenu du canal concurrent.
+Le test local a couvert ces cas, les deux révisions de recette et la
+résolution des quatre URL par `brew fetch --os … --arch … --verbose`.
+L’upgrade a conservé le même binaire snapshot et a changé la recette.
+
+Pour les versions distribuées, omettre `--recipe` et fournir le tag, le
+SHA et les deux ensembles finals vérifiés. Écrire la sortie dans un
+fichier temporaire, exiger un code de retour nul avant de le transférer
+dans `Casks/clisati-rc.rb` ou `Casks/clisati.rb` selon le canal puis
+répéter syntaxe, audit et téléchargement des quatre cibles. Les URL de
+release correspondent aux noms GoReleaser. Les workflows de la
+campagne future devront attester ces noms sous leur SHA exact.
+
+### Installation Go
+
+L’installation distante a réussi le 13 décembre 2026 avec Go 1.27.5
+sur macOS ARM64, depuis le SHA publié exact. Les trois caches ou
+destinations étaient isolés. La vérification Go des modules était active.
+
+```sh
+go_recipe=$(mktemp -d)
+mkdir -p "$go_recipe/bin"
+env GOBIN="$go_recipe/bin" GOCACHE="$go_recipe/cache" GOMODCACHE="$go_recipe/modules" \
+    GOWORK=off GOTOOLCHAIN=local \
+    go install github.com/benabot/clisati/cmd/clisati@37f5df935d9933782947f6777b1302a21f6a1306
+"$go_recipe/bin/clisati" --version
+go version -m "$go_recipe/bin/clisati"
+```
+
+Ce binaire publié affiche `clisati version dev (SHA unknown)`. Go
+enregistre pourtant le module `v0.0.0-20261212184445-37f5df935d99` et sa
+somme. Le correctif local récupère la version de module téléchargé
+lorsque Go fournit sa somme. Sur Go 1.27, une compilation locale peut
+aussi avoir une version issue du VCS sans somme de module. Sa version
+affichée reste `dev`. GoReleaser garde la priorité et l’information
+`vcs.revision` fournit le SHA complet lorsqu’elle existe. La
+pseudo-version ne fournit pas un SHA complet. Refaire le test distant
+après intégration et publication du correctif.
+[Installation Go par version](https://go.dev/ref/mod#go-install) ·
+[Métadonnées de compilation](https://pkg.go.dev/runtime/debug#BuildInfo).
+
+Les commandes à qualifier quand les tags correspondants seront publiés
+sont les suivantes.
+
+```sh
+go install github.com/benabot/clisati/cmd/clisati@v1.0.0-rc.1
+go install github.com/benabot/clisati/cmd/clisati@v1.0.0
+```
+
+Sur un `GOBIN` dédié, l’installation suivante remplace le binaire du
+même nom. Le retrait consiste à enlever uniquement le fichier du
+`GOBIN` identifié, après vérification de son chemin et de sa provenance.
+Les données de Clisati sont indépendantes de ce répertoire.
+
+<a id="p53-pkg"></a>
+
+### PKG macOS et coexistence
+
+Le reçu `io.github.benabot.clisati` et les chemins du payload sont
+communs. Installer compare les versions des paquets portant le même
+identifiant selon le manuel système `man pkgbuild`. Les valeurs
+générées sont trois composantes numériques. Les deux premières viennent
+du tag et la troisième réserve 1 000 valeurs par correctif. La phase
+stable vaut 999 et les RC utilisent 1 à 998. Les snapshots gardent
+`0.0.0`.
+
+| Étiquette du binaire ou de la recette | Version Installer |
+| --- | --- |
+| Snapshot | `0.0.0` |
+| `v1.0.0-rc.1` | `1.0.1` |
+| `v1.0.0` | `1.0.999` |
+| `v1.0.1-rc.1` | `1.0.1001` |
+| `v1.0.1` | `1.0.1999` |
+
+Sur macOS 27.2.1, une distribution de recette a exécuté
+`system.compareVersions` via `installer -showChoicesXML`. Les
+comparaisons croissantes du tableau, l’égalité et l’ordre inverse ont
+produit le résultat attendu, avec un témoin de choix désactivé.
+[Référence du comparateur Installer](https://developer.apple.com/documentation/DeveloperTools/Reference/InstallerJavaScriptRef/InstallerJavaScriptRef.pdf#page=28).
+
+Le garde vérifie le reçu du volume cible, refuse un reçu plus récent et
+accepte la réinstallation à version égale sous réserve de la propriété
+du payload. Les chemins occupés doivent être ordinaires, à lien unique,
+`root:wheel` et correspondre à la taille et à la somme du BOM installé.
+Le BOM détecte les écarts locaux. La provenance cryptographique vient
+du PKG signé et de son attestation. Les liens symboliques, y compris
+pendants, et les parents redirigés sont refusés. Cet exécutable de garde
+est intégré aux PKG de recette et au mode paquet pour un tag. La
+qualification Apple du 12 décembre reste celle du snapshot sans garde.
+
+Pour la recette sans privilèges, vérifier le manifeste Apple puis faire
+`pkgutil --expand-full` du PKG approuvé dans une destination neuve.
+Copier son universel dans `WORK/universal/clisati` et placer les deux
+notices du payload à la racine de `WORK`. Exécuter depuis le dépôt
+`scripts/apple-package.sh --recipe "$work" v1.0.0-rc.1`. Le script écrit
+le chemin de son PKG non signé. L’étendre avec `pkgutil --expand-full`,
+contrôler le bordereau et la version, puis lancer
+`python3 -B testdata/test_pkg_collision.py "$expanded/component.pkg/Scripts/preinstall"`.
+La recette locale a contrôlé les cinq versions du tableau de cette
+manière, exercé les collisions sans reçu et relu le PKG signé d’origine
+avec `pkgutil`, `stapler validate` et `spctl --assess --type install`.
+Un paquet reconstruit pour diffusion doit suivre la future qualification
+Apple avec la version et le garde définitifs.
+
+Le PKG installe `/usr/local/bin/clisati` et les deux notices dans
+`/usr/local/share/doc/clisati/`. Sur ARM64 natif, Homebrew utilise
+`/opt/homebrew` et les deux canaux peuvent coexister. Sur Intel ou sous
+Rosetta, Homebrew et le PKG visent le même chemin. Le canal installé
+en premier garde son fichier ou son lien. Retirer le canal existant
+avant de changer de canal au même chemin. Vérifier `type -a clisati`
+et utiliser un chemin absolu pour identifier l’exécutable voulu.
+
+#### Retrait ciblé du PKG
+
+1. Relever `pkgutil --pkg-info io.github.benabot.clisati` et
+   `pkgutil --files io.github.benabot.clisati`. Confirmer le volume, la
+   version et le chemin d’installation attendus.
+2. À partir du PKG signé de cette version, vérifier son empreinte et
+   sa signature, puis extraire le payload dans un répertoire neuf.
+   Examiner les composants de chacun des trois chemins d’installation.
+   Préserver tout lien ou chemin dont la provenance diffère. Pour
+   chaque fichier à retirer, confirmer le reçu, le type ordinaire à
+   lien unique, `root:wheel` et la correspondance octet pour octet
+   avec le payload fiable. En cas d’écart, interrompre le retrait pour
+   identifier le fichier et le canal qui le possède.
+3. Retirer individuellement les trois fichiers appartenant à ce reçu,
+   avec les droits nécessaires, puis vérifier que les autres binaires
+   et les JSON restent présents. Les répertoires partagés restent en
+   place. Oublier ensuite le reçu avec
+   `pkgutil --forget io.github.benabot.clisati`. Cette commande oublie
+   uniquement le reçu.
+
+<a id="p53b-recette"></a>
+
+### P5.3b — Scénarios de qualification restants
+
+1. **Homebrew sur les quatre cibles.** Utiliser les préfixes standard en
+   environnements jetables. Tester la confiance du seul Cask, les
+   empreintes finales, l’installation, la réinstallation, l’upgrade et
+   la désinstallation. Vérifier le chemin commun sur Intel natif et,
+   si disponible, sous Rosetta. Vérifier aussi ARM64 natif avec les
+   deux canaux présents.
+2. **PKG signé sur macOS propre.** Vérifier les sommes, la signature,
+   le ticket et l’attribut de quarantaine posé par le téléchargement
+   normal. Ouvrir puis installer via Installer sur les versions et
+   architectures retenues. Vérifier reçu, modes, `type -a clisati` et
+   retrait ciblé. Relever séparément l’ouverture du binaire issu du
+   Cask dans ce même contexte de quarantaine.
+3. **Cycle du PKG de recette sur macOS jetable.** Installer, réinstaller
+   à version égale, mettre à jour de la RC de recette vers la stable
+   de recette, puis présenter le PKG inférieur et vérifier le refus.
+   Après retrait du paquet vérifié, réinstaller le paquet inférieur
+   et contrôler la reprise avec les mêmes données. Rejouer la
+   collision dans les deux ordres sur `/usr/local`, avec un binaire
+   tiers et un lien pendant. Exécuter les opérations de gestionnaire
+   en série sur le même préfixe.
+4. **Go et exécution hors ligne.** Refaire `go install` d’abord au
+   SHA publié portant le correctif, puis au tag candidat autorisé.
+   Pour chaque canal installé, exécuter
+   [install_smoke.py](../testdata/install_smoke.py) avec le chemin du
+   binaire, sa version et le SHA réellement affiché, dans le profil
+   `sandbox-exec` sans réseau ou dans un espace réseau Linux isolé.
+   Contrôler version, aide, corpus EN/FR, TUI sous PTY, réponse et
+   sauvegarde. Conserver un HOME et un XDG synthétiques entre les
+   opérations et comparer les JSON. Répéter pour la stable après sa
+   publication autorisée.
+
+Les validations déjà acquises et leurs limites sont dans la
+[matrice par canal](COMPATIBILITY.md#p53-installation). Le téléchargement
+et la vérification d’attestation requièrent généralement Internet.
+L’exécution après installation a été vérifiée séparément, sans réseau
+et sans outil supplémentaire dans le `PATH`.

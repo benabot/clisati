@@ -552,3 +552,39 @@ La qualification couvre ce snapshot sur les runners utilisés. Les versions
 minimales de macOS, la première ouverture sous quarantaine sur système
 propre, l’installation, la réinstallation, la mise à jour, la désinstallation,
 la coexistence avec Homebrew et `v1.0.0-rc.1` restent à qualifier.
+
+<a id="p53-installation"></a>
+
+## P5.3a — Canaux d’installation, 13 décembre 2026
+
+| Cible | Binaire et archive sélectionnée | Homebrew P5.3a | PKG et Go P5.3a |
+| --- | --- | --- | --- |
+| macOS ARM64 | Mach-O signé et attesté de `1552d65`. Exécution native depuis le Cask. | Homebrew 7.0.21 sur macOS 27.2.1, en préfixe temporaire. Installation, réinstallation, révisions de recette 1 → 2, désinstallation et refus des collisions réussis. Préfixe standard `/opt/homebrew` à exercer sur machine propre. | PKG d’origine inspecté et binaire universel extrait exécuté. `go install` distant du SHA `37f5df9` réussi avec Go 1.27.5. |
+| macOS AMD64 | Mach-O signé et attesté de `1552d65`. Exécution native antérieure en P5.2.3b sur macOS 15.8.3. | Archive Intel et empreinte choisies par `brew fetch` depuis ARM64. Cycle natif et chemin partagé `/usr/local` encore à qualifier. Rosetta indisponible sur l’hôte de recette. | Tranche présente dans le PKG et inspectée. Installation PKG et `go install` Intel à exercer. |
+| Linux ARM64 | ELF statique attesté de `1552d65`, architecture et métadonnées relues. La qualification native antérieure porte sur le Snapshot ordinaire. | Lecture du bloc Linux ARM64 par `brew fetch` et empreinte vérifiée. Installation native sous `/home/linuxbrew/.linuxbrew` à exercer. | `go install` natif à exercer. |
+| Linux AMD64 | ELF statique attesté de `1552d65`, architecture et métadonnées relues. La qualification native antérieure porte sur le Snapshot ordinaire. | Lecture du bloc Linux Intel par `brew fetch` et empreinte vérifiée. Installation native sous `/home/linuxbrew/.linuxbrew` à exercer. | `go install` natif à exercer. |
+
+| Canal | Prérequis et portée |
+| --- | --- |
+| Binaire précompilé macOS | Les deux tranches du snapshot déclarent `minos 13.0` avec Go 1.27.5. La validation native signée sur macOS 15.8.3 date de P5.2.3b et macOS 27.2.1 a été utilisé ici. Tester macOS 13 avant d’annoncer ce plancher. |
+| PKG macOS | Le produit déclare ARM64 et x86-64. Le code contenu exige au moins macOS 13 selon ses métadonnées. Le plancher Installer, l’installation avec reçu et l’ouverture en quarantaine restent à qualifier. Aucune VM macOS jetable appropriée n’a été identifiée pour ce lot. |
+| Homebrew macOS | Prérequis du gestionnaire distincts. La documentation actuelle demande macOS 15 ou ultérieur sur matériel Apple Silicon officiellement pris en charge. Intel relève du Tier 3. La recette complète utilise le Cask Homebrew 7.0.21. |
+| Homebrew Linux | Préfixe standard `/home/linuxbrew/.linuxbrew`. Le sélecteur d’archive fonctionne en simulation sur les deux architectures. Les prérequis Homebrew du système hôte s’ajoutent aux contraintes noyau et volume de Clisati. |
+| `go install` | Le module déclare Go 1.26.0. La version effective de Go détermine en partie les contraintes du binaire produit. Réseau et Go servent à l’installation. Qualification distante sur macOS ARM64 avec Go 1.27.5. Rejouer avec le SHA publié du correctif puis au tag candidat. |
+
+[Prérequis de Homebrew](https://docs.brew.sh/Installation) ·
+[Homebrew sur Linux](https://docs.brew.sh/Homebrew-on-Linux) ·
+[Contraintes du binaire et du stockage](#prérequis-système-et-parcours).
+
+Le parcours d’installation Go, le binaire du Cask et le binaire extrait
+du PKG ont passé la recette sous `sandbox-exec` sans réseau. Les contrôles
+couvrent version et SHA affichés, aide et corpus anglais/français,
+première réponse en CLI et en TUI sous PTY, persistance, relance et
+repli sur l’ancien dossier `cli-drill` dans un HOME isolé. Le Cask a
+préservé les octets des deux JSON v1 entre réinstallation, mise à jour et
+retrait. Les trois documents de l’archive Homebrew étaient présents. Le
+garde du PKG de recette a refusé fichier tiers, liens actif et pendant,
+collision de notice et répertoire redirigé. La présence d’un reçu réel,
+la montée et le retour arrière dans Installer et la première ouverture
+sous quarantaine restent à éprouver.
+[Recettes locales et suite](RELEASE.md#p53a-installation).

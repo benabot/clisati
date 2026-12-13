@@ -32,11 +32,12 @@ if [[ $1 == binary ]]; then
     verify_binary "$@"
     exit
 fi
-[[ $1 == package && $# == 5 ]]
+[[ $1 == package && ( $# == 5 || $# == 6 ) ]]
 package=$2
 installer_sha=$3
 team=$4
 build=$5
+version=${6:-0.0.0}
 pkg_signature=$(pkgutil --check-signature "$package")
 printf '%s\n' "$pkg_signature"
 [[ $pkg_signature == *'signed by a certificate trusted'* && $pkg_signature == *'Signed with a trusted timestamp'* &&
@@ -53,6 +54,6 @@ issuer_sha=$(xmllint --xpath "string((//*[local-name()='X509Certificate'])[2])" 
 
 pkgutil --expand-full "$package" "$build/inspection"
 component="$build/inspection/component.pkg"
-lsbom -p fmugsc "$component/Bom" | /usr/bin/python3 -I -B "$(dirname "$0")/apple-payload.py" "$build/inspection"
+lsbom -p fmugsc "$component/Bom" | /usr/bin/python3 -I -B "$(dirname "$0")/apple-payload.py" "$build/inspection" "$version"
 cmp LICENSE "$component/Payload/share/doc/clisati/LICENSE"
 cmp THIRD_PARTY_NOTICES.md "$component/Payload/share/doc/clisati/THIRD_PARTY_NOTICES.md"

@@ -10,12 +10,16 @@ import (
 	"github.com/benabot/clisati/internal/app"
 )
 
-// buildVersion is set by GoReleaser. Ordinary builds stay identifiable as dev.
+// buildVersion is set by GoReleaser. Local builds default to dev.
 var buildVersion = "dev"
 
 func versionText(version string, info *debug.BuildInfo) string {
 	revision := "unknown"
 	if info != nil {
+		// Local Go builds may have a VCS-derived version but no module checksum.
+		if version == "dev" && info.Main.Sum != "" && info.Main.Version != "" && info.Main.Version != "(devel)" {
+			version = info.Main.Version
+		}
 		for _, setting := range info.Settings {
 			if setting.Key == "vcs.revision" && setting.Value != "" {
 				revision = setting.Value

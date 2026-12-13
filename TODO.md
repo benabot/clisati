@@ -23,8 +23,9 @@ de P5.2.3b sont intégrées à `3f5e0ad`. La prévalidation sans secrets est
 acceptée sur `2e191be` et SEC-03 est clôturé avec les
 [réserves documentées](docs/RELEASE.md#p523b-prevalidation-acceptee).
 La qualification avec les identités Apple est définitivement acceptée
-sur `1552d65`. [Preuves de clôture](docs/RELEASE.md#cloture-p523b).
-P5.3 est la prochaine mission.
+sur `1552d65`. Sa clôture documentaire est publiée sur `dev` à `37f5df9`.
+[Preuves de clôture](docs/RELEASE.md#cloture-p523b).
+P5.3 reste ouverte après l’implémentation et la recette locale de P5.3a.
 [Validation bilingue](docs/P34_BILINGUAL_VALIDATION.md) ·
 [Rapport P4.1](docs/P41_LEGACY_REFERENCES.md) ·
 [Rapport P4.2](docs/P42_RELEASE_CONSISTENCY.md).
@@ -691,18 +692,20 @@ P5 prépare la distribution de Clisati après la clôture de P4.
       - [x] [Qualification distante définitivement acceptée le 12 décembre](docs/RELEASE.md#cloture-p523b)
         sur `1552d65`. Deux acceptations Apple, deux qualifications natives,
         trois sujets attestés et nettoyage distant confirmé par le mainteneur.
-        Clôture documentaire locale en attente d’intégration.
-- [ ] **P5.3 — Installation.** Préparer le tap Homebrew et choisir formule
-  ou Cask en vérifiant l'outillage retenu. Vérifier le chemin du module,
-  le versionnement et l'installation distante avec `go install` avant
-  de l'annoncer. Tester sur les cibles annoncées l'installation, la
-  vérification d'intégrité, l'aide, la TUI et le premier entraînement
-  hors ligne, ainsi que la mise à jour et la désinstallation. Valider le
-  parcours `.pkg` sur macOS en vérifiant l’installation, la réinstallation,
-  la mise à jour, la désinstallation et la préservation des données utilisateur.
-  Vérifier la première ouverture sous quarantaine sur un système propre et
-  la coexistence avec Homebrew. Préparer un canal Homebrew de test distinct
-  si nécessaire pour qualifier la candidate.
+        Clôture documentaire publiée sur `dev` à `37f5df9`. Dix jobs
+        ordinaires réussis, workflow Apple ignoré au repos et branche supprimée.
+- [ ] **P5.3 — Installation.** [Procédure et état de qualification](docs/RELEASE.md#p53a-installation).
+  - [x] **P5.3a — Implémentation et recette locale.** Cask à partir des
+    artefacts attestés, canal de test distinct, installation Go depuis le
+    SHA publié et correctif local d’affichage, garde et versions du PKG
+    exercés sans installation privilégiée. Les observations et limites
+    par cible figurent dans la [matrice](docs/COMPATIBILITY.md#p53-installation).
+  - [ ] **P5.3b — Canaux distants et environnements propres.** Exécuter
+    les [quatre scénarios](docs/RELEASE.md#p53b-recette) sur les cibles
+    annoncées. Couvrir les préfixes standard, le cycle Installer avec reçu,
+    les collisions, la quarantaine et les minima macOS retenus. Synchroniser
+    la qualification des fichiers et des tags réels avec la campagne
+    candidate autorisée. Réserver le Cask stable à la publication stable.
 - [ ] **P5.4 — Paquets Debian, complément.** Définir la matrice `.deb`,
   produire et tester les paquets de release installés depuis un fichier
   local. La distribution par un dépôt APT reste différée.

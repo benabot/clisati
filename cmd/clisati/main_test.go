@@ -12,14 +12,32 @@ import (
 
 func TestVersionText(t *testing.T) {
 	const sha = "0123456789abcdef0123456789abcdef01234567"
-	info := &debug.BuildInfo{Settings: []debug.BuildSetting{{Key: "vcs.revision", Value: sha}}}
-	for _, version := range []string{"dev", "0.0.0-snapshot." + sha, "0.0.0-snapshot." + sha + "-dirty", "v1.0.0-rc.1", "v1.0.0"} {
-		if got, want := versionText(version, info), version+" (SHA "+sha+")"; got != want {
-			t.Errorf("versionText(%q) = %q, want %q", version, got, want)
+	for _, moduleVersion := range []string{"(devel)", "v0.0.0-20261212184445-37f5df935d99+dirty", "v1.0.0"} {
+		info := &debug.BuildInfo{
+			Main:     debug.Module{Version: moduleVersion},
+			Settings: []debug.BuildSetting{{Key: "vcs.revision", Value: sha}},
+		}
+		if got, want := versionText("dev", info), "dev (SHA "+sha+")"; got != want {
+			t.Errorf("local build with module version %q = %q, want %q", moduleVersion, got, want)
 		}
 	}
 	if got := versionText("dev", nil); got != "dev (SHA unknown)" {
 		t.Errorf("versionText without VCS metadata = %q", got)
+	}
+	for _, moduleVersion := range []string{"v0.0.0-20261212184445-37f5df935d99", "v1.0.0-rc.1", "v1.0.0"} {
+		moduleInfo := &debug.BuildInfo{Main: debug.Module{Version: moduleVersion, Sum: "h1:module"}}
+		if got, want := versionText("dev", moduleInfo), moduleVersion+" (SHA unknown)"; got != want {
+			t.Errorf("module build = %q, want %q", got, want)
+		}
+	}
+	info := &debug.BuildInfo{
+		Main:     debug.Module{Version: "v0.1.0", Sum: "h1:module"},
+		Settings: []debug.BuildSetting{{Key: "vcs.revision", Value: sha}},
+	}
+	for _, version := range []string{"0.0.0-snapshot." + sha, "0.0.0-snapshot." + sha + "-dirty", "v1.0.0-rc.1", "v1.0.0"} {
+		if got, want := versionText(version, info), version+" (SHA "+sha+")"; got != want {
+			t.Errorf("injected %q = %q, want %q", version, got, want)
+		}
 	}
 }
 
