@@ -18,7 +18,6 @@ from snapshot import ROOT, TARGETS, archive_name, extract, require, verify_binar
 
 REPOSITORY = "benabot/clisati"
 TAG = r"v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(-rc\.[1-9][0-9]*)?"
-LINUX_TARGETS = tuple(target for target in TARGETS if target.startswith("linux_"))
 
 
 def channel(version, revision, recipe):
@@ -39,7 +38,8 @@ def regular(path):
 def manifest(directory, version, os_name, targets):
     expected = {archive_name(version, target) for target in targets}
     if os_name == "darwin":
-        allowed = expected | {f"clisati_{version}_darwin_universal.pkg"}
+        allowed = {archive_name(version, target) for target in TARGETS if target.startswith("darwin_")}
+        allowed.add(f"clisati_{version}_darwin_universal.pkg")
     else:
         allowed = {archive_name(version, target) for target in TARGETS}
     sums = {}
@@ -68,7 +68,7 @@ def attest(archive, digest, workflow, revision, *, bundle=None):
 
 
 def archives(apple, ordinary, version, revision, go_version, targets=TARGETS, *, source_root=ROOT, bundle=None):
-    if apple is not None:
+    if apple is not None and ordinary is not None:
         require(apple.resolve() != ordinary.resolve(), "use separate Apple and ordinary directories")
     selected = {}
     for os_name, directory, workflow in (
@@ -77,7 +77,8 @@ def archives(apple, ordinary, version, revision, go_version, targets=TARGETS, *,
         os_targets = [target for target in targets if target.startswith(os_name + "_")]
         if not os_targets:
             continue
-        require(directory is not None, "provide --apple for a Cask with macOS archives")
+        option = "--apple" if os_name == "darwin" else "--ordinary"
+        require(directory is not None, f"provide {option} for a Cask with {os_name} archives")
         sums = manifest(directory, version, os_name, os_targets)
         for target in os_targets:
             name = archive_name(version, target)
@@ -138,13 +139,12 @@ def main():
     parser.add_argument("version", help="exact tag or clean snapshot label")
     parser.add_argument("revision", help="full Git SHA")
     parser.add_argument("--apple", type=Path, help="directory with the final signed macOS archives")
-    parser.add_argument("--ordinary", required=True, type=Path, help="directory with the qualified Linux archives")
+    parser.add_argument("--ordinary", type=Path, help="directory with the qualified Linux archives")
     parser.add_argument("--go", required=True, help="Go version used to build the archives, without the go prefix")
     parser.add_argument("--recipe", type=int, help="local-only Cask recipe revision, with file:// URLs")
-    parser.add_argument("--recipe-target", choices=LINUX_TARGETS,
-                        help="restrict a local recipe to one Linux archive without Apple inputs")
+    parser.add_argument("--recipe-target", choices=TARGETS, help="restrict a local recipe to one target archive")
     parser.add_argument("--source-root", type=Path, default=ROOT, help="checkout used to compare archived documents")
-    parser.add_argument("--attestation-bundle", type=Path, help="local Sigstore bundle for a single Linux recipe target")
+    parser.add_argument("--attestation-bundle", type=Path, help="local Sigstore bundle for a single recipe target")
     args = parser.parse_args()
     try:
         channel(args.version, args.revision, args.recipe)

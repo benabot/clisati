@@ -108,13 +108,55 @@ class CaskTests(unittest.TestCase):
             self.assertNotIn("on_arm", ruby)
 
     def test_recipe_target_requires_a_recipe_revision(self):
-        result = subprocess.run([
-            sys.executable, "-B", spec.origin, "v1.0.0-rc.1", SHA,
-            "--ordinary", self.ordinary, "--go", "1.27.5", "--recipe-target", "linux_arm64",
-        ], check=False, capture_output=True, text=True)
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("--recipe-target requires --recipe", result.stderr)
-        self.assertEqual(result.stdout, "")
+        for target in cask.TARGETS:
+            with self.subTest(target=target):
+                result = subprocess.run([
+                    sys.executable, "-B", spec.origin, "v1.0.0-rc.1", SHA, "--go", "1.27.5",
+                    "--recipe-target", target,
+                ], check=False, capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("--recipe-target requires --recipe", result.stderr)
+                self.assertEqual(result.stdout, "")
+
+    def test_darwin_recipe_with_only_its_archive_and_a_local_bundle(self):
+        source_root = self.apple.parent / "historical"
+        for target, arch in (("darwin_arm64", "arm"), ("darwin_amd64", "intel")):
+            with self.subTest(target=target), tempfile.TemporaryDirectory() as work:
+                directory = Path(work)
+                original, digest = self.selected[target]
+                path = directory / original.name
+                path.write_bytes(original.read_bytes())
+                bundle = directory / "attestations.jsonl"
+                (directory / "checksums.txt").write_text(f"{digest}  {path.name}\n")
+                with (
+                    patch.object(cask, "attest") as attest,
+                    patch.object(cask, "extract") as extract,
+                    patch.object(cask, "verify_binary") as verify_binary,
+                ):
+                    result = cask.archives(directory, None, VERSION, SHA, "1.27.5", (target,),
+                                           source_root=source_root, bundle=bundle)
+                self.assertEqual(result, {target: (path, digest)})
+                attest.assert_called_once_with(path, digest, "apple-distribution", SHA, bundle=bundle)
+                self.assertEqual(extract.call_args.args[:3], (directory, path.name, digest))
+                self.assertEqual(extract.call_args.kwargs, {"source_root": source_root})
+                verify_binary.assert_called_once_with(extract.return_value, target, SHA, False, "1.27.5",
+                                                      source_root=source_root)
+                ruby = cask.render(VERSION, SHA, 2, result)
+                self.assertIn('cask "clisati-test"', ruby)
+                self.assertIn(f"on_macos do\n    on_{arch} do", ruby)
+                self.assertNotIn("on_linux", ruby)
+
+    def test_required_directory_depends_on_selected_targets(self):
+        for apple, ordinary, targets, option in (
+            (None, self.ordinary, ("darwin_amd64",), "--apple"),
+            (self.apple, None, ("linux_amd64",), "--ordinary"),
+            (None, self.ordinary, cask.TARGETS, "--apple"),
+            (self.apple, None, cask.TARGETS, "--ordinary"),
+        ):
+            with self.subTest(targets=targets, option=option), patch.object(cask, "attest"), \
+                    patch.object(cask, "extract"), patch.object(cask, "verify_binary"):
+                with self.assertRaisesRegex(ValueError, f"provide {option}"):
+                    cask.archives(apple, ordinary, VERSION, SHA, "1.27.5", targets)
 
     def test_missing_and_unexpected_archive(self):
         path, _ = self.selected["darwin_arm64"]

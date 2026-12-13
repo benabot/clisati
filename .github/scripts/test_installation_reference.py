@@ -67,7 +67,7 @@ class InstallationReferenceTests(unittest.TestCase):
             subjects * 2,
         ):
             result = self.result | {"statement": {"subject": bad_subjects}}
-            with self.subTest(subjects=bad_subjects), self.assertRaisesRegex(ValueError, "AMD64 subject"):
+            with self.subTest(subjects=bad_subjects), self.assertRaisesRegex(ValueError, "exact signed invocation and subject"):
                 reference.check_attestation([{"verificationResult": result}], self.digest)
 
 

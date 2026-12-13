@@ -656,3 +656,27 @@ distributions et les planchers Linux restent à qualifier.
 [Run 49146306248, job 151182675224](https://github.com/benabot/clisati/actions/runs/49146306248/job/151182675224) ·
 [Attestation 80612715](https://github.com/benabot/clisati/attestations/80612715) ·
 [Procédure et bilan](RELEASE.md#p53b2-linux-amd64).
+
+<a id="p53b3-native"></a>
+
+## P5.3b.3 — macOS ARM64 et AMD64, campagne préparée
+
+| Canal | Preuve locale du 13 décembre 2026 | Campagne GitHub à exécuter |
+| --- | --- | --- |
+| Cask local `clisati-test` | ZIP, provenance, notices, signature G2 et notarisation des archives `1552d65` vérifiés pour ARM64 et AMD64. Mach-O de chaque archive avec `minos 13.0`. Recette hors ligne passée sur le binaire ARM64 extrait sur macOS 27.2.1 (26B131). | Cycle natif sur macOS 15 ARM64 au préfixe `/opt/homebrew` et Intel au préfixe `/usr/local`. Relever la version effective de macOS et de Homebrew, la signature après installation et les attributs observés. |
+| `go install` par SHA avec Go 1.27.5 | Sur macOS 27.2.1 ARM64, installation en `GOBIN` temporaire depuis `850aa08`, Mach-O ARM64 `minos 13.0`, somme de module présente, pseudo-version `v0.0.0-20261213183327-850aa0803e65` et affichage `SHA unknown`. Recette hors ligne réussie. | Compilation et exécution natives sur les deux runners macOS 15. Consigner le minimum lu sur chaque exécutable et la version réellement affichée. |
+
+Les preuves hors ligne locales couvrent les témoins IPv4/IPv6 refusés sous
+`sandbox-exec`, deux réponses avec marqueur d’exécution, la CLI avec un PATH
+vide et le parcours TUI sous PTY. Le minimum Mach-O est un minimum de
+déploiement encodé. La compatibilité de l’installation et du premier
+lancement sur macOS 13 reste à qualifier. Les essais Homebrew utiliseront
+la version préinstallée sur chaque image. Au 13 décembre 2026, Homebrew
+classe les Mac Intel en Tier 3. Son Tier 1 sur Apple Silicon commence à
+macOS 15 et exige du matériel Apple physique. La réussite sur runner
+établira la compatibilité des deux recettes avec les images testées.
+[Niveaux de support Homebrew](https://docs.brew.sh/Support-Tiers).
+
+Un Cask public, une installation par tag, le cycle du PKG et le premier
+lancement après téléchargement utilisateur sur macOS propre restent à
+qualifier. [Procédure et références](RELEASE.md#p53b3-macos).

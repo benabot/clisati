@@ -1631,8 +1631,15 @@ référence de la recette Linux AMD64.
 #### Acceptation native du 13 décembre 2026
 
 Le mainteneur accepte P5.3b.2 sur le commit de qualification
-`5b065f541ac1a27ae282d4c9ce3cf4f2c03e9f37`. L’intégration dans `dev`
-reste en attente.
+`5b065f541ac1a27ae282d4c9ce3cf4f2c03e9f37`. Le lot est intégré et
+publié sur `dev` à `850aa0803e65a86d7026f3d53b3b4d2bfa4459af` le
+13 décembre 2026. La CI a réussi (4/4) et le Snapshot a réussi (6/6)
+sur ce SHA. Le workflow Apple a été ignoré conformément à la politique
+d’autorisation.
+[CI](https://github.com/benabot/clisati/actions/runs/49148698132) ·
+[Snapshot](https://github.com/benabot/clisati/actions/runs/49148698125) ·
+[Attestation](https://github.com/benabot/clisati/attestations/80635359) ·
+[Workflow Apple](https://github.com/benabot/clisati/actions/runs/49148698160).
 
 | Preuve GitHub | Résultat sur le commit de qualification |
 | --- | --- |
@@ -1773,6 +1780,9 @@ relevé du scénario et son journal permettent de situer les autres échecs.
 
 #### Activation et retrait par le mainteneur
 
+Cette procédure décrit la campagne Linux déjà terminée. Pour le workflow
+avec sélection de campagne, suivre [l’activation de P5.3b.3](#p53b3-activation).
+
 Exécuter depuis le checkout après création et revue du commit de
 qualification. Créer la variable de dépôt **avant** le premier push du
 commit. La branche par défaut `main` ne contient pas ce workflow lors
@@ -1821,3 +1831,172 @@ La liste filtrée doit rester vide. Pour chaque campagne, consigner le SHA
 de qualification, le run, les conclusions et les éventuelles réserves.
 L’intégration dans `dev` suit la
 [procédure sous protections](../AGENTS.md#integration-protegee).
+
+<a id="p53b3-macos"></a>
+
+### P5.3b.3 — Qualification Homebrew et Go sur macOS ARM64 et AMD64
+
+Préparation locale le 13 décembre 2026. La campagne `macos` du
+[workflow d’installation](../.github/workflows/installation-qualification.yml)
+exécute les deux jobs indépendamment sur les runners GitHub hébergés.
+
+| Job | Runner | Préfixe Homebrew |
+| --- | --- | --- |
+| macOS ARM64 | `macos-15` | `/opt/homebrew` |
+| macOS Intel (X64) | `macos-15-intel` | `/usr/local` |
+
+Le garde initial exige le dépôt et son identifiant, un push sur
+`build/p53-installation`, le SHA exact de la branche et du push,
+la première tentative, la campagne explicite et l’architecture native.
+Il refuse une exécution traduite. La campagne macOS laisse le job Linux
+ignoré. Le jeton de lecture est injecté pour la récupération des métadonnées,
+du ZIP et du bundle. Les checkouts n’enregistrent pas les identifiants.
+[Architecture des runners](https://github.com/actions/runner-images#available-images) ·
+[Vérification Sigstore](https://cli.github.com/manual/gh_attestation_verify).
+
+#### Références et preuves vérifiées
+
+- Le Cask utilise les archives signées du SHA
+  `1552d65f9cd85cdccf62277415f5f93e013fa970` et le checkout historique
+  de ce SHA pour vérifier README et notices. Le run Apple
+  `49003911630/attempts/1` et l’artefact `16630935939` sont épinglés,
+  ainsi que le SHA-256 du ZIP et les
+  [empreintes individuelles](#provenance-et-intégrité-des-fichiers-finaux).
+  Le job vérifie l’association avec le dépôt, le run, l’invocation signée,
+  le workflow Apple, le bundle Sigstore et le nom exact de l’archive.
+  [Artefact](https://github.com/benabot/clisati/actions/runs/49003911630/artifacts/16630935939) ·
+  [Attestation Apple](https://github.com/benabot/clisati/attestations/80323333).
+- Le canal Go installe le paquet publié au SHA
+  `850aa0803e65a86d7026f3d53b3b4d2bfa4459af` avec Go 1.27.5.
+  Le proxy Go a résolu `v0.0.0-20261213183327-850aa0803e65`.
+  La recette compare l’origine, la pseudo-version, la somme et la cible du
+  module. Elle utilise le SHA affiché par le binaire d’après ses métadonnées.
+  L’installation locale ARM64 a affiché `SHA unknown`.
+- Le SHA autorisé est celui du prochain commit de qualification, qui
+  contient le workflow et les scripts. Les deux SHA source ci-dessus
+  servent à vérifier les binaires de chaque canal.
+
+Le contrôle Apple réutilise `scripts/apple-verify.sh` pour vérifier la
+signature Developer ID Application, la chaîne G2, le Hardened Runtime
+et l’horodatage sécurisé. Il vérifie le ticket Apple avec
+`codesign --check-notarization` et compare le CDHash et le SHA-256 du
+binaire aux données de la soumission acceptée. Il répète le contrôle
+sur le binaire installé. L’attribut de quarantaine est relevé s’il
+est présent. Le premier lancement dûment mis en quarantaine par un
+téléchargement utilisateur sur un système propre relève de P5.3b.4.
+[Notarisation des exécutables autonomes](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow/).
+
+Les révisions 1 et 2 du Cask `clisati-test` utilisent le même binaire
+attesté. La recette vérifie le refus du Cask avant confiance, la confiance
+ciblée, le checksum erroné, l’archive native, les chemins et notices,
+la version, la réinstallation et la mise à niveau de la recette.
+Elle vérifie aussi la désinstallation, les quatre collisions, la
+préservation du lien tiers de remplacement et des données synthétiques,
+puis le retrait du tap et de la confiance. Le job journalise la version
+de Homebrew, ses documents officiels versionnés et le préfixe utilisé.
+[Confiance Homebrew](https://docs.brew.sh/Tap-Trust) ·
+[Recettes Cask](https://docs.brew.sh/Cask-Cookbook).
+
+La suite `testdata/install_smoke.py` exerce le binaire Go et les deux
+révisions Homebrew sous `sandbox-exec`. Les deux témoins TCP de boucle
+locale répondent hors du confinement et y sont refusés. Un marqueur
+positif confirme qu’un programme externe peut écrire sous ce
+confinement. Clisati doit refuser les réponses directe et composée
+sans recréer le marqueur. La suite couvre aussi la CLI avec un PATH vide,
+l’aide et le corpus EN/FR, l’entraînement, la progression, les préférences,
+le repli sur le répertoire hérité, la TUI et la restauration du terminal.
+
+Le ZIP, les deux bundles et les signatures ont été vérifiés en local.
+Les deux archives déclarent un minimum Mach-O de macOS 13.0. Les quatre
+recettes Ruby sont syntaxiquement valides. Le parcours hors ligne a réussi
+sur macOS 27.2.1 ARM64 (26B131) pour le binaire Apple extrait et le binaire
+de `go install` en répertoire temporaire. Les tests Python des scripts (44)
+et du Cask (12), les 20 cas de sélection, les 50 cas des gardes Bash,
+`actionlint`, `shellcheck`, les tests Go, `go vet` et le contrôle du diff
+ont réussi. Le ZIP et l’attestation de référence Linux AMD64 ont aussi été
+revérifiés, avec génération des deux recettes. Le cycle Homebrew sur les
+deux préfixes distants et l’exécution sur macOS 13 restent à qualifier. Voir la
+[matrice de compatibilité](COMPATIBILITY.md#p53b3-native).
+
+<a id="p53b3-activation"></a>
+
+#### Activation et retrait par le mainteneur
+
+Autoriser le commit revu avant son premier push sur la branche de
+qualification. Laisser les valeurs en place jusqu’à la fin des deux jobs.
+Une relance Actions de ce run ne passe pas le garde de première tentative.
+Un push du même SHA déjà présent ne crée pas de nouveau run.
+
+```zsh
+(
+set -e
+p53_sha=$(git rev-parse --verify 'refs/heads/build/p53-installation^{commit}')
+git cat-file -e "${p53_sha}:.github/workflows/installation-qualification.yml"
+git show "${p53_sha}:.github/workflows/installation-qualification.yml" | rg -q '^  macos:$'
+gh variable set P53_QUALIFICATION_CAMPAIGN --repo benabot/clisati --body macos
+gh variable set P53_QUALIFICATION_SHA --repo benabot/clisati --body "$p53_sha"
+git push origin "${p53_sha}:refs/heads/build/p53-installation"
+gh run list --repo benabot/clisati --branch build/p53-installation --commit "$p53_sha" --event push \
+    --json databaseId,workflowName,status,conclusion \
+    --jq '.[] | select(.workflowName == "Installation qualification")'
+)
+```
+
+Utiliser le `databaseId` du run après son apparition. Consigner le SHA de
+qualification, les deux conclusions, les versions macOS et Homebrew,
+les minima Mach-O et les limites observées. Les deux jobs macOS doivent
+être en réussite, avec Linux ignoré.
+
+```zsh
+gh run watch "$p53_run_id" --repo benabot/clisati --exit-status
+gh run view "$p53_run_id" --repo benabot/clisati --json jobs \
+    --jq '.jobs[] | [.name, .conclusion] | @tsv'
+```
+
+Retirer les deux variables au terme de la campagne, quel que soit le résultat.
+
+```zsh
+gh variable delete P53_QUALIFICATION_SHA --repo benabot/clisati
+gh variable delete P53_QUALIFICATION_CAMPAIGN --repo benabot/clisati
+gh variable list --repo benabot/clisati --json name \
+    --jq '.[] | select(.name == "P53_QUALIFICATION_SHA" or .name == "P53_QUALIFICATION_CAMPAIGN") | .name'
+```
+
+La commande de liste doit produire une sortie vide. L’intégration suit la
+[procédure sous protections](../AGENTS.md#integration-protegee) après
+validation des deux jobs.
+
+#### Référence après expiration de l’artefact GitHub
+
+L’artefact de transfert expire le **15 décembre 2026 à 17:56:13 UTC**
+(18:56:13 à Paris). Après expiration, la récupération par le workflow
+échoue. La copie du répertoire local de qualification permet de
+vérifier les fichiers existants. Si le ZIP original est disponible,
+conserver et vérifier son empreinte avant extraction. Pour la copie
+déjà extraite, vérifier le manifeste, les empreintes épinglées et les
+bundles Sigstore individuels, puis les documents historiques, les
+signatures et les tickets des deux exécutables. Le SHA-256 du transport
+s’applique aux seuls octets du ZIP original.
+
+Depuis la racine du dépôt, sur un Mac, répéter pour les deux cibles
+avec un répertoire temporaire distinct par cible. `p53_reference`
+désigne le checkout historique à `1552d65`.
+
+```zsh
+p53_target=darwin_arm64
+p53_digest=1679c0f85bbb29539168e44e39be41276b3fad782041d60c2c774cee780ad7b4
+# Pour darwin_amd64, p53_digest=21617fdb1b838a0481d9253bfb53dbf3ec341af15b319fffde8297539719ce1b
+p53_work=$(mktemp -d)
+mkdir "$p53_work/archives"
+cp "$HOME/.clisati-signing/qualification-1552d65/"{checksums.txt,tickets.json,clisati_0.0.0-snapshot.1552d65f9cd85cdccf62277415f5f93e013fa970_darwin_*} \
+    "$p53_work/archives/"
+gh api "repos/benabot/clisati/attestations/sha256:${p53_digest}" \
+    --jq '.attestations[].bundle | @json' > "$p53_work/attestations.jsonl"
+GOTOOLCHAIN=local python3 -B .github/scripts/installation_macos.py verify "$p53_work" "$p53_target" \
+    --source-root "$p53_reference"
+```
+
+Pour continuer la campagne distante après expiration, choisir avec le
+mainteneur un transfert autorisé de ces fichiers inchangés et vérifier
+les mêmes preuves sur chaque runner. Cette vérification locale peut
+être réalisée dès que la copie et les bundles sont disponibles.

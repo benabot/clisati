@@ -543,14 +543,31 @@ a réussi les 20 scénarios sur Ubuntu 24.04.5 LTS AMD64 natif avec
 Homebrew 7.0.17 au préfixe standard et Go 1.27.5. Il valide les deux
 correctifs, les collisions, les parcours hors ligne IPv4/IPv6 et TUI
 sous PTY, la préservation des données synthétiques et le nettoyage.
-Le mainteneur accepte P5.3b.2. L’intégration dans `dev` reste en
-attente. La recette porte sur le Cask local `clisati-test` et
+Le mainteneur a accepté P5.3b.2 et l’a intégrée et publiée sur `dev`
+à `850aa08` le 13 décembre 2026. La recette porte sur le Cask local `clisati-test` et
 `go install` par SHA. Les canaux publics par tag seront qualifiés
 lors des campagnes de distribution.
 [Première tentative](https://github.com/benabot/clisati/actions/runs/49141920100) ·
 [Deuxième tentative](https://github.com/benabot/clisati/actions/runs/49143940510) ·
 [Qualification réussie](https://github.com/benabot/clisati/actions/runs/49146306248/job/151182675224) ·
 [Bilan et limites](docs/RELEASE.md#p53b2-linux-amd64).
+
+## P5.3b.3 — Qualification macOS préparée localement le 13 décembre 2026
+
+Le workflow d’installation propose une campagne macOS indépendante avec
+deux jobs natifs sur macOS 15 (ARM64 et Intel). Il réutilise le cycle
+Homebrew et la validation Go de Linux AMD64. Les deux révisions du Cask local
+utilisent le snapshot Apple signé et notarisé de `1552d65`. Le canal
+`go install` cible le SHA publié `850aa08`. Le prochain commit de la branche
+`build/p53-installation` portera les scripts et son SHA autorisera le push.
+
+Les contrôles locaux ont vérifié le ZIP, les attestations, les documents et
+les signatures des deux architectures ainsi que la génération des recettes.
+Le binaire Apple ARM64 extrait et le binaire Go installé en répertoire
+temporaire ont passé la recette hors ligne sur macOS 27.2.1 ARM64.
+Les cycles Homebrew sur les préfixes des runners et l’exécution Intel native
+restent à valider dans les deux jobs GitHub, avant intégration dans `dev`.
+[Protocole, validations et autorisation](docs/RELEASE.md#p53b3-macos).
 
 ## Historique des jalons P0 à P2
 

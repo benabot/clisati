@@ -143,8 +143,11 @@ def prepare(temp, sha, version):
     guard(True)  # Refresh dev after network and archive checks, immediately before signing.
 
 
-def verify_code(binary, cpus, tickets):
-    app, _, team = identities()
+def verify_code(binary, cpus, tickets, *, identity=None):
+    if identity is None:
+        app, _, team = identities()
+    else:
+        app, team = identity
     subprocess.run([*VERIFY, "binary", binary, app, team, *cpus], check=True)
     subprocess.run(["codesign", "--verify", "--strict", "--all-architectures",
                     "--check-notarization", binary], check=True)

@@ -48,6 +48,21 @@ def check_no_external_command(binary, root):
     print("OK incorrect answer: no marker and only Clisati in the execve trace", flush=True)
 
 
+def check_macos_no_external_command(binary, root):
+    _, env = fixture(root)
+    witness = root / "would-have-run"
+    touch = "/usr/bin/touch"
+    # A positive control proves that the network sandbox and empty PATH do not stop
+    # the absolute command from creating the same marker in this directory.
+    run([touch, witness.name], env=env, cwd=root)
+    assert witness.is_file()
+    witness.unlink()
+    for answer in (f"{touch} {witness.name}", f"pwd; {touch} {witness.name}"):
+        output = run([binary, "train"], env=env, cwd=root, input=f"{answer}\n".encode())
+        assert "Correct answers: 0/1" in output and not witness.exists()
+    print("OK incorrect answers: direct and compound commands did not create the marker", flush=True)
+
+
 def installed_smoke(binary, version, sha):
     with tempfile.TemporaryDirectory() as work:
         smoke(binary, version, sha, Path(work))
@@ -72,11 +87,13 @@ def main():
     parser.add_argument("sha")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--linux-offline", action="store_true", help="run in a verified Linux network sandbox")
+    modes.add_argument("--macos-offline", action="store_true", help="run in a verified macOS network sandbox")
     modes.add_argument("--network-witness", nargs=2, metavar=("ADDRESSES", "NAMESPACE"), help=argparse.SUPPRESS)
     args = parser.parse_args()
-    if args.linux_offline:
-        if sys.platform != "linux" or os.getuid() == 0:
-            parser.error("--linux-offline requires Linux and a non-root runner")
+    if args.linux_offline or args.macos_offline:
+        expected = "linux" if args.linux_offline else "darwin"
+        if sys.platform != expected or os.getuid() == 0 or os.geteuid() == 0:
+            parser.error(f"offline mode requires {expected} and a non-root runner")
         with network_sandbox() as (wrapper, addresses, namespace):
             subprocess.run([*wrapper, sys.executable, "-B", __file__, args.binary, args.version, args.sha,
                             "--network-witness", addresses, namespace], check=True, timeout=90)
@@ -86,7 +103,8 @@ def main():
         assert os.getuid() != 0 and os.geteuid() != 0
         check_network_isolation(json.loads(addresses), namespace)
         with tempfile.TemporaryDirectory() as work:
-            check_no_external_command(args.binary, Path(work))
+            witness = check_macos_no_external_command if sys.platform == "darwin" else check_no_external_command
+            witness(args.binary, Path(work))
     installed_smoke(args.binary, args.version, args.sha)
 
 
