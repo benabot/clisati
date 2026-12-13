@@ -1346,6 +1346,41 @@ pendants, et les parents redirigés sont refusés. Cet exécutable de garde
 est intégré aux PKG de recette et au mode paquet pour un tag. La
 qualification Apple du 12 décembre reste celle du snapshot sans garde.
 
+<a id="p53-pkg-trust"></a>
+
+#### Frontières de confiance du garde PKG
+
+La revue de `14f54b4` a relevé qu’un compte autorisé à modifier un
+répertoire parent pouvait en changer les entrées après le contrôle et
+avant l’écriture privilégiée d’Installer. Ce constat découle du code
+et des permissions possibles sous `/usr/local`. Il ne repose sur
+aucune exploitation démontrée.
+
+Le garde contrôle les ancêtres du point de montage, du payload et du
+reçu. Un répertoire existant doit appartenir à root, sans écriture
+pour le groupe ou les autres et sans ACL. Le refus couvre toutes les
+ACL, y compris les ACL en lecture seule. La vérification inclut les
+points de montage avec propriété activée. Un autre système de fichiers
+sous le payload ou le reçu entraîne un refus. Le garde refuse les
+redirections, accepte l’alias macOS `/var` vers son `private/var` sur le
+volume concerné et vérifie directement la cible et ses parents. Les deux
+fichiers du reçu doivent être ordinaires, à lien unique, appartenir à root
+et satisfaire les mêmes contrôles de droits avant consultation par
+`pkgutil` ou lecture du BOM. Un reçu présent mais non vérifiable entraîne
+un refus.
+[Permissions Unix et ACL sur macOS](https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/FileSystemDetails/FileSystemDetails.html).
+
+Le PKG refuse un `/usr/local` confié à un compte Homebrew Intel ou
+Rosetta si l’une de ces conditions échoue, même si le chemin du binaire
+est libre. Le garde ne change ni propriétaires, ni permissions, ni
+ACL. Utiliser le Cask ou une archive autonome sur ce préfixe.
+
+Les contrôles ont lieu avant la pose du payload. Le garde ne verrouille
+pas les chemins jusqu’à l’écriture et ne peut pas empêcher un autre
+processus privilégié de modifier les répertoires, les montages ou les
+reçus après son passage. Effectuer les opérations de gestionnaire en
+série sur un volume administré.
+
 Pour la recette sans privilèges, vérifier le manifeste Apple puis faire
 `pkgutil --expand-full` du PKG approuvé dans une destination neuve.
 Copier son universel dans `WORK/universal/clisati` et placer les deux
@@ -1357,6 +1392,17 @@ contrôler le bordereau et la version, puis lancer
 La recette locale a contrôlé les cinq versions du tableau de cette
 manière, exercé les collisions sans reçu et relu le PKG signé d’origine
 avec `pkgutil`, `stapler validate` et `spctl --assess --type install`.
+Après durcissement, un PKG de recette non signé a été construit et
+extrait sur macOS ARM64 27.2.1. Le test a exercé son garde sur un arbre
+synthétique avec des permissions et une ACL macOS réelles. Il a vérifié
+le refus du propriétaire non-root, des écritures de groupe et des
+autres, de l’ACL d’écriture même en présence d’un attribut étendu, des
+redirections et d’un fichier de reçu synthétique non fiable. Les
+comparaisons avant et après ont confirmé la préservation des chemins,
+droits, ACL et fichiers tiers. La syntaxe Bash, ShellCheck, les 25 tests
+Apple et les quatre tests du garde de release ont réussi. La
+consultation d’un reçu Clisati réel et
+la pose du payload par Installer restent à qualifier.
 Un paquet reconstruit pour diffusion doit suivre la future qualification
 Apple avec la version et le garde définitifs.
 
@@ -1364,9 +1410,10 @@ Le PKG installe `/usr/local/bin/clisati` et les deux notices dans
 `/usr/local/share/doc/clisati/`. Sur ARM64 natif, Homebrew utilise
 `/opt/homebrew` et les deux canaux peuvent coexister. Sur Intel ou sous
 Rosetta, Homebrew et le PKG visent le même chemin. Le canal installé
-en premier garde son fichier ou son lien. Retirer le canal existant
-avant de changer de canal au même chemin. Vérifier `type -a clisati`
-et utiliser un chemin absolu pour identifier l’exécutable voulu.
+en premier garde son fichier ou son lien. Le passage au PKG exige
+également un préfixe qui satisfait les contrôles ci-dessus. Vérifier
+`type -a clisati` et utiliser un chemin absolu pour identifier
+l’exécutable voulu.
 
 #### Retrait ciblé du PKG
 
@@ -1410,8 +1457,13 @@ et utiliser un chemin absolu pour identifier l’exécutable voulu.
    Après retrait du paquet vérifié, réinstaller le paquet inférieur
    et contrôler la reprise avec les mêmes données. Rejouer la
    collision dans les deux ordres sur `/usr/local`, avec un binaire
-   tiers et un lien pendant. Exécuter les opérations de gestionnaire
-   en série sur le même préfixe.
+   tiers et un lien pendant. Sur le préfixe de la VM, vérifier aussi
+   les refus avec propriétaire non-root, écriture de groupe ou ACL
+   d’écriture, à chaque fois avec un fichier tiers témoin. Vérifier
+   le parcours avec le vrai reçu Installer et un préfixe conforme.
+   Pour tout autre volume annoncé, vérifier la propriété activée
+   et le refus lorsque cette propriété est désactivée. Exécuter les
+   opérations de gestionnaire en série sur le même préfixe.
 4. **Go et exécution hors ligne.** Refaire `go install` d’abord au
    SHA publié portant le correctif, puis au tag candidat autorisé.
    Pour chaque canal installé, exécuter

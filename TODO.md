@@ -700,10 +700,19 @@ P5 prépare la distribution de Clisati après la clôture de P4.
     SHA publié et correctif local d’affichage, garde et versions du PKG
     exercés sans installation privilégiée. Les observations et limites
     par cible figurent dans la [matrice](docs/COMPATIBILITY.md#p53-installation).
+    - [x] Neuf checks obligatoires réussis sur `14f54b4`.
+      [CI](https://github.com/benabot/clisati/actions/runs/49113227311) ·
+      [Snapshot](https://github.com/benabot/clisati/actions/runs/49113227224).
+    - [x] Durcir localement les chemins privilégiés du PKG et vérifier
+      leurs refus sur fixtures macOS sans privilèges.
+      [Périmètre du garde](docs/RELEASE.md#p53-pkg-trust).
+    - [ ] Rejouer les neuf checks sur le SHA exact du correctif avant
+      son intégration dans `dev`.
   - [ ] **P5.3b — Canaux distants et environnements propres.** Exécuter
     les [quatre scénarios](docs/RELEASE.md#p53b-recette) sur les cibles
     annoncées. Couvrir les préfixes standard, le cycle Installer avec reçu,
-    les collisions, la quarantaine et les minima macOS retenus. Synchroniser
+    les refus du PKG sur préfixe et reçu, les collisions, la quarantaine et
+    les minima macOS retenus. Synchroniser
     la qualification des fichiers et des tags réels avec la campagne
     candidate autorisée. Réserver le Cask stable à la publication stable.
 - [ ] **P5.4 — Paquets Debian, complément.** Définir la matrice `.deb`,

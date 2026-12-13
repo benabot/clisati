@@ -475,6 +475,18 @@ distingue ces résultats des essais sur une machine propre.
 [Procédure et validations](docs/RELEASE.md#p53a-installation).
 P5.3 reste ouverte pour la qualification des canaux et de la candidate.
 
+Sur la branche `build/p53-installation`, les neuf checks obligatoires
+ont réussi sur `14f54b456f9fd02c9d305bfcb07cda03607c6bc2`.
+[CI](https://github.com/benabot/clisati/actions/runs/49113227311) ·
+[Snapshot](https://github.com/benabot/clisati/actions/runs/49113227224).
+La revue de ce SHA a relevé une fenêtre entre le contrôle des chemins
+et l’écriture privilégiée par Installer. Le correctif local exige
+maintenant une chaîne protégée jusqu’au payload et au reçu. La recette
+sans privilèges a vérifié les refus avec les droits Unix et les ACL
+réels d’une arborescence synthétique. Le cycle privilégié avec reçu
+reste à qualifier en P5.3b.
+[Politique et limites du garde](docs/RELEASE.md#p53-pkg-trust).
+
 ## Historique des jalons P0 à P2
 
 P2.6 est terminée, validée sur macOS avec Ghostty et publiée sur `dev` à

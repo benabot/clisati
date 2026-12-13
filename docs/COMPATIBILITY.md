@@ -588,3 +588,13 @@ collision de notice et répertoire redirigé. La présence d’un reçu réel,
 la montée et le retour arrière dans Installer et la première ouverture
 sous quarantaine restent à éprouver.
 [Recettes locales et suite](RELEASE.md#p53a-installation).
+
+Le durcissement ajoute une condition au canal PKG. Le volume doit
+appliquer la propriété et les chemins du payload et du reçu doivent
+rester sous des répertoires root, sans écriture de groupe ou des autres
+et sans ACL. Un préfixe Homebrew Intel ou Rosetta ouvert en écriture à
+un non-root entraîne un refus. Les essais sur macOS 27.2.1 ont utilisé
+un PKG de recette et des modes Unix et ACL réels d’une arborescence
+temporaire. Le test d’installation privilégiée avec reçu réel reste
+à mener en P5.3b.
+[Frontières et limites du garde](RELEASE.md#p53-pkg-trust).

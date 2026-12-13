@@ -1410,3 +1410,21 @@ récent. Un retrait explicite de l’installation vérifiée précède un
 retour arrière intentionnel. L’installateur et le retrait ciblé laissent
 les JSON utilisateur à leur emplacement.
 [Procédure, résultats et critères de P5.3b](RELEASE.md#p53a-installation).
+
+### Durcissement du garde PKG après revue de `14f54b4`
+
+Le garde vérifie la chaîne de répertoires jusqu’au payload et au stockage
+du reçu avant toute lecture de ce dernier. Les chemins doivent être
+détenus par root, sans écriture de groupe ou d’autres utilisateurs et
+sans ACL. Le refus de toute ACL évite d’avoir à interpréter les droits
+effectifs, les groupes et l’héritage. Le volume doit appliquer la
+propriété des fichiers. Les chemins redirigés sont refusés, à l’exception
+de l’alias système `/var` vers `private/var`, dont la cible est contrôlée.
+
+Un Homebrew Intel ou Rosetta qui rend `/usr/local` accessible en écriture
+à un compte non-root est incompatible avec le PKG, même en l’absence de
+`clisati`. Le garde ne répare pas le préfixe. Dans cet environnement,
+les canaux adaptés sont le Cask et les archives autonomes. Apple
+Installer prend ensuite en charge l’écriture privilégiée. La
+prévalidation ne lui transmet aucun verrou sur ces chemins.
+[Règles et qualification restante](RELEASE.md#p53-pkg-trust).
