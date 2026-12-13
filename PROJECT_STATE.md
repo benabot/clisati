@@ -454,7 +454,7 @@ ont réussi et tous les jobs Apple ont été ignorés au repos. La branche
 temporaire a été supprimée localement et à distance.
 [Preuves finales](docs/RELEASE.md#cloture-p523b).
 
-## P5.3a — Installation et recette locale, 13 décembre 2026
+## P5.3a — Installation et recette locale, intégrée le 13 décembre 2026
 
 Le générateur Homebrew rend un Cask à partir des quatre archives finales
 vérifiées individuellement. Les deux archives macOS viennent de la chaîne
@@ -462,9 +462,9 @@ Apple et les deux ELF du Snapshot ordinaire. Le Cask de test porte son
 propre nom. Le lien dans le préfixe est créé sans écrasement et le retrait
 vise uniquement le lien de la recette installée.
 
-L’installation Go distante du SHA publié réussit. La version publique
-de ce commit affiche `dev (SHA unknown)`. Le correctif local récupère la
-version du module téléchargé à partir des informations de compilation.
+L’installation Go distante du SHA historique réussissait et affichait
+`dev (SHA unknown)`. Le correctif intégré récupère la version du module
+téléchargé à partir des informations de compilation.
 Un build depuis le checkout conserve `dev` et les métadonnées injectées
 par GoReleaser restent prioritaires.
 
@@ -480,12 +480,44 @@ ont réussi sur `14f54b456f9fd02c9d305bfcb07cda03607c6bc2`.
 [CI](https://github.com/benabot/clisati/actions/runs/49113227311) ·
 [Snapshot](https://github.com/benabot/clisati/actions/runs/49113227224).
 La revue de ce SHA a relevé une fenêtre entre le contrôle des chemins
-et l’écriture privilégiée par Installer. Le correctif local exige
+et l’écriture privilégiée par Installer. Le correctif intégré exige
 maintenant une chaîne protégée jusqu’au payload et au reçu. La recette
 sans privilèges a vérifié les refus avec les droits Unix et les ACL
 réels d’une arborescence synthétique. Le cycle privilégié avec reçu
 reste à qualifier en P5.3b.
 [Politique et limites du garde](docs/RELEASE.md#p53-pkg-trust).
+
+P5.3a est acceptée et intégrée sur `dev` à
+`1ef437e1254a51bfc021424072bb1a5571a76234`. La CI (4/4) et Snapshot
+(6/6) ont réussi sur ce SHA. Apple snapshot qualification a été ignorée.
+[CI](https://github.com/benabot/clisati/actions/runs/49120075956) ·
+[Snapshot](https://github.com/benabot/clisati/actions/runs/49120075933) ·
+[Apple snapshot qualification](https://github.com/benabot/clisati/actions/runs/49120075940).
+
+## P5.3b.1 — Canaux natifs Debian ARM64, acceptée localement le 13 décembre 2026
+
+Recette locale réussie sur une VM Debian 13.8 ARM64 dédiée et joignable
+par SSH. Homebrew 7.0.21 a installé l’ELF statique du snapshot attesté
+de `1ef437e` au préfixe standard. Le Cask de recette a passé le cycle
+installation, réinstallation, révisions 1 → 2 et retrait, ainsi que les
+collisions et la conservation d’un lien tiers. Go 1.27.5 a installé
+le même SHA dans un `GOBIN` dédié et le binaire affiche la pseudo-version
+du module. Les deux canaux ont passé la recette fonctionnelle dans un
+espace réseau isolé et conservé les deux JSON synthétiques à l’octet près.
+
+Le complément local du générateur cible une seule archive Linux pour
+`clisati-test`. Il vérifie son attestation et son contenu. Les Casks
+candidat et stable exigent les quatre archives finales. Ce complément
+et le relevé P5.3b.1 sont en attente d’intégration dans `dev`.
+La VM est démarrée et accessible par SSH avec élévation non interactive.
+Le binaire Go de recette a été retiré après vérification de sa provenance.
+Le tap de recette a été retiré et l’absence de confiance associée a été
+confirmée. Les emplacements testés sont exempts d’installation Clisati.
+Homebrew, Go, les JSON synthétiques et les preuves restent disponibles.
+Linux AMD64, Homebrew et PKG sur macOS propre et les tags réels restent
+à qualifier.
+[Procédure et résultats](docs/RELEASE.md#p53b1-linux-arm64) ·
+[Matrice](docs/COMPATIBILITY.md#p53b1-native).
 
 ## Historique des jalons P0 à P2
 

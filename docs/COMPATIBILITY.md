@@ -598,3 +598,36 @@ un PKG de recette et des modes Unix et ACL réels d’une arborescence
 temporaire. Le test d’installation privilégiée avec reçu réel reste
 à mener en P5.3b.
 [Frontières et limites du garde](RELEASE.md#p53-pkg-trust).
+
+<a id="p53b1-native"></a>
+
+## P5.3b.1 — Installation native sur Debian ARM64, 13 décembre 2026
+
+VM ARM64 dédiée, Debian 13.8 Trixie, noyau `6.12.121+deb13-arm64`,
+ext4, glibc 2.41. Homebrew prend en charge AArch64 sur Linux. Ses
+conditions Tier 1 ciblent Ubuntu en support standard et les images
+Homebrew prévues à cet effet. La qualification Clisati décrit cette
+VM Debian. [Niveaux de support](https://docs.brew.sh/Support-Tiers).
+
+| Canal | Installation et preuve native |
+| --- | --- |
+| Homebrew 7.0.21 | Préfixe `/home/linuxbrew/.linuxbrew`. Le Cask local `clisati-test` installe l’ELF AArch64 statique du snapshot ordinaire `1ef437e`, identique à l’exécutable de l’archive attestée. Version de snapshot et SHA complet affichés. Les notices accompagnent le binaire dans le Caskroom. La réinstallation, l’upgrade de recette 1 → 2, le retrait et les contrôles de collisions ont réussi. |
+| `go install` avec Go 1.27.5 | Installation par SHA dans un `GOBIN` dédié. Le binaire Linux ARM64 affiche `v0.0.0-20261213140613-1ef437e1254a (SHA unknown)`. La pseudo-version et la somme de module figurent dans `go version -m`. Cette compilation ne contient pas de champ `vcs.revision`. |
+
+Les deux canaux passent `install_smoke.py` en espace réseau Linux isolé
+avec témoins TCP IPv4 et IPv6, sous le compte sans privilèges. Le contrôle
+couvre l’aide, le corpus anglais/français, l’entraînement textuel et
+la TUI sous PTY, la sortie et la restauration du terminal, les données
+héritées et les préférences. Les deux JSON communs restent identiques
+après les opérations d’installation et de retrait. L’upgrade de Cask
+exerce deux révisions de recette contenant le même snapshot.
+
+Qualification acceptée localement. Le contrôle final confirme l’absence
+de Clisati dans les emplacements de recette et la conservation des deux
+JSON, des attestations et des journaux. La VM reste accessible par SSH
+avec Homebrew et Go installés.
+
+La recette Linux AMD64, les autres distributions ou planchers Linux,
+le cycle Homebrew et Installer sur macOS propre et les canaux par tag
+candidat ou stable restent à qualifier.
+[Procédure et preuves](RELEASE.md#p53b1-linux-arm64).

@@ -1292,8 +1292,9 @@ lorsque Go fournit sa somme. Sur Go 1.27, une compilation locale peut
 aussi avoir une version issue du VCS sans somme de module. Sa version
 affichée reste `dev`. GoReleaser garde la priorité et l’information
 `vcs.revision` fournit le SHA complet lorsqu’elle existe. La
-pseudo-version ne fournit pas un SHA complet. Refaire le test distant
-après intégration et publication du correctif.
+pseudo-version ne fournit pas un SHA complet. Le correctif intégré a
+été vérifié en installation distante sur Debian ARM64.
+[Résultat P5.3b.1](#p53b1-linux-arm64).
 [Installation Go par version](https://go.dev/ref/mod#go-install) ·
 [Métadonnées de compilation](https://pkg.go.dev/runtime/debug#BuildInfo).
 
@@ -1439,8 +1440,9 @@ l’exécutable voulu.
 
 ### P5.3b — Scénarios de qualification restants
 
-1. **Homebrew sur les quatre cibles.** Utiliser les préfixes standard en
-   environnements jetables. Tester la confiance du seul Cask, les
+1. **Homebrew sur les cibles restantes.** La recette Debian ARM64 est
+   acquise pour le snapshot de référence. Sur Linux AMD64 et macOS ARM64
+   et AMD64, utiliser les préfixes standard. Tester la confiance du seul Cask, les
    empreintes finales, l’installation, la réinstallation, l’upgrade et
    la désinstallation. Vérifier le chemin commun sur Intel natif et,
    si disponible, sous Rosetta. Vérifier aussi ARM64 natif avec les
@@ -1464,8 +1466,9 @@ l’exécutable voulu.
    Pour tout autre volume annoncé, vérifier la propriété activée
    et le refus lorsque cette propriété est désactivée. Exécuter les
    opérations de gestionnaire en série sur le même préfixe.
-4. **Go et exécution hors ligne.** Refaire `go install` d’abord au
-   SHA publié portant le correctif, puis au tag candidat autorisé.
+4. **Go et exécution hors ligne.** Le SHA publié portant le correctif a
+   passé la recette Debian ARM64. Rejouer sur les cibles restant à
+   qualifier, puis au tag candidat autorisé.
    Pour chaque canal installé, exécuter
    [install_smoke.py](../testdata/install_smoke.py) avec le chemin du
    binaire, sa version et le SHA réellement affiché, dans le profil
@@ -1480,3 +1483,130 @@ Les validations déjà acquises et leurs limites sont dans la
 et la vérification d’attestation requièrent généralement Internet.
 L’exécution après installation a été vérifiée séparément, sans réseau
 et sans outil supplémentaire dans le `PATH`.
+
+<a id="p53b1-linux-arm64"></a>
+
+### P5.3b.1 — Recette native Debian ARM64 du 13 décembre 2026
+
+La VM dédiée est accessible via `ssh -o BatchMode=yes <alias-ssh>`.
+Vérifier `uname -m`, `/etc/debian_version`, le volume, les ressources
+et l’élévation non interactive avec `sudo -n true`. La recette a utilisé
+Debian 13.8, noyau `6.12.121+deb13-arm64`, ext4, glibc 2.41, quatre vCPU
+et 3,8 Gio de RAM vus par l’invité. Installer les prérequis officiels
+de Homebrew puis exécuter son installateur officiel épinglé, examiné
+et vérifié par son identifiant de blob Git. Le gestionnaire tourne
+sans privilèges dans son préfixe standard. Go 1.27.5 a été installé
+depuis l’archive officielle Linux ARM64 vérifiée par SHA-256, sous
+`/usr/local/go`. La recette utilise Python 3.13.5, Git 2.47.3,
+cURL 8.14.1, GCC 14.2.0 et strace 6.13.
+[Homebrew sur Linux](https://docs.brew.sh/Homebrew-on-Linux) ·
+[Installateur utilisé](https://github.com/Homebrew/install/blob/6096e4c85b4908be92dafd6e9a49633622a0003e/install.sh) ·
+[Sommes officielles Go](https://go.dev/dl/).
+
+Le run Snapshot `49120075933` a produit l’artefact `16678812012`,
+`clisati-snapshot-1`, sur `refs/heads/dev` à
+`1ef437e1254a51bfc021424072bb1a5571a76234`. Récupérer le ZIP par son ID
+avec `gh api repos/benabot/clisati/actions/artifacts/16678812012/zip`.
+Le SHA-256 du ZIP obtenu correspond au digest déclaré par GitHub,
+`a904c4ed36fd6a788f9e46a16b4de2831164f6c3cb825373fa84cabfd09f7ee3`.
+Les quatre archives passent `sha256sum -c checksums.txt`. Vérifier
+chacune avec `gh attestation verify` en imposant le dépôt
+`benabot/clisati`, le workflow signataire `.github/workflows/snapshot.yml`
+et le SHA source ci-dessus. Comparer les noms des sujets, les digests
+et l’invocation du run. Le SHA-256 Linux ARM64 est
+`f0fe9a72e5c0d881c111110b2fc947e8e5053e9750fd24c9a82c2d611425844b`.
+En cas d’authentification GitHub, vérifier les attestations sur le poste
+de travail et transférer par SCP les archives, le manifeste et les
+preuves de vérification. Vérifier de nouveau les sommes sur la VM.
+[Run Snapshot](https://github.com/benabot/clisati/actions/runs/49120075933) ·
+[Attestation](https://github.com/benabot/clisati/attestations/80576169).
+
+Le générateur accepte un Cask de recette limité à une cible Linux
+attestée. Ce mode permet de travailler avec les seuls artefacts
+ordinaires du SHA de référence. Il inspecte aussi l’ELF, ses métadonnées
+Go et les notices. Les Casks stable et candidat gardent leurs quatre
+archives finales vérifiées. Sur le poste où `gh` vérifie les attestations,
+`ordinary` désigne le répertoire du manifeste et des archives extraites.
+
+```sh
+sha=1ef437e1254a51bfc021424072bb1a5571a76234
+for revision in 1 2; do
+    python3 -B scripts/homebrew-cask.py "0.0.0-snapshot.$sha" "$sha" \
+        --ordinary "$ordinary" --go 1.27.5 --recipe "$revision" \
+        --recipe-target linux_arm64 > "clisati-test-$revision.rb" || exit 1
+done
+```
+
+Les URL `file://` générées visent le répertoire local des archives.
+Si le rendu a lieu sur un autre hôte, remplacer uniquement le
+répertoire de l’URL par son URI absolue sur la VM, puis contrôler la
+syntaxe Ruby et la sélection. Placer les recettes successivement dans
+`Casks/clisati-test.rb` du tap local `benabot/clisati-test`. Avec un
+HOME, un XDG et un cache dédiés, `brew fetch --cask --verbose` a refusé
+le Cask sans confiance. `brew trust --cask benabot/clisati-test/clisati-test`
+a ajouté la confiance du seul Cask. Un SHA-256 volontairement incorrect
+a été refusé. Après rétablissement de l’empreinte vérifiée, enchaîner
+`install`, `reinstall`, `upgrade` avec la révision 2 et `uninstall`.
+Le lien résout vers le Caskroom du préfixe `/home/linuxbrew/.linuxbrew`.
+Le binaire affiche `0.0.0-snapshot.<SHA>` et le SHA complet. Comparer
+`LICENSE`, `THIRD_PARTY_NOTICES.md` et `README.md` avec l’archive.
+La révision 2 installe les mêmes octets. Les collisions sur fichier,
+lien actif, lien pendant et binaire Go ont été refusées sans modification.
+Le retrait a préservé un lien tiers et sa cible Go.
+
+```sh
+mkdir -p "$recipe/go-bin"
+GOBIN="$recipe/go-bin" GOTOOLCHAIN=local GOWORK=off \
+    go install github.com/benabot/clisati/cmd/clisati@1ef437e1254a51bfc021424072bb1a5571a76234
+go version -m "$recipe/go-bin/clisati"
+"$recipe/go-bin/clisati" --version
+```
+
+Go a résolu `v0.0.0-20261213140613-1ef437e1254a` avec une somme de
+module. Le binaire reprend cette version et affiche `SHA unknown`.
+Un build depuis le checkout affiche `dev` et le SHA Git si Go le
+fournit. GoReleaser continue de donner la priorité à sa version
+injectée, vérifiée avec le snapshot installé. Le test par tag aura
+lieu à la candidate autorisée.
+
+Exécuter pour chaque binaire installé, avec ses valeurs de version et
+de SHA affichées, sous l’espace réseau isolé et sans privilèges.
+
+```sh
+sudo -n unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- \
+    /usr/bin/python3 -B testdata/install_smoke.py "$binary" "$version" "$displayed_sha"
+```
+
+La recette vérifie que le namespace diffère et ne comporte que
+`lo`, sans route. Les témoins TCP IPv4 et IPv6 joignables à
+l’extérieur sont refusés à l’intérieur. La suite a réussi avec Go
+et les deux révisions du Cask. Elle couvre aide, corpus EN/FR,
+entraînement, TUI sous PTY, sauvegarde et repli sur les données
+héritées. Une réponse de commande accompagnée d’un marqueur local
+a été refusée et la trace `execve` ne montre que le lancement de
+Clisati. Les empreintes des deux JSON synthétiques, créés par
+l’installation Go puis relus par les deux canaux, sont restées
+identiques pendant le cycle de retrait, de réinstallation et de mise
+à niveau. Homebrew a signalé un Landlock ABI 6 pour ses opérations de
+gestionnaire. L’exécution hors ligne a été vérifiée dans un espace
+réseau séparé de ce mécanisme.
+
+Le contrôle final a comparé les métadonnées Go du binaire au relevé de
+qualification et a enregistré son empreinte avant son retrait. Il a
+confirmé l’absence du Cask, du lien Homebrew, du binaire installé dans
+le `GOBIN` de recette, du tap local et de sa confiance associée. La VM
+reste démarrée et accessible par SSH avec élévation non interactive.
+Homebrew et Go restent installés. Les deux JSON concordent avec leurs
+empreintes initiales. Les journaux, attestations et preuves sont
+conservés dans le répertoire de qualification.
+
+Les neuf tests ciblés du générateur passent. Ils couvrent le refus de
+l’option seule, le nom `clisati-test`, le refus d’un rendu stable ou
+candidat incomplet et les contrôles d’intégrité, d’attestation et de
+métadonnées de l’archive sélectionnée. Le rendu à quatre cibles reste
+identique pour la recette, la candidate et la stable. Les tests Go
+ciblés sur `--version` ont réussi pendant la qualification initiale.
+
+P5.3b.1 est acceptée localement. Le relevé et le complément du
+générateur restent en attente d’intégration dans `dev`.
+[Qualifications P5.3b restantes](#p53b-recette).

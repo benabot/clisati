@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render a Clisati Cask from four individually attested release archives."""
+"""Render a Clisati Cask from individually attested archives."""
 
 import argparse
 from contextlib import redirect_stdout
@@ -18,6 +18,7 @@ from snapshot import TARGETS, archive_name, extract, require, verify_binary
 
 REPOSITORY = "benabot/clisati"
 TAG = r"v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(-rc\.[1-9][0-9]*)?"
+LINUX_TARGETS = tuple(target for target in TARGETS if target.startswith("linux_"))
 
 
 def channel(version, revision, recipe):
@@ -35,8 +36,8 @@ def regular(path):
     return path
 
 
-def manifest(directory, version, os_name):
-    expected = {archive_name(version, target) for target in TARGETS if target.startswith(os_name + "_")}
+def manifest(directory, version, os_name, targets):
+    expected = {archive_name(version, target) for target in targets}
     if os_name == "darwin":
         allowed = expected | {f"clisati_{version}_darwin_universal.pkg"}
     else:
@@ -65,16 +66,19 @@ def attest(archive, digest, workflow, revision):
     ), f"no matching attested filename and SHA-256: {archive.name}")
 
 
-def archives(apple, ordinary, version, revision, go_version):
-    require(apple.resolve() != ordinary.resolve(), "use separate Apple and ordinary directories")
+def archives(apple, ordinary, version, revision, go_version, targets=TARGETS):
+    if apple is not None:
+        require(apple.resolve() != ordinary.resolve(), "use separate Apple and ordinary directories")
     selected = {}
     for os_name, directory, workflow in (
         ("darwin", apple, "apple-distribution"), ("linux", ordinary, "snapshot"),
     ):
-        sums = manifest(directory, version, os_name)
-        for target in TARGETS:
-            if not target.startswith(os_name + "_"):
-                continue
+        os_targets = [target for target in targets if target.startswith(os_name + "_")]
+        if not os_targets:
+            continue
+        require(directory is not None, "provide --apple for a Cask with macOS archives")
+        sums = manifest(directory, version, os_name, os_targets)
+        for target in os_targets:
             name = archive_name(version, target)
             path = regular(directory / name)
             digest = sums[name]
@@ -91,6 +95,7 @@ def archives(apple, ordinary, version, revision, go_version):
 
 def render(version, revision, recipe, selected):
     token, cask_version = channel(version, revision, recipe)
+    require(recipe is not None or selected.keys() == set(TARGETS), "release requires all four archives")
     lines = [
         f"# Clisati {version} · Git {revision}",
         f'cask "{token}" do',
@@ -98,17 +103,21 @@ def render(version, revision, recipe, selected):
         "",
     ]
     for os_name, block in (("darwin", "on_macos"), ("linux", "on_linux")):
-        lines += [f"  {block} do"]
+        os_lines = []
         for arch, arch_block in (("arm64", "on_arm"), ("amd64", "on_intel")):
-            path, digest = selected[f"{os_name}_{arch}"]
+            archive = selected.get(f"{os_name}_{arch}")
+            if archive is None:
+                continue
+            path, digest = archive
             if recipe is not None:
                 root = path.resolve().parent.as_uri()
                 url = f"{root}/clisati_#{{version.csv.first}}_{os_name}_{arch}.tar.gz"
             else:
                 root = f"https://github.com/{REPOSITORY}/releases/download/v#{{version}}"
                 url = f"{root}/clisati_v#{{version}}_{os_name}_{arch}.tar.gz"
-            lines += [f"    {arch_block} do", f'      sha256 "{digest}"', f'      url "{url}"', "    end"]
-        lines += ["  end", ""]
+            os_lines += [f"    {arch_block} do", f'      sha256 "{digest}"', f'      url "{url}"', "    end"]
+        if os_lines:
+            lines += [f"  {block} do", *os_lines, "  end", ""]
     lines += [
         '  name "Clisati"',
         '  desc "Local terminal training"',
@@ -127,14 +136,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("version", help="exact tag or clean snapshot label")
     parser.add_argument("revision", help="full Git SHA")
-    parser.add_argument("--apple", required=True, type=Path, help="directory with the final signed macOS archives")
+    parser.add_argument("--apple", type=Path, help="directory with the final signed macOS archives")
     parser.add_argument("--ordinary", required=True, type=Path, help="directory with the qualified Linux archives")
     parser.add_argument("--go", required=True, help="Go version used to build the archives, without the go prefix")
     parser.add_argument("--recipe", type=int, help="local-only Cask recipe revision, with file:// URLs")
+    parser.add_argument("--recipe-target", choices=LINUX_TARGETS,
+                        help="restrict a local recipe to one Linux archive without Apple inputs")
     args = parser.parse_args()
     try:
         channel(args.version, args.revision, args.recipe)
-        selected = archives(args.apple, args.ordinary, args.version, args.revision, args.go)
+        require(args.recipe_target is None or args.recipe is not None, "--recipe-target requires --recipe")
+        targets = (args.recipe_target,) if args.recipe_target is not None else TARGETS
+        selected = archives(args.apple, args.ordinary, args.version, args.revision, args.go, targets)
         sys.stdout.write(render(args.version, args.revision, args.recipe, selected))
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f"{error}\n")

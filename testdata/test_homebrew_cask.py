@@ -4,6 +4,8 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -58,6 +60,39 @@ class CaskTests(unittest.TestCase):
             self.assertIn(f'sha256 "{digest}"\n      url "{url}"', ruby)
         self.assertEqual(ruby, cask.render(VERSION, SHA, 1, result))
 
+    def test_linux_recipe_selects_one_attested_archive_without_apple(self):
+        target = "linux_arm64"
+        with (
+            patch.object(cask, "attest") as attest,
+            patch.object(cask, "extract") as extract,
+            patch.object(cask, "verify_binary") as verify_binary,
+        ):
+            result = cask.archives(None, self.ordinary, VERSION, SHA, "1.27.5", (target,))
+        path, digest = self.selected[target]
+        self.assertEqual(result, {target: (path, digest)})
+        attest.assert_called_once_with(path, digest, "snapshot", SHA)
+        extract.assert_called_once()
+        self.assertEqual(extract.call_args.args[:3], (self.ordinary, path.name, digest))
+        verify_binary.assert_called_once_with(extract.return_value, target, SHA, False, "1.27.5")
+        ruby = cask.render(VERSION, SHA, 1, result)
+        self.assertIn('cask "clisati-test"', ruby)
+        self.assertIn("on_linux do\n    on_arm do", ruby)
+        self.assertIn(digest, ruby)
+        self.assertNotIn("on_macos", ruby)
+        self.assertNotIn("on_intel", ruby)
+        for tag in ("v1.0.0-rc.1", "v1.0.0"):
+            with self.subTest(tag=tag), self.assertRaisesRegex(ValueError, "release requires all four archives"):
+                cask.render(tag, SHA, None, result)
+
+    def test_recipe_target_requires_a_recipe_revision(self):
+        result = subprocess.run([
+            sys.executable, "-B", spec.origin, "v1.0.0-rc.1", SHA,
+            "--ordinary", self.ordinary, "--go", "1.27.5", "--recipe-target", "linux_arm64",
+        ], check=False, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("--recipe-target requires --recipe", result.stderr)
+        self.assertEqual(result.stdout, "")
+
     def test_missing_and_unexpected_archive(self):
         path, _ = self.selected["darwin_arm64"]
         path.rename(self.apple / "wrong-version.tar.gz")
@@ -71,10 +106,15 @@ class CaskTests(unittest.TestCase):
             self.verify()
 
     def test_altered_archive(self):
-        path, _ = self.selected["linux_arm64"]
+        target = "linux_arm64"
+        path, _ = self.selected[target]
         path.write_text("changed")
         with self.assertRaisesRegex(ValueError, "invalid SHA-256"):
             self.verify()
+        with patch.object(cask, "attest") as attest:
+            with self.assertRaisesRegex(ValueError, "invalid SHA-256"):
+                cask.archives(None, self.ordinary, VERSION, SHA, "1.27.5", (target,))
+            attest.assert_not_called()
 
     def test_repeated_digest(self):
         one, old_digest = self.selected["darwin_amd64"]

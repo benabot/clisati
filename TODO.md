@@ -1,6 +1,6 @@
 # Backlog — Clisati V2
 
-**Mis à jour le 12 décembre 2026.** P3 est clôturée à `93e5760`. P4.1 a été
+**Mis à jour le 13 décembre 2026.** P3 est clôturée à `93e5760`. P4.1 a été
 acceptée, intégrée et publiée sur `dev` à `d366138`. P4.2 a été
 acceptée, intégrée et publiée sur `dev` à `af762ba`. Le correctif de
 reset (S1) a été accepté, intégré et publié sur `dev` à `317d1db`.
@@ -25,7 +25,10 @@ acceptée sur `2e191be` et SEC-03 est clôturé avec les
 La qualification avec les identités Apple est définitivement acceptée
 sur `1552d65`. Sa clôture documentaire est publiée sur `dev` à `37f5df9`.
 [Preuves de clôture](docs/RELEASE.md#cloture-p523b).
-P5.3 reste ouverte après l’implémentation et la recette locale de P5.3a.
+P5.3a est intégrée à `1ef437e`. P5.3b.1 est acceptée localement
+sur Debian ARM64. P5.3 reste ouverte pour les autres cibles et les canaux
+publiés.
+[Recette P5.3b.1](docs/RELEASE.md#p53b1-linux-arm64).
 [Validation bilingue](docs/P34_BILINGUAL_VALIDATION.md) ·
 [Rapport P4.1](docs/P41_LEGACY_REFERENCES.md) ·
 [Rapport P4.2](docs/P42_RELEASE_CONSISTENCY.md).
@@ -697,17 +700,20 @@ P5 prépare la distribution de Clisati après la clôture de P4.
 - [ ] **P5.3 — Installation.** [Procédure et état de qualification](docs/RELEASE.md#p53a-installation).
   - [x] **P5.3a — Implémentation et recette locale.** Cask à partir des
     artefacts attestés, canal de test distinct, installation Go depuis le
-    SHA publié et correctif local d’affichage, garde et versions du PKG
+    SHA publié et correctif d’affichage, garde et versions du PKG
     exercés sans installation privilégiée. Les observations et limites
     par cible figurent dans la [matrice](docs/COMPATIBILITY.md#p53-installation).
     - [x] Neuf checks obligatoires réussis sur `14f54b4`.
       [CI](https://github.com/benabot/clisati/actions/runs/49113227311) ·
       [Snapshot](https://github.com/benabot/clisati/actions/runs/49113227224).
-    - [x] Durcir localement les chemins privilégiés du PKG et vérifier
+    - [x] Durcir les chemins privilégiés du PKG et vérifier
       leurs refus sur fixtures macOS sans privilèges.
       [Périmètre du garde](docs/RELEASE.md#p53-pkg-trust).
-    - [ ] Rejouer les neuf checks sur le SHA exact du correctif avant
-      son intégration dans `dev`.
+    - [x] Intégrer le correctif à `1ef437e` dans `dev`. CI et Snapshot
+      réussis sur le SHA exact, avec attestation des quatre archives.
+      [CI](https://github.com/benabot/clisati/actions/runs/49120075956) ·
+      [Snapshot](https://github.com/benabot/clisati/actions/runs/49120075933) ·
+      [Attestation](https://github.com/benabot/clisati/attestations/80576169).
   - [ ] **P5.3b — Canaux distants et environnements propres.** Exécuter
     les [quatre scénarios](docs/RELEASE.md#p53b-recette) sur les cibles
     annoncées. Couvrir les préfixes standard, le cycle Installer avec reçu,
@@ -715,6 +721,11 @@ P5 prépare la distribution de Clisati après la clôture de P4.
     les minima macOS retenus. Synchroniser
     la qualification des fichiers et des tags réels avec la campagne
     candidate autorisée. Réserver le Cask stable à la publication stable.
+    - [x] **P5.3b.1 — Linux ARM64.** Homebrew au préfixe standard et
+      `go install` par SHA qualifiés localement avec tests hors ligne sur
+      Debian 13.8 ARM64. Retrait des installations de recette et du tap
+      confirmé. Générateur et relevé en attente d’intégration.
+      [Résultats et limites](docs/RELEASE.md#p53b1-linux-arm64).
 - [ ] **P5.4 — Paquets Debian, complément.** Définir la matrice `.deb`,
   produire et tester les paquets de release installés depuis un fichier
   local. La distribution par un dépôt APT reste différée.
