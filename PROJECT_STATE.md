@@ -552,22 +552,25 @@ lors des campagnes de distribution.
 [Qualification réussie](https://github.com/benabot/clisati/actions/runs/49146306248/job/151182675224) ·
 [Bilan et limites](docs/RELEASE.md#p53b2-linux-amd64).
 
-## P5.3b.3 — Qualification macOS préparée localement le 13 décembre 2026
+## P5.3b.3 — Qualification native macOS définitivement acceptée
 
-Le workflow d’installation propose une campagne macOS indépendante avec
-deux jobs natifs sur macOS 15 (ARM64 et Intel). Il réutilise le cycle
-Homebrew et la validation Go de Linux AMD64. Les deux révisions du Cask local
-utilisent le snapshot Apple signé et notarisé de `1552d65`. Le canal
-`go install` cible le SHA publié `850aa08`. Le prochain commit de la branche
-`build/p53-installation` portera les scripts et son SHA autorisera le push.
+La première campagne macOS a validé 20/20 scénarios sur chacun des deux
+runners natifs au commit `6fa8a5c9b5258d62e7d32cdd997421d160e7b18d`.
+Les deux jobs utilisaient macOS 15.8.3 (24H241), Homebrew 7.0.19 et
+Go 1.27.5. Le Cask local `clisati-test` a été qualifié au préfixe
+`/opt/homebrew` sur ARM64 et `/usr/local` sur Intel, avec les archives
+Apple de `1552d65`. Le canal `go install` a été qualifié par SHA à
+`850aa08`. Le job Linux AMD64 a été ignoré conformément à la sélection.
+[Run 49154410145](https://github.com/benabot/clisati/actions/runs/49154410145) ·
+[Résultats et limites](docs/RELEASE.md#p53b3-macos).
 
-Les contrôles locaux ont vérifié le ZIP, les attestations, les documents et
-les signatures des deux architectures ainsi que la génération des recettes.
-Le binaire Apple ARM64 extrait et le binaire Go installé en répertoire
-temporaire ont passé la recette hors ligne sur macOS 27.2.1 ARM64.
-Les cycles Homebrew sur les préfixes des runners et l’exécution Intel native
-restent à valider dans les deux jobs GitHub, avant intégration dans `dev`.
-[Protocole, validations et autorisation](docs/RELEASE.md#p53b3-macos).
+L’intégration dans `dev` reste en attente. Les binaires installés par
+Homebrew se sont exécutés avec l’attribut `com.apple.quarantine` présent
+sur les runners. Restent à qualifier le PKG et les reçus Installer, les
+collisions PKG/Homebrew, Gatekeeper après un téléchargement utilisateur
+normal sur un macOS propre, la compatibilité effective avec macOS 13,
+les canaux publics par tag et la release candidate.
+[Matrice de compatibilité](docs/COMPATIBILITY.md#p53b3-native).
 
 ## Historique des jalons P0 à P2
 

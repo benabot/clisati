@@ -28,7 +28,7 @@ sur `1552d65`. Sa clôture documentaire est publiée sur `dev` à `37f5df9`.
 P5.3a est intégrée à `1ef437e`. P5.3b.1 est acceptée, intégrée et publiée
 sur `dev` à `1fa05f1`. P5.3b.2 est acceptée après qualification native
 Linux AMD64 sur `5b065f5`, intégrée et publiée sur `dev` à `850aa08`.
-P5.3b.3 est préparée localement et attend les jobs natifs macOS.
+P5.3b.3 est définitivement acceptée sur `6fa8a5c` et attend son intégration dans `dev`.
 [Intégration P5.3b.1](docs/RELEASE.md#p53b1-integration) ·
 [Qualification AMD64](docs/RELEASE.md#p53b2-linux-amd64).
 [Validation bilingue](docs/P34_BILINGUAL_VALIDATION.md) ·
@@ -735,15 +735,16 @@ P5 prépare la distribution de Clisati après la clôture de P4.
       natifs réussis. CI 4/4 et Snapshot 5/5 obligatoires réussis.
       [Preuves et limites](docs/RELEASE.md#p53b2-linux-amd64).
       - [x] Lot intégré et publié sur `dev` à `850aa08`.
-    - [ ] **P5.3b.3 — macOS ARM64 et AMD64.** La préparation locale et les
-      contrôles de provenance sont terminés. Autoriser le SHA exact du
-      commit sur `build/p53-installation` et vérifier la réussite des deux
-      jobs Homebrew et Go sur macOS 15 avant acceptation et intégration.
-      [Préparation et activation](docs/RELEASE.md#p53b3-macos).
+    - [x] **P5.3b.3 — macOS ARM64 et AMD64.** Homebrew local et
+      `go install` par SHA définitivement qualifiés sur `6fa8a5c`, avec
+      20/20 scénarios sur chacun des deux runners natifs macOS 15.8.3.
+      [Résultats et limites](docs/RELEASE.md#p53b3-macos).
+      - [ ] Intégrer le commit qualifié dans `dev` selon la
+        [procédure sous protections](AGENTS.md#integration-protegee).
     - [ ] **P5.3b.4 — PKG et macOS propre.** Qualifier le cycle privilégié
-      du PKG et ses collisions avec Homebrew. Traiter le premier lancement
-      avec la quarantaine d’un téléchargement utilisateur normal, puis
-      préciser la couverture au plancher macOS retenu.
+      du PKG, les reçus Installer et les collisions PKG/Homebrew. Vérifier
+      Gatekeeper au premier lancement après un téléchargement utilisateur
+      normal sur un macOS propre et la compatibilité effective avec macOS 13.
 - [ ] **P5.4 — Paquets Debian, complément.** Définir la matrice `.deb`,
   produire et tester les paquets de release installés depuis un fichier
   local. La distribution par un dépôt APT reste différée.

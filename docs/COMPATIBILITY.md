@@ -650,7 +650,7 @@ Runner GitHub hébergé AMD64 natif, Ubuntu 24.04.5 LTS et noyau
 | Exécution des deux canaux | Témoins IPv4/IPv6, trace `execve`, corpus EN/FR, TUI et restauration du terminal sous PTY, progression et préférences. Préservation des JSON synthétiques et nettoyage vérifiés. |
 
 Les correctifs du parseur Go et du diagnostic Homebrew sont validés sur le
-runner. L’intégration dans `dev` reste en attente. Les recettes ont utilisé
+runner. P5.3b.2 est intégrée dans `dev` à `850aa08`. Les recettes ont utilisé
 un tap local et un SHA Go précis. Les canaux publics par tag, les autres
 distributions et les planchers Linux restent à qualifier.
 [Run 49146306248, job 151182675224](https://github.com/benabot/clisati/actions/runs/49146306248/job/151182675224) ·
@@ -659,24 +659,34 @@ distributions et les planchers Linux restent à qualifier.
 
 <a id="p53b3-native"></a>
 
-## P5.3b.3 — macOS ARM64 et AMD64, campagne préparée
+## P5.3b.3 — macOS ARM64 et AMD64, qualification native acceptée
 
-| Canal | Preuve locale du 13 décembre 2026 | Campagne GitHub à exécuter |
+Le commit `6fa8a5c9b5258d62e7d32cdd997421d160e7b18d` a validé 20/20
+scénarios par architecture au premier run. Les deux runners utilisaient
+macOS 15.8.3 (24H241), Homebrew 7.0.19 et Go 1.27.5. L’intégration dans
+`dev` reste en attente.
+[Run 49154410145](https://github.com/benabot/clisati/actions/runs/49154410145).
+
+| Cible native | Homebrew local | Go par SHA |
 | --- | --- | --- |
-| Cask local `clisati-test` | ZIP, provenance, notices, signature G2 et notarisation des archives `1552d65` vérifiés pour ARM64 et AMD64. Mach-O de chaque archive avec `minos 13.0`. Recette hors ligne passée sur le binaire ARM64 extrait sur macOS 27.2.1 (26B131). | Cycle natif sur macOS 15 ARM64 au préfixe `/opt/homebrew` et Intel au préfixe `/usr/local`. Relever la version effective de macOS et de Homebrew, la signature après installation et les attributs observés. |
-| `go install` par SHA avec Go 1.27.5 | Sur macOS 27.2.1 ARM64, installation en `GOBIN` temporaire depuis `850aa08`, Mach-O ARM64 `minos 13.0`, somme de module présente, pseudo-version `v0.0.0-20261213183327-850aa0803e65` et affichage `SHA unknown`. Recette hors ligne réussie. | Compilation et exécution natives sur les deux runners macOS 15. Consigner le minimum lu sur chaque exécutable et la version réellement affichée. |
+| [ARM64, job 151208472888](https://github.com/benabot/clisati/actions/runs/49154410145/job/151208472888) | Cask `clisati-test` à `/opt/homebrew`, archive ARM64 signée de `1552d65`. | `go install` depuis `850aa08` dans un `GOBIN` dédié. |
+| [Intel AMD64, job 151208473072](https://github.com/benabot/clisati/actions/runs/49154410145/job/151208473072) | Cask `clisati-test` à `/usr/local`, archive AMD64 signée de `1552d65`. | `go install` depuis `850aa08` dans un `GOBIN` dédié. |
 
-Les preuves hors ligne locales couvrent les témoins IPv4/IPv6 refusés sous
-`sandbox-exec`, deux réponses avec marqueur d’exécution, la CLI avec un PATH
-vide et le parcours TUI sous PTY. Le minimum Mach-O est un minimum de
-déploiement encodé. La compatibilité de l’installation et du premier
-lancement sur macOS 13 reste à qualifier. Les essais Homebrew utiliseront
-la version préinstallée sur chaque image. Au 13 décembre 2026, Homebrew
+La pseudo-version Go est `v0.0.0-20261213183327-850aa0803e65`. Le cycle
+Homebrew, la signature et la notarisation, les collisions, la préservation des
+fichiers et données synthétiques et le nettoyage ont été vérifiés sur les deux
+cibles. Les deux canaux ont passé les parcours hors ligne sous `sandbox-exec`
+avec témoins IPv4/IPv6 et TUI sous PTY. Les binaires Homebrew ont été exécutés
+avec l’attribut `com.apple.quarantine` présent sur les runners.
+
+Les deux archives Apple déclarent `minos 13.0` dans les Mach-O. La campagne
+établit la compatibilité des recettes sur macOS 15.8.3. La compatibilité
+effective avec macOS 13 reste à qualifier. Au 13 décembre 2026, Homebrew
 classe les Mac Intel en Tier 3. Son Tier 1 sur Apple Silicon commence à
-macOS 15 et exige du matériel Apple physique. La réussite sur runner
-établira la compatibilité des deux recettes avec les images testées.
+macOS 15 et exige du matériel Apple physique.
 [Niveaux de support Homebrew](https://docs.brew.sh/Support-Tiers).
 
-Un Cask public, une installation par tag, le cycle du PKG et le premier
-lancement après téléchargement utilisateur sur macOS propre restent à
-qualifier. [Procédure et références](RELEASE.md#p53b3-macos).
+Restent à qualifier le cycle du PKG et les reçus Installer, les collisions
+PKG/Homebrew, Gatekeeper au premier lancement après un téléchargement
+utilisateur normal sur un macOS propre, les canaux publics par tag et la
+release candidate. [Procédure et références](RELEASE.md#p53b3-macos).

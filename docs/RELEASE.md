@@ -1836,14 +1836,40 @@ L’intégration dans `dev` suit la
 
 ### P5.3b.3 — Qualification Homebrew et Go sur macOS ARM64 et AMD64
 
-Préparation locale le 13 décembre 2026. La campagne `macos` du
+P5.3b.3 est définitivement acceptée sur
+`6fa8a5c9b5258d62e7d32cdd997421d160e7b18d`. L’intégration dans `dev`
+reste en attente. La première campagne `macos` du
 [workflow d’installation](../.github/workflows/installation-qualification.yml)
-exécute les deux jobs indépendamment sur les runners GitHub hébergés.
+a réussi sur les deux runners GitHub hébergés. Le job Linux AMD64 a été
+ignoré conformément à la sélection de campagne.
 
-| Job | Runner | Préfixe Homebrew |
-| --- | --- | --- |
-| macOS ARM64 | `macos-15` | `/opt/homebrew` |
-| macOS Intel (X64) | `macos-15-intel` | `/usr/local` |
+| Preuve GitHub | Résultat sur le commit qualifié |
+| --- | --- |
+| [CI 49154410190](https://github.com/benabot/clisati/actions/runs/49154410190) | 4/4 jobs réussis. |
+| [Snapshot 49154410131](https://github.com/benabot/clisati/actions/runs/49154410131) | 5/5 jobs obligatoires réussis. |
+| [Installation qualification 49154410145](https://github.com/benabot/clisati/actions/runs/49154410145) | Les deux jobs macOS ont réussi à la première tentative. |
+
+| Job natif | Runner | Préfixe Homebrew | Résultat |
+| --- | --- | --- | --- |
+| [ARM64, job 151208472888](https://github.com/benabot/clisati/actions/runs/49154410145/job/151208472888) | `macos-15` | `/opt/homebrew` | 20/20 scénarios. |
+| [Intel AMD64, job 151208473072](https://github.com/benabot/clisati/actions/runs/49154410145/job/151208473072) | `macos-15-intel` | `/usr/local` | 20/20 scénarios. |
+
+Les deux runners utilisaient macOS 15.8.3 (24H241), Homebrew 7.0.19 et
+Go 1.27.5. Les deux jobs ont vérifié la provenance et l’intégrité des
+archives, la signature et la notarisation, la confiance ciblée et le
+refus du checksum incorrect. L’installation, la réinstallation, l’upgrade
+de recette, la désinstallation et les collisions ont réussi, avec
+préservation des fichiers, liens tiers et données synthétiques. Le parcours
+hors ligne avec témoins IPv4/IPv6, la TUI sous PTY et le nettoyage complet
+ont réussi sur les deux architectures.
+
+Les journaux attestent la présence de `com.apple.quarantine` sur les
+binaires installés par Homebrew et leur exécution réussie sur les runners.
+Le premier lancement après un téléchargement utilisateur normal sur un
+macOS propre reste à qualifier avec Gatekeeper en P5.3b.4. Restent aussi
+ouverts le cycle du PKG, les reçus Installer, les collisions PKG/Homebrew,
+la compatibilité effective avec macOS 13, les canaux publics par tag et
+la release candidate.
 
 Le garde initial exige le dépôt et son identifiant, un push sur
 `build/p53-installation`, le SHA exact de la branche et du push,
@@ -1872,9 +1898,10 @@ du ZIP et du bundle. Les checkouts n’enregistrent pas les identifiants.
   La recette compare l’origine, la pseudo-version, la somme et la cible du
   module. Elle utilise le SHA affiché par le binaire d’après ses métadonnées.
   L’installation locale ARM64 a affiché `SHA unknown`.
-- Le SHA autorisé est celui du prochain commit de qualification, qui
-  contient le workflow et les scripts. Les deux SHA source ci-dessus
-  servent à vérifier les binaires de chaque canal.
+- Le SHA autorisé pour le workflow et les scripts est le commit de
+  qualification `6fa8a5c9b5258d62e7d32cdd997421d160e7b18d`. Le ZIP
+  soumis à Apple pour notarisation porte l’UUID
+  `6c784f2c-b1a2-4842-a5be-bb466f6fa8ce`.
 
 Le contrôle Apple réutilise `scripts/apple-verify.sh` pour vérifier la
 signature Developer ID Application, la chaîne G2, le Hardened Runtime
@@ -1906,24 +1933,25 @@ sans recréer le marqueur. La suite couvre aussi la CLI avec un PATH vide,
 l’aide et le corpus EN/FR, l’entraînement, la progression, les préférences,
 le repli sur le répertoire hérité, la TUI et la restauration du terminal.
 
-Le ZIP, les deux bundles et les signatures ont été vérifiés en local.
-Les deux archives déclarent un minimum Mach-O de macOS 13.0. Les quatre
-recettes Ruby sont syntaxiquement valides. Le parcours hors ligne a réussi
+Lors de la préparation locale du 13 décembre 2026, le ZIP, les deux
+bundles et les signatures ont été vérifiés. Les deux archives déclarent un
+minimum Mach-O de macOS 13.0. Les quatre recettes Ruby sont syntaxiquement
+valides. Le parcours hors ligne a réussi
 sur macOS 27.2.1 ARM64 (26B131) pour le binaire Apple extrait et le binaire
 de `go install` en répertoire temporaire. Les tests Python des scripts (44)
 et du Cask (12), les 20 cas de sélection, les 50 cas des gardes Bash,
 `actionlint`, `shellcheck`, les tests Go, `go vet` et le contrôle du diff
 ont réussi. Le ZIP et l’attestation de référence Linux AMD64 ont aussi été
-revérifiés, avec génération des deux recettes. Le cycle Homebrew sur les
-deux préfixes distants et l’exécution sur macOS 13 restent à qualifier. Voir la
-[matrice de compatibilité](COMPATIBILITY.md#p53b3-native).
+revérifiés, avec génération des deux recettes.
+[Matrice de compatibilité](COMPATIBILITY.md#p53b3-native).
 
 <a id="p53b3-activation"></a>
 
-#### Activation et retrait par le mainteneur
+#### Procédure d’activation et de retrait par le mainteneur
 
-Autoriser le commit revu avant son premier push sur la branche de
-qualification. Laisser les valeurs en place jusqu’à la fin des deux jobs.
+Pour reproduire la campagne sur un nouveau commit, autoriser le SHA revu
+avant son premier push sur la branche de qualification. Laisser les valeurs
+en place jusqu’à la fin des deux jobs.
 Une relance Actions de ce run ne passe pas le garde de première tentative.
 Un push du même SHA déjà présent ne crée pas de nouveau run.
 
