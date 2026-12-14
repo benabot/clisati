@@ -79,6 +79,10 @@ Son suivi distingue la reconnaissance du fichier v1 de la sélection de
 sa destination, ainsi que l’export Git de l’archive du module Go.
 Les [conditions de passage](FINAL_DIFFERENTIAL_AUDIT.md#conditions-rc)
 et la qualification sur les véritables artefacts restent à satisfaire.
+Le [rapport de remédiation](FINAL_AUDIT_REMEDIATION.md) consigne les
+corrections locales FD-01 à FD-04 et le suivi FD-05 à FD-07. La revue
+indépendante ciblée, les preuves GitHub du nouveau SHA et l’acceptation
+du mainteneur sont en attente.
 
 Lors de l’audit initial, l’exécution native a porté sur macOS arm64.
 Les autres résultats de plateforme relèvent des scans source ou de la

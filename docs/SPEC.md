@@ -347,13 +347,17 @@ doivent être reconnus et les choix cohérents avec la réponse attendue.
 La progression reste en JSON version 1. `progress.json` et `preferences.json`
 partagent un répertoire sélectionné à chaque lancement, avant le chargement de
 la langue. La base est `XDG_DATA_HOME` s’il est absolu, ou `$HOME/.local/share`
-si `HOME` est absolu. Utiliser `clisati/` pour une installation neuve ou si
+si `HOME` est absolu. Le système de fichiers résout les composants de la base
+dans l’ordre, y compris les liens symboliques suivis de `..`.
+Utiliser `clisati/` pour une installation neuve ou si
 ce dossier existe. Si seul `cli-drill/` existe, continuer à l’utiliser sur place.
 Si deux dossiers distincts coexistent, avertir et sélectionner `clisati/`,
 même vide. Si les deux chemins mènent au même dossier physique, refuser la
 résolution par défaut. Un fichier manquant prend ses valeurs initiales dans
 le dossier sélectionné. Une base ou un dossier impossible à vérifier bloque
-le chemin par défaut et déclenche un diagnostic. `--progress` permet de choisir un chemin explicite, absolu ou relatif.
+le chemin par défaut et déclenche un diagnostic. Les commandes qui utilisent
+la progression acceptent un chemin explicite absolu ou relatif avec
+`--progress` et refusent une valeur explicitement vide.
 [Matrice de compatibilité](CLISATI_TRANSITION.md#compatibilite-p432).
 
 Conserver les champs existants : `version`, `completed_exercises`,

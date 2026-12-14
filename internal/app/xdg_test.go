@@ -201,6 +201,104 @@ func TestCLIHistoricalDataDirectory(t *testing.T) {
 	}
 }
 
+func TestCLIPreservesFilesystemResolutionOfDataBase(t *testing.T) {
+	for _, source := range []string{"XDG_DATA_HOME", "HOME"} {
+		for _, boundary := range []string{"link-parent", "link"} {
+			t.Run(source+"/"+boundary, func(t *testing.T) {
+				base := t.TempDir()
+				actual := filepath.Join(base, "real", "sub")
+				if err := os.MkdirAll(actual, 0o700); err != nil {
+					t.Fatal(err)
+				}
+				raw := filepath.Join(base, "link")
+				if err := os.Symlink(actual, raw); err != nil {
+					t.Fatal(err)
+				}
+				if boundary == "link-parent" {
+					raw += "/.."
+					actual = filepath.Dir(actual)
+				}
+
+				lexical := base
+				t.Setenv("HOME", base)
+				t.Setenv("XDG_DATA_HOME", "")
+				t.Setenv(source, raw)
+				if source == "HOME" {
+					actual = filepath.Join(actual, ".local", "share")
+					lexical = filepath.Join(lexical, ".local", "share")
+					raw += "/.local/share"
+				}
+				current := filepath.Join(actual, "clisati", "progress.json")
+				legacy := filepath.Join(actual, "cli-drill", "progress.json")
+				prefs := filepath.Join(actual, "clisati", "preferences.json")
+				legacyPrefs := filepath.Join(actual, "cli-drill", "preferences.json")
+				wrong := filepath.Join(lexical, "clisati", "progress.json")
+				wrongPrefs := filepath.Join(lexical, "clisati", "preferences.json")
+				const en = `{"version":1,"language":"en"}`
+				const fr = `{"version":1,"language":"fr"}`
+				for path, content := range map[string]string{
+					current: cliHistory, legacy: cliHistory, prefs: fr, legacyPrefs: en,
+					wrong: strings.Replace(cliHistory, `"retired/item"`, "", 1), wrongPrefs: en,
+				} {
+					writeAppTestFileContent(t, path, content)
+				}
+				wrongUnchanged := watchDataFiles(t, wrong, wrongPrefs)
+				legacyUnchanged := watchDataFiles(t, legacy, legacyPrefs)
+				t.Cleanup(func() {
+					wrongUnchanged(t)
+					legacyUnchanged(t)
+				})
+				rawProgress := raw + "/clisati/progress.json"
+				want, err := os.Stat(current)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if got, err := os.Stat(rawProgress); err != nil || !os.SameFile(got, want) {
+					t.Fatalf("fixture does not resolve to %s: %v", current, err)
+				}
+
+				out, notice, err := runDataDirectoryCommand(t, "stats")
+				if err != nil || !strings.Contains(out, "Exercices acquis : 1") || !strings.Contains(notice, "existe aussi") {
+					t.Errorf("default progress and language: %q, %q (%v)", out, notice, err)
+				}
+				out, _, err = runDataDirectoryCommand(t, "prefs")
+				if err != nil || !strings.Contains(out, "Langue: fr\n") {
+					t.Errorf("default preferences: %q (%v)", out, err)
+				}
+				if _, _, err := runDataDirectoryCommand(t, "train"); err != nil {
+					t.Errorf("training: %v", err)
+				}
+				state, err := progress.Load(current)
+				if err != nil || !slices.Contains(state.CompletedExercises, "embedded/pwd") || !slices.Contains(state.CompletedExercises, "retired/item") {
+					t.Errorf("saved progress at physical path: %+v (%v)", state, err)
+				}
+				if _, _, err := runDataDirectoryCommand(t, "prefs", "--difficulty", "advanced"); err != nil {
+					t.Errorf("saving preferences: %v", err)
+				}
+				saved, err := loadPreferences(prefs)
+				if err != nil || saved.effectiveLanguage() != "fr" || saved.DefaultDifficulty != "advanced" {
+					t.Errorf("saved preferences at physical path: language %q, difficulty %q (%v)", saved.effectiveLanguage(), saved.DefaultDifficulty, err)
+				}
+				if _, _, err := runDataDirectoryCommand(t, "reset", "--yes", "--progress", prefs); !errors.Is(err, storage.ErrCollision) {
+					t.Errorf("expected collision for explicit path to default preferences: %v", err)
+				}
+				if _, _, err := runDataDirectoryCommand(t, "reset", "--yes", "--progress", rawProgress); err != nil {
+					t.Errorf("explicit reset witness: %v", err)
+				}
+				assertDataPathAbsent(t, current)
+
+				writeAppTestFileContent(t, current, cliHistory)
+				prefsUnchanged := watchDataFiles(t, prefs)
+				if _, _, err := runDataDirectoryCommand(t, "reset", "--yes"); err != nil {
+					t.Errorf("default reset: %v", err)
+				}
+				assertDataPathAbsent(t, current)
+				prefsUnchanged(t)
+			})
+		}
+	}
+}
+
 func TestCLIDoesNotReselectDefaultDirectory(t *testing.T) {
 	isolateChapterHome(t)
 	base := os.Getenv("XDG_DATA_HOME")

@@ -19,6 +19,24 @@ type DataDirectory struct {
 	LegacyPath string
 }
 
+// File returns the path of a default data file, or an empty string if no
+// directory was selected.
+func (d DataDirectory) File(name string) string {
+	if d.Path == "" {
+		return ""
+	}
+	return appendPath(d.Path, name)
+}
+
+// Keep directory components for the OS to resolve. A lexical clean before
+// following a symbolic link followed by ".." can select a different directory.
+func appendPath(dir, suffix string) string {
+	if os.IsPathSeparator(dir[len(dir)-1]) {
+		return dir + suffix
+	}
+	return dir + string(filepath.Separator) + suffix
+}
+
 // ResolveDataDirectory inspects only the two application entries. It creates
 // nothing and leaves validation of files and their parents to storage.
 func ResolveDataDirectory() (DataDirectory, error) {
@@ -28,10 +46,10 @@ func ResolveDataDirectory() (DataDirectory, error) {
 		if err != nil || !filepath.IsAbs(home) {
 			return DataDirectory{}, ErrDataHome
 		}
-		dir = filepath.Join(home, ".local", "share")
+		dir = appendPath(appendPath(home, ".local"), "share")
 	}
-	current := filepath.Join(dir, "clisati")
-	legacy := filepath.Join(dir, "cli-drill")
+	current := appendPath(dir, "clisati")
+	legacy := appendPath(dir, "cli-drill")
 	currentInfo, err := directoryInfo(current)
 	if err != nil {
 		return DataDirectory{}, err

@@ -495,6 +495,40 @@ def check_guarded_text_input(binary):
     print("OK text CLI S4: a marked paste with no closing marker times out without an attempt")
 
 
+def check_successive_text_pastes(binary):
+    start, end = b"\x1b[200~", b"\x1b[201~"
+    first = start + b"a" + end
+    for language, prompt, refused, incomplete, correct, interrupted in (
+        ("en", "Exercise", "Paste rejected", "input stopped after an incomplete paste",
+         "Correct.", "Session interrupted."),
+        ("fr", "Exercice", "Collage refusé", "saisie arrêtée après un collage incomplet",
+         "Correct.", "Session interrompue."),
+    ):
+        with session(binary, chapter_id="00-premiers-pas", language=language) as terminal:
+            terminal.expect(f"{prompt} 1/6")
+            terminal.send(first + start[:3], raw=False)
+            terminal.send(start[3:] + b"alpha\rpwd\r", raw=False)
+            terminal.send(end + b"\r", raw=False)
+            terminal.expect(refused)
+            terminal.expect(f"{prompt} 1/6")
+            terminal.assert_score(0, 0)
+            terminal.send(b"pwd\r", raw=False)
+            terminal.expect(correct)
+            terminal.expect(f"{prompt} 2/6")
+            terminal.send(b"\x1b\r", raw=False)
+            terminal.expect(interrupted)
+            assert terminal.finish() == 0
+            terminal.assert_score(1, 1)
+            assert not terminal.clipboard_marker.exists()
+        with session(binary, chapter_id="00-premiers-pas", language=language) as terminal:
+            terminal.expect(f"{prompt} 1/6")
+            terminal.send(first + start + b"alpha\rpwd\r", raw=False)
+            terminal.expect(incomplete)
+            assert terminal.finish() == 1
+            terminal.assert_score(0, 0)
+    print("OK text CLI FD-04: successive and incomplete frames, zero pasted attempts, next answer saved (EN/FR)")
+
+
 def check_text_escape(binary):
     with session(binary, chapter_id="00-premiers-pas") as terminal:
         terminal.expect("Exercise 1/6")
@@ -685,6 +719,7 @@ def run_checks(binary):
     check_tui_terminal_paste(binary)
     check_guarded_tui_input(binary)
     check_guarded_text_input(binary)
+    check_successive_text_pastes(binary)
 
 
 if __name__ == "__main__":

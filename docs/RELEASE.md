@@ -111,9 +111,12 @@ et `docs/assets/cli-drill-hero.webp` est absent dans les deux formats.
 | [ZIP](https://codeload.github.com/benabot/clisati/zip/c018b74a086ff84d04bbb592c933f0164617246f) | `dfc6423b47213aa063e1d7c28924deff876bff69209f6a5b2574112ce38f168b` |
 | [TAR.GZ](https://codeload.github.com/benabot/clisati/tar.gz/c018b74a086ff84d04bbb592c933f0164617246f) | `7f3fdb4fc07354632a9fc106186f03354172cbb7c0bda0f27c02724f716ecc17` |
 
-Contrôler de nouveau les deux formats sur la candidate. La présence de
-la ressource dans l’arbre public et sa provenance restent deux sujets
-ouverts. [Suivi](../TODO.md#p51-banniere-webp) ·
+Avant le tag, contrôler l’arbre, les deux exports GitHub et le ZIP du
+module Go sur le SHA retenu. Go neutralise `export-ignore` et le lot
+local FD-02 retire le fichier de l’arbre candidat. Après le push
+autorisé, contrôler le ZIP servi par le proxy Go. La provenance de la
+ressource et son accès dans les révisions publiques historiques restent
+à traiter par le mainteneur. [Suivi](../TODO.md#p51-banniere-webp) ·
 [Archives de sources GitHub](https://docs.github.com/en/repositories/working-with-files/using-files/downloading-source-code-archives).
 
 <a id="p522-ci"></a>
@@ -958,6 +961,10 @@ La [campagne privée suivante](#cloture-p523b) est terminée. Les scénarios
 négatifs couverts localement restent consignés comme réserves.
 
 #### Campagne privée sur un nouveau SHA revu
+
+Garder la signature des snapshots inactive jusqu’à correction de
+[FD-05](FINAL_DIFFERENTIAL_AUDIT.md#fd-05--p2--une-nouvelle-signature-de-snapshot-produirait-encore-un-pkg-sans-garde). Cette restriction concerne la
+campagne de snapshot. Le workflow de tag utilise le garde PKG.
 
 Répéter l’étape 1 et contrôler les protections de l’étape 2. Exiger l’accord
 explicite du mainteneur sur la portée Developer pour toutes les applications
@@ -2537,14 +2544,14 @@ fraîchement récupérée. Le canal `github` correspond à l’autorisation de
 publier la release GitHub.
 
 Relever dans le rapport de qualification le SHA compilé, la version Go
-et les workflows ayant attesté les deux archives macOS définitives,
+et le run ayant attesté les deux archives macOS définitives,
 reconstituées après signature et notarisation, et les deux archives Linux
 qualifiées pour le même tag et SHA. Comparer les digests et l’invocation
 aux preuves de qualification finale, avec `clisati --version` relevé
-sur chaque cible. La chaîne fournit les attestations du tag via `release.yml`, avec
-les sujets nommés tels que publiés. Le
-manifeste public `checksums.txt` doit contenir les SHA-256 des quatre
-archives finales.
+sur chaque cible. Avant de répartir les fichiers par OS, vérifier
+manuellement que les quatre archives et le manifeste attesté
+`checksums.txt` proviennent de la même invocation de `release.yml`
+approuvée et que les quatre sommes concordent.
 
 Dans Bash, renseigner `channel`, `tag`, `sha` approuvé, `built_sha` issu des
 artefacts qualifiés, `go_version` sans préfixe `go`, `apple_workflow=release.yml`,
@@ -2922,7 +2929,7 @@ dpkg s’applique au champ de contrôle `Version`.
 
 ### Campagne ordinaire et préparation par le mainteneur
 
-1. Après revue et commit, pousser une fois `release/pipeline-finalization`.
+1. Après revue et commit, pousser une fois la branche du lot en cours.
    Attendre les neuf contrôles CI et Snapshot sur ce SHA. Le workflow
    Release n’est pas déclenché. Pour l’intégration ordinaire dans `dev`,
    appliquer la [procédure protégée](../AGENTS.md#integration-protegee)

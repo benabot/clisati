@@ -103,6 +103,7 @@ const (
 	CaptureSequenceIncomplete
 	InvalidCompletionInput
 	TerminalPasteIncomplete
+	EmptyProgressPath
 )
 
 func (c Catalog) Diagnostic(kind Diagnostic, value, context string) string {
@@ -112,6 +113,8 @@ func (c Catalog) Diagnostic(kind Diagnostic, value, context string) string {
 func (c Catalog) diagnostic(kind Diagnostic, value, context string) string {
 	if c.french {
 		switch kind {
+		case EmptyProgressPath:
+			return "--progress exige un chemin non vide"
 		case TerminalPasteIncomplete:
 			return "saisie arrêtée après un collage incomplet"
 		case InvalidCompletionInput:
@@ -183,6 +186,8 @@ func (c Catalog) diagnostic(kind Diagnostic, value, context string) string {
 		}
 	}
 	switch kind {
+	case EmptyProgressPath:
+		return "--progress requires a non-empty path"
 	case TerminalPasteIncomplete:
 		return "input stopped after an incomplete paste"
 	case InvalidCompletionInput:

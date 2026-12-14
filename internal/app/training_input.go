@@ -16,13 +16,13 @@ import (
 
 var errTextPasteIncomplete = errors.New("incomplete bracketed paste in text input")
 
-// Read a complete line, even after it exceeds the budget. A marked paste in
-// the line owns all of its bytes through the closing delimiter, including LF.
+// Read a complete line, even after it exceeds the budget. Each marked paste
+// owns all of its bytes through its closing delimiter, including LF.
 func readTextInput(opts Options, reader *bufio.Reader) (string, bool, error) {
 	var line [terminalinput.AnswerBytes + len("\r\n")]byte
 	var size int
 	var open, close terminalinput.Marker
-	var framed, inPaste, tooLong bool
+	var rejectPasteLine, inPaste, tooLong bool
 	var readErr error
 	var deadline time.Time
 	for {
@@ -52,12 +52,12 @@ func readTextInput(opts Options, reader *bufio.Reader) (string, bool, error) {
 			inPaste = !close.Match(terminalinput.PasteEnd, b)
 			continue
 		}
-		if !framed && open.Match(terminalinput.PasteStart, b) {
-			framed, inPaste = true, true
+		if open.Match(terminalinput.PasteStart, b) {
+			rejectPasteLine, inPaste = true, true
 			deadline = time.Now().Add(terminalinput.PasteTime)
 			continue
 		}
-		if !framed {
+		if !rejectPasteLine {
 			if size == len(line) {
 				tooLong = true
 			} else {
@@ -76,7 +76,7 @@ func readTextInput(opts Options, reader *bufio.Reader) (string, bool, error) {
 	_, shortcut := exercise.KeyByteNotation(line[0])
 	var notice string
 	switch {
-	case framed:
+	case rejectPasteLine:
 		notice = opts.Messages.UI().PasteControls
 	case tooLong || len(content) > terminalinput.AnswerBytes || utf8.RuneCountInString(content) > terminalinput.AnswerRunes:
 		notice = opts.Messages.InputTooLong(terminalinput.AnswerRunes, terminalinput.AnswerBytes)

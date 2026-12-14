@@ -7,7 +7,6 @@ import (
 	"io"
 	"io/fs"
 	"os"
-	"path/filepath"
 	"strings"
 	"time"
 
@@ -200,10 +199,7 @@ func preferencePath(opts Options) string {
 	if opts.PreferencesPath != "" {
 		return opts.PreferencesPath
 	}
-	if opts.dataDirectory.Path != "" {
-		return filepath.Join(opts.dataDirectory.Path, "preferences.json")
-	}
-	return ""
+	return opts.dataDirectory.File("preferences.json")
 }
 
 func (opts Options) loadPreferences() (preferences, error) {
@@ -604,10 +600,7 @@ func progressPath(opts Options) string {
 	if opts.ProgressPath != "" {
 		return opts.ProgressPath
 	}
-	if opts.dataDirectory.Path != "" {
-		return filepath.Join(opts.dataDirectory.Path, "progress.json")
-	}
-	return ""
+	return opts.dataDirectory.File("progress.json")
 }
 
 func checkProgressOverride(opts Options) error {

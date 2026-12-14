@@ -373,7 +373,7 @@ de préparation déjà réalisées.
 | Moment | Travaux et conditions |
 | --- | --- |
 | Préparation commune | Mettre en œuvre la licence MIT choisie et qualifier les cibles de distribution, auditer les références V1, inventorier les textes et concevoir la localisation. |
-| Avant la candidate | P5.4, l’optimisation CI et la chaîne de release sont intégrées dans `dev`. Revoir l’[audit différentiel final indépendant](#audit-differentiel-final), fermer les deux blocages et valider le SHA retenu. |
+| Avant la candidate | P5.4, l’optimisation CI et la chaîne de release sont intégrées dans `dev`. Faire la [revue ciblée de la remédiation](#audit-differentiel-final) et valider le SHA retenu. |
 | Version candidate | Publier la [prérelease obligatoire `v1.0.0-rc.1`](#p51-premiere-candidate) après l’audit et qualifier les artefacts et canaux finaux. |
 | Lancement | Suivre P6.1 à P6.6 dans l’ordre. La release publique bilingue exige traductions et recettes validées, binaires et installateurs vérifiés, validation de [P5.1.1](#p511-shell-independence), README fidèle, Pages et Wiki EN/FR, licence et contribution. Les annonces suivent un essai complet de découverte, d’installation et de première séance. La [publication de `v1.0.0`](#p66-publication-officielle) et la communication requièrent une autorisation explicite. |
 | Après `v1.0.0` | Réaliser la [vitrine complémentaire P7](#p7-vitrine-clisati). |
@@ -794,11 +794,12 @@ La release publique bilingue dépend de P3.4 et de la convergence P4 à P6.
 Vérifier la provenance et les droits de `docs/assets/cli-drill-hero.webp`.
 P5.2.1 l’exclut des archives binaires et des exports Git via `export-ignore`.
 P5.2.2 a contrôlé les deux archives de sources servies par GitHub pour
-`c018b74`. À `7eda496`, les exports GitHub excluent la bannière mais le
-ZIP produit par Go la contient. Avant le tag, retirer le fichier de
-l’arbre candidat par commit ordinaire et vérifier aussi le ZIP Go.
-Décider séparément du traitement des droits et de l’accès aux anciennes
-révisions publiques, sans réécriture de l’historique.
+`c018b74`. À `7eda496`, le ZIP produit par Go contient encore la bannière.
+Le lot local retire le fichier de l’arbre candidat. Avant le tag, vérifier
+son absence dans l’arbre commité, les deux exports GitHub et le ZIP Go du
+SHA retenu. Le mainteneur doit décider du traitement des droits et de
+l’accès aux anciennes révisions publiques. Le retrait courant préserve
+l’historique Git.
 [Constat FD-02](docs/FINAL_DIFFERENTIAL_AUDIT.md#fd-02).
 [Inventaire des ressources](THIRD_PARTY_NOTICES.md#corpus-et-ressources-graphiques).
 
@@ -940,15 +941,21 @@ autorisation.
 ### Audit différentiel final indépendant
 
 Le [rapport du 14 décembre 2026](docs/FINAL_DIFFERENTIAL_AUDIT.md)
-conclut **NO GO** sur `7eda496`. Revue humaine en attente.
+conclut **NO GO** sur `7eda496`. Le [lot local](docs/FINAL_AUDIT_REMEDIATION.md)
+livre les corrections FD-01 à FD-04.
 
-- [ ] Avant tag, revoir le rapport, fermer FD-01 (cible de reset vide)
-  et [FD-02](#p51-banniere-webp), arbitrer FD-03 et FD-04 et vérifier les
-  corrections sur le nouveau SHA. Appliquer les
-  [conditions de passage](docs/FINAL_DIFFERENTIAL_AUDIT.md#conditions-rc).
-- [ ] Avant toute nouvelle signature de snapshot, traiter FD-05.
-  Conserver le [PKG comme objectif de v1.0.0](docs/FINAL_DIFFERENTIAL_AUDIT.md#pkg)
-  sous réserve des essais et de l’inventaire public de FD-06.
+- [ ] Effectuer une revue indépendante ciblée du lot. Après le commit
+  du mainteneur, obtenir les neuf contrôles GitHub sur le même SHA,
+  vérifier le Snapshot attesté après promotion et rejouer les témoins
+  FD-01 sur son binaire. Vérifier les exports et trancher
+  [le suivi WebP](#p51-banniere-webp). Recueillir l’acceptation
+  du mainteneur avant le tag.
+- [ ] Garder la signature des snapshots inactive jusqu’à correction de FD-05.
+- [ ] Pour FD-06, qualifier le véritable PKG candidat, puis adapter et
+  revalider l’inventaire public pour maintenir le
+  [PKG comme objectif de v1.0.0](docs/FINAL_DIFFERENTIAL_AUDIT.md#pkg).
+- [ ] Pour FD-07, avant la génération du Cask, rapprocher manuellement les
+  quatre archives et le manifeste attestés de la même invocation du run approuvé.
 
 ## P6 — README, Wiki et lancement GitHub
 

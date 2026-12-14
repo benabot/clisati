@@ -98,9 +98,15 @@ func configureCLI(root *cobra.Command, opts *Options) {
 		}
 		return localizeFlagError(*opts, err)
 	})
-	// Cobra's hidden completion command sends parse errors directly to
-	// stderr. Keep control characters out of that path before it parses.
 	root.PersistentPreRunE = func(cmd *cobra.Command, args []string) error {
+		switch cmd.Name() {
+		case root.Name(), "train", "stats", "reset", "prefs":
+			if cmd.Flags().Changed("progress") && opts.ProgressPath == "" {
+				return opts.diagnostic(i18n.EmptyProgressPath, "", "", nil)
+			}
+		}
+		// Cobra's hidden completion command sends parse errors directly to
+		// stderr. Keep control characters out of that path before it parses.
 		if cmd.Name() == cobra.ShellCompRequestCmd {
 			for _, arg := range args {
 				if !utf8.ValidString(arg) || strings.ContainsFunc(arg, terminalinput.UnsafeRune) {

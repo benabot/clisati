@@ -716,10 +716,12 @@ reste à exercer sur un tag autorisé.
 [Preuves ordinaires](docs/FINAL_DIFFERENTIAL_AUDIT.md#preuves).
 
 L’[audit différentiel final](docs/FINAL_DIFFERENTIAL_AUDIT.md) conclut
-**NO GO avant tag** sur ce SHA. Le rapport attend la revue du mainteneur.
-Prochaine étape, fermer FD-01 (destination vide du reset) et FD-02
-(WebP dans le ZIP Go), puis vérifier le nouveau SHA selon les
-[conditions de passage](docs/FINAL_DIFFERENTIAL_AUDIT.md#conditions-rc).
+**NO GO avant tag** sur ce SHA. Le [lot local de remédiation](docs/FINAL_AUDIT_REMEDIATION.md)
+corrige FD-01 à FD-04. Effectuer la revue indépendante ciblée puis
+vérifier les neuf contrôles GitHub, le Snapshot attesté et les exports
+de sources sur le SHA retenu avant l’acceptation du mainteneur.
+La qualification du PKG candidat et l’adaptation de l’inventaire public
+restent nécessaires pour distribuer le PKG avec `v1.0.0`.
 
 ## Historique des jalons P0 à P2
 

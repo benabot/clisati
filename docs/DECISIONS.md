@@ -1569,3 +1569,26 @@ référence documentaire EN/FR. Après publication de `v1.0.0`, P7 prévoit
 une vitrine Nuxt statique en anglais uniquement, hébergée sur Netlify.
 Elle complète GitHub Pages et renvoie vers le Wiki pour la documentation.
 [Feuille de route définitive](../TODO.md#lancement-public-p3-p6).
+
+## 2026-12-14 — Périmètre du lot de remédiation finale
+
+Refuser une valeur explicitement vide de `--progress` pour les
+commandes qui utilisent la progression. Conserver les composants de
+la base XDG ou HOME jusqu’à la résolution par le système, y compris
+pour les fichiers par défaut. Le stockage S2 continue de vérifier
+l’identité des fichiers et d’autoriser leurs mutations. Le lecteur
+CLI rejette la ligne et suit chaque trame de collage indépendamment.
+
+Retirer l’ancienne bannière WebP de l’arbre candidat et conserver les
+exclusions de distribution. La provenance et l’accès aux anciennes
+révisions font l’objet d’une décision distincte du mainteneur.
+
+Garder la signature des snapshots inactive jusqu’à correction de FD-05.
+Conserver le PKG dans les objectifs de `v1.0.0`, sous réserve de la
+qualification du véritable paquet candidat et d’une adaptation contrôlée de
+l’inventaire public. Vérifier manuellement l’invocation commune des quatre
+archives et du manifeste avant de préparer le Cask.
+
+Ces choix cadrent le lot de corrections. L’acceptation du mainteneur
+reste attendue après la revue ciblée et les contrôles du nouveau SHA.
+[Preuves et conditions de fermeture](FINAL_AUDIT_REMEDIATION.md).

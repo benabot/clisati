@@ -9,9 +9,12 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"testing/iotest"
 
 	"github.com/benabot/clisati/data"
 	"github.com/benabot/clisati/internal/exercise"
+	"github.com/benabot/clisati/internal/i18n"
+	"github.com/benabot/clisati/internal/progress"
 )
 
 func TestTextInputBoundaries(t *testing.T) {
@@ -44,6 +47,79 @@ func TestTextInputBoundaries(t *testing.T) {
 				t.Fatalf("following input: %q, aborted %t, %v", got, aborted, err)
 			}
 		})
+	}
+}
+
+func TestTrainingDiscardsSuccessivePasteFrames(t *testing.T) {
+	const first = "\x1b[200~a\x1b[201~"
+	const second = "\x1b[200~alpha\npwd\n"
+	for _, lang := range []struct{ id, rejected, incomplete string }{
+		{"en", "Paste rejected", "input stopped after an incomplete paste"},
+		{"fr", "Collage refusé", "saisie arrêtée après un collage incomplet"},
+	} {
+		for _, tc := range []struct {
+			name, tail string
+			fragmented bool
+			attempts   int
+		}{
+			{name: "adjacent", tail: "\x1b[201~\n"},
+			{name: "fragmented then legitimate answer", tail: "\x1b[201~\npwd\n", fragmented: true, attempts: 1},
+			{name: "incomplete second frame", fragmented: true},
+		} {
+			t.Run(lang.id+"/"+tc.name, func(t *testing.T) {
+				t.Setenv("XDG_DATA_HOME", t.TempDir())
+				writeAppTestFileContent(t, testPreferencesFile(), `{"version":1,"language":"`+lang.id+`"}`)
+				var input io.Reader = strings.NewReader(first + second + tc.tail)
+				if tc.fragmented {
+					input = iotest.OneByteReader(input)
+				}
+				var out bytes.Buffer
+				cmd := NewRootCommandWithPreferences(Options{DefaultFS: data.Chapters(), In: input, Out: &out})
+				cmd.SetArgs([]string{"train", "00-premiers-pas"})
+				err := cmd.Execute()
+				if tc.tail == "" {
+					if !errors.Is(err, errTextPasteIncomplete) || !strings.Contains(err.Error(), lang.incomplete) {
+						t.Errorf("expected localized incomplete-paste refusal, got %v", err)
+					}
+				} else if err != nil || strings.Count(out.String(), lang.rejected) != 1 {
+					t.Errorf("expected one localized refusal, got %q (%v)", &out, err)
+				}
+				if tc.attempts == 0 {
+					if _, err := os.Lstat(testProgressFile()); !errors.Is(err, os.ErrNotExist) {
+						t.Errorf("a paste created progress: %v", err)
+					}
+				} else {
+					state, err := progress.Load(testProgressFile())
+					if err != nil || state.ChapterScores["00-premiers-pas"] != (progress.ChapterScore{Attempts: 1, Correct: 1}) {
+						t.Errorf("expected only the legitimate answer to be saved, got %+v (%v)", state, err)
+					}
+				}
+			})
+		}
+	}
+}
+
+func TestBatchActionsIgnoreSuccessivePasteFrames(t *testing.T) {
+	for _, lang := range []string{"en", "fr"} {
+		for _, pasted := range []string{"c", "r", "q", ""} {
+			t.Run(lang+"/action="+pasted, func(t *testing.T) {
+				legitimate := "q"
+				if pasted == "q" {
+					legitimate = "c"
+				}
+				input := "\x1b[200~a\x1b[201~\x1b[200~alpha\n" + pasted + "\n\x1b[201~\n" + legitimate + "\nnext\n"
+				reader := bufio.NewReader(iotest.OneByteReader(strings.NewReader(input)))
+				opts := Options{Out: io.Discard, Messages: i18n.New(lang)}
+				got, err := readBatchAction(opts, reader, false, true, true)
+				if err != nil || got != legitimate {
+					t.Errorf("action = %q (%v), want %q", got, err, legitimate)
+				}
+				next, err := reader.ReadString('\n')
+				if err != nil || next != "next\n" {
+					t.Errorf("remaining input = %q (%v), want next line", next, err)
+				}
+			})
+		}
 	}
 }
 
