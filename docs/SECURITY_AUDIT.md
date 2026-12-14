@@ -72,13 +72,17 @@ Les réserves de portabilité et les validations natives complémentaires
 restent planifiées en P5 avec la sécurité de distribution. P5 doit utiliser une
 chaîne Go maintenue et épinglée, vérifier les dépendances et la provenance
 des artefacts et définir le canal de signalement des vulnérabilités.
-Après remédiation et renommage, un seul audit différentiel final reste prévu
-avant publication. Il vérifiera la fermeture
-des constats bloquants, les risques résiduels explicitement acceptés et les
-artefacts effectivement distribués.
 
-L’exécution native a porté sur macOS arm64. Les autres résultats de
-plateforme relèvent des scans source ou de la compilation. Le PTY est
+**Suivi du 14 décembre 2026.** L’[audit différentiel final](FINAL_DIFFERENTIAL_AUDIT.md)
+sur `7eda496` conclut **NO GO avant tag** et attend la revue humaine.
+Son suivi distingue la reconnaissance du fichier v1 de la sélection de
+sa destination, ainsi que l’export Git de l’archive du module Go.
+Les [conditions de passage](FINAL_DIFFERENTIAL_AUDIT.md#conditions-rc)
+et la qualification sur les véritables artefacts restent à satisfaire.
+
+Lors de l’audit initial, l’exécution native a porté sur macOS arm64.
+Les autres résultats de plateforme relèvent des scans source ou de la
+compilation. Le PTY est
 une simulation, le fuzzing était borné et la couverture ne mesure pas
 l’absence de vulnérabilité. Ce bilan n’est pas une certification.
 

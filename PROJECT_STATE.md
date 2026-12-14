@@ -138,10 +138,9 @@ validations automatisées et les limites résiduelles du collage terminal
 sont acceptées. La validation native est limitée à macOS ARM64.
 
 S4 a été intégré et publié sur `dev` à `dc8a9c7`, ce qui clôt les lots
-S1 à S4. Les réserves de portabilité, les validations natives
-complémentaires et la sécurité de
-distribution restent planifiées en P5. Un seul audit différentiel final
-reste prévu avant publication.
+S1 à S4. Le [rapport différentiel final](docs/FINAL_DIFFERENTIAL_AUDIT.md)
+distingue ces corrections des constats ultérieurs et des réserves de
+portabilité.
 [Décision d’acceptation](docs/DECISIONS.md#acceptation-s4).
 
 ## P4.3 — Transition vers Clisati
@@ -691,9 +690,9 @@ n’a pas relancé les quatre jobs CI. Apple a été ignoré conformément à
 sa politique. La suite Python locale du lot a réussi 83 tests sur 83.
 [Runs et attestation](docs/RELEASE.md#ci-qualification-optimization).
 
-## P5.2 — Chaîne de release implémentée localement
+## P5.2 — Chaîne de release intégrée dans dev
 
-Sur `release/pipeline-finalization`, le workflow de tag protégé
+Le workflow de tag protégé issu de `release/pipeline-finalization`
 construit quatre archives, reprend la chaîne Apple pour les exécutables
 macOS et le PKG, puis construit les deux paquets Debian à partir des
 exécutables Linux déjà qualifiés. Les qualifications natives, les IDs
@@ -709,12 +708,18 @@ utilise le module public. Les vérifications locales ont réussi avec les
 tags de fixture candidat et stable, 92 tests Python des scripts GitHub et
 15 tests Cask, des paquets de fixture et des doublures sans identités Apple.
 
-Étape suivante après revue et commit du mainteneur, une qualification
-GitHub ordinaire du SHA exact. L’audit différentiel indépendant précède
-l’exercice du workflow privilégié et la qualification de
-`v1.0.0-rc.1`. Les preuves de recette historiques restent distinctes
-des résultats à obtenir sur les fichiers du tag candidat.
-[Procédure et validations](docs/RELEASE.md#release-pipeline).
+Le 14 décembre 2026, les neuf contrôles requis ont réussi sur
+`7eda496e7048b69b67373b7351ce736c38ced155` avant promotion dans `dev`.
+Snapshot 44 a réussi ses six jobs sur ce SHA. L’attestation des quatre
+archives a été vérifiée. Le [workflow privilégié](docs/RELEASE.md#release-pipeline)
+reste à exercer sur un tag autorisé.
+[Preuves ordinaires](docs/FINAL_DIFFERENTIAL_AUDIT.md#preuves).
+
+L’[audit différentiel final](docs/FINAL_DIFFERENTIAL_AUDIT.md) conclut
+**NO GO avant tag** sur ce SHA. Le rapport attend la revue du mainteneur.
+Prochaine étape, fermer FD-01 (destination vide du reset) et FD-02
+(WebP dans le ZIP Go), puis vérifier le nouveau SHA selon les
+[conditions de passage](docs/FINAL_DIFFERENTIAL_AUDIT.md#conditions-rc).
 
 ## Historique des jalons P0 à P2
 

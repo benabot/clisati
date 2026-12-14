@@ -373,7 +373,7 @@ de préparation déjà réalisées.
 | Moment | Travaux et conditions |
 | --- | --- |
 | Préparation commune | Mettre en œuvre la licence MIT choisie et qualifier les cibles de distribution, auditer les références V1, inventorier les textes et concevoir la localisation. |
-| Avant la candidate | P5.4 et l’optimisation CI sont intégrées dans `dev`. Qualifier la finalisation de la chaîne de release, puis réaliser l’[audit différentiel final indépendant](#audit-differentiel-final). |
+| Avant la candidate | P5.4, l’optimisation CI et la chaîne de release sont intégrées dans `dev`. Revoir l’[audit différentiel final indépendant](#audit-differentiel-final), fermer les deux blocages et valider le SHA retenu. |
 | Version candidate | Publier la [prérelease obligatoire `v1.0.0-rc.1`](#p51-premiere-candidate) après l’audit et qualifier les artefacts et canaux finaux. |
 | Lancement | Suivre P6.1 à P6.6 dans l’ordre. La release publique bilingue exige traductions et recettes validées, binaires et installateurs vérifiés, validation de [P5.1.1](#p511-shell-independence), README fidèle, Pages et Wiki EN/FR, licence et contribution. Les annonces suivent un essai complet de découverte, d’installation et de première séance. La [publication de `v1.0.0`](#p66-publication-officielle) et la communication requièrent une autorisation explicite. |
 | Après `v1.0.0` | Réaliser la [vitrine complémentaire P7](#p7-vitrine-clisati). |
@@ -771,15 +771,15 @@ P5 prépare la distribution de Clisati après la clôture de P4.
   avant promotion. Sur `dev`, six jobs Snapshot réussis et les quatre
   archives attestées, sans second lancement des jobs CI.
   [Preuves](docs/RELEASE.md#ci-qualification-optimization).
-- [x] **Finalisation de la chaîne de release — Implémentation locale.**
+- [x] **Finalisation de la chaîne de release — Intégrée dans dev.**
   Workflow de tag protégé, construction et qualification native,
   constructeur Debian intégré, lot attesté et publication via brouillon
   sous autorisation exacte. PKG réservé à la qualification distincte.
   [Procédure](docs/RELEASE.md#release-pipeline).
-- [ ] **Qualification GitHub ordinaire de la finalisation.** Après le
-  commit du mainteneur, contrôler les neuf checks sur son SHA, puis le
-  Snapshot attesté après promotion en `dev`. Poursuivre par l’[audit
-  différentiel final indépendant](#audit-differentiel-final).
+- [x] **Qualification GitHub ordinaire de la finalisation.** Neuf checks
+  avant promotion de `7eda496`, puis Snapshot 44 et attestation des quatre
+  archives sur `dev`. La chaîne privilégiée reste à qualifier.
+  [Preuves](docs/FINAL_DIFFERENTIAL_AUDIT.md#preuves).
 
 Le premier lancement exige une licence disponible, des artefacts et
 checksums vérifiés, des notes cohérentes et une installation native
@@ -794,11 +794,12 @@ La release publique bilingue dépend de P3.4 et de la convergence P4 à P6.
 Vérifier la provenance et les droits de `docs/assets/cli-drill-hero.webp`.
 P5.2.1 l’exclut des archives binaires et des exports Git via `export-ignore`.
 P5.2.2 a contrôlé les deux archives de sources servies par GitHub pour
-`c018b74`. Refaire le contrôle pour la candidate avant diffusion. Si les droits ne
-peuvent pas être établis, traiter sa
-présence dans le dépôt public avant diffusion, sans réécriture de
-l’historique. Prévoir un retrait de l’arbre courant par commit ordinaire
-et évaluer séparément l’accès aux révisions antérieures qui le contiennent.
+`c018b74`. À `7eda496`, les exports GitHub excluent la bannière mais le
+ZIP produit par Go la contient. Avant le tag, retirer le fichier de
+l’arbre candidat par commit ordinaire et vérifier aussi le ZIP Go.
+Décider séparément du traitement des droits et de l’accès aux anciennes
+révisions publiques, sans réécriture de l’historique.
+[Constat FD-02](docs/FINAL_DIFFERENTIAL_AUDIT.md#fd-02).
 [Inventaire des ressources](THIRD_PARTY_NOTICES.md#corpus-et-ressources-graphiques).
 
 <a id="p51-premiere-candidate"></a>
@@ -938,16 +939,16 @@ autorisation.
 
 ### Audit différentiel final indépendant
 
-Les réserves de portabilité, les validations natives complémentaires
-et la sécurité de distribution restent planifiées en P5.
+Le [rapport du 14 décembre 2026](docs/FINAL_DIFFERENTIAL_AUDIT.md)
+conclut **NO GO** sur `7eda496`. Revue humaine en attente.
 
-- [ ] Après finalisation de la chaîne de release et avant la candidate,
-  réaliser l’unique audit différentiel final avec une revue indépendante.
-  Vérifier la fermeture des constats bloquants et consigner les risques
-  résiduels explicitement acceptés. Vérifier les artefacts effectivement
-  distribués lors de la qualification finale de la candidate. Élargir la
-  revue uniquement si le diff ou un nouveau risque le justifie.
-  [Critères](docs/SECURITY_AUDIT.md#conditions-de-diffusion).
+- [ ] Avant tag, revoir le rapport, fermer FD-01 (cible de reset vide)
+  et [FD-02](#p51-banniere-webp), arbitrer FD-03 et FD-04 et vérifier les
+  corrections sur le nouveau SHA. Appliquer les
+  [conditions de passage](docs/FINAL_DIFFERENTIAL_AUDIT.md#conditions-rc).
+- [ ] Avant toute nouvelle signature de snapshot, traiter FD-05.
+  Conserver le [PKG comme objectif de v1.0.0](docs/FINAL_DIFFERENTIAL_AUDIT.md#pkg)
+  sous réserve des essais et de l’inventaire public de FD-06.
 
 ## P6 — README, Wiki et lancement GitHub
 
