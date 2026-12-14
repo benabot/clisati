@@ -29,9 +29,9 @@ P5.3a est intégrée à `1ef437e`. P5.3b.1 est acceptée, intégrée et publiée
 sur `dev` à `1fa05f1`. P5.3b.2 est acceptée après qualification native
 Linux AMD64 sur `5b065f5`, intégrée et publiée sur `dev` à `850aa08`.
 P5.3b.3 est acceptée sur `6fa8a5c`, intégrée et publiée sur `dev` à `c832a94`.
-[P5.3b.4](docs/RELEASE.md#p53b4-apfs) reste ouverte après les refus sur
-les volumes de démarrage puis l’échec de création de l’image APFS sur
-`e576c27`. Le correctif de syntaxe est testé localement sur fixtures.
+[P5.3b.4](docs/RELEASE.md#p53b4-apfs) reste ouverte. Sur `1805750`,
+les images APFS ont fonctionné sur les deux architectures. La première
+consultation des reçus a échoué avant l’examen des cibles par Installer.
 [Intégration P5.3b.1](docs/RELEASE.md#p53b1-integration) ·
 [Qualification AMD64](docs/RELEASE.md#p53b2-linux-amd64).
 [Validation bilingue](docs/P34_BILINGUAL_VALIDATION.md) ·
@@ -748,12 +748,13 @@ P5 prépare la distribution de Clisati après la clôture de P4.
         de recette et tester les gardes extraits sans privilèges.
       - [x] Confirmer le refus réel sur `/usr/local/bin` en mode 0775
         sur les deux runners et la préservation du Cask Intel installé en premier.
-      - [x] Corriger la création d’image vierge avec `-type UDIF` et tester
-        la commande, les droits et le nettoyage sur fixtures.
-      - [ ] [Autoriser la troisième campagne `pkg`](docs/RELEASE.md#p53b4-activation)
-        au nouveau SHA. Vérifier création, montage, droits et admission de
-        l’image APFS par Installer, puis le PKG signé historique, le garde
-        des recettes, les reçus, le cycle, les refus et le nettoyage sur ARM64 et Intel.
+      - [x] Valider `-type UDIF`, le montage, l’identité du disque,
+        les droits et le nettoyage sur les deux runners macOS 15.8.3.
+      - [ ] [Autoriser la dernière tentative APFS](docs/RELEASE.md#p53b4-activation)
+        au nouveau SHA. Confirmer l’admission des six PKG et la liste vide
+        des reçus avant le refus témoin, l’historique signé et le cycle
+        avec garde. En cas d’incompatibilité, passer au plan de VM propre
+        après autorisation.
       - [ ] Qualifier l’installation sur un volume de démarrage propre,
         la coexistence ARM64 et les collisions Intel encore réalisables
         sur le même système. Conserver la limite Rosetta.

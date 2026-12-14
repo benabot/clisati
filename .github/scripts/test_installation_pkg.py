@@ -1,5 +1,6 @@
 """Non-privileged tests of the Installer job and its evidence requirements."""
 
+import io
 import json
 import os
 import plistlib
@@ -9,6 +10,7 @@ import tempfile
 import unittest
 import uuid
 import xml.etree.ElementTree as ET
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import Mock, call, patch
 
@@ -201,13 +203,85 @@ class EvidenceTests(unittest.TestCase):
                         self.layout.check_receipts()
 
     def test_installer_must_offer_the_exact_volume(self):
-        for paths in (["/"], [str(self.mount) + "-2"], [str(self.mount)] * 2, [str(self.mount)]):
-            with patch.object(pkg, "plist", side_effect=[[], [{"MountPoint": name} for name in paths]]):
-                if paths == [str(self.mount)]:
+        mount = str(self.mount)
+        for paths in (["/"], [mount + "-2"], [mount] * 2, [mount], ["/", mount + "/"]):
+            replies = [self.reply([]), self.reply([{"MountPoint": name} for name in paths])]
+            with patch.object(subprocess, "run", side_effect=replies) as tool:
+                if paths in ([mount], ["/", mount + "/"]):
                     pkg.require_target(self.product, self.mount)
                 else:
-                    with self.assertRaises(ValueError):
+                    with self.assertRaisesRegex(ValueError, "stop APFS"):
                         pkg.require_target(self.product, self.mount)
+                self.assertEqual([c.args[0] for c in tool.call_args_list],
+                                 [[pkg.INSTALLER, flag, "-plist", "-pkg", self.product.path]
+                                  for flag in ("-dominfo", "-volinfo")])
+
+    @staticmethod
+    def reply(value, code=0, stderr=b""):
+        data = value if isinstance(value, bytes) else plistlib.dumps(value)
+        return subprocess.CompletedProcess([], code, data, stderr)
+
+    def test_installer_queries_precede_guard_and_receipt_setup(self):
+        campaign = Mock(layout=self.layout, packages={"1.0.1": self.product})
+        for domains, volumes in ((self.reply([], 1), self.reply([{"MountPoint": str(self.mount)}])),
+                                 (self.reply([]), self.reply(b"unavailable", 1, b"cannot query")),
+                                 (self.reply([]), self.reply([{"MountPoint": "/"}]))):
+            with patch.object(subprocess, "run", side_effect=[domains, volumes]) as tool, \
+                    patch.object(pkg, "guard") as guard, patch.object(pkg, "no_receipt") as receipt, \
+                    self.assertRaisesRegex(ValueError, "stop APFS"):
+                pkg.Campaign.qualify(campaign, self.product)
+            self.assertEqual(tool.call_count, 2)
+            guard.assert_not_called()
+            receipt.assert_not_called()
+            campaign.root.assert_not_called()
+
+    def test_new_volume_needs_positive_empty_plist_evidence(self):
+        for status in (0, 1):
+            with self.subTest(status=status), patch.object(self.layout, "check_receipts"), \
+                    patch.object(pkg, "absent") as absent, patch.object(Path, "iterdir", return_value=iter(())), \
+                    patch.object(subprocess, "run", side_effect=[self.reply(b"", status), self.reply([])]) as tool:
+                pkg.no_receipt(self.layout, initial=True)
+                absent.assert_called_with(self.layout.plist, self.layout.bom)
+                self.layout.volume.check.assert_called()
+                self.assertEqual([c.args[0] for c in tool.call_args_list],
+                                 [[*self.layout.pkgutil, flag] for flag in ("--pkgs", "--pkgs-plist")])
+                self.assertTrue(all(c.kwargs["capture_output"] for c in tool.call_args_list))
+
+    def test_receipt_failure_logs_separate_streams_and_exit(self):
+        result = self.reply(b"partial output", 2, b"Permission denied")
+        with patch.object(self.layout, "check_receipts"), patch.object(pkg, "absent"), \
+                patch.object(subprocess, "run", return_value=result), redirect_stdout(io.StringIO()) as log, \
+                self.assertRaises(ValueError):
+            pkg.no_receipt(self.layout)
+        for field in ("--pkgs-plist", "exit=2", "stdout=b'partial output'", "stderr=b'Permission denied'"):
+            self.assertIn(field, log.getvalue())
+
+    def test_receipt_errors_are_never_empty_inventories(self):
+        empty = self.reply([])
+        silent = self.reply(b"", 1)
+        for plain, structured in ((self.reply(b"", 2), empty), (self.reply(b"", 1, b"Permission denied"), empty),
+                                  (self.reply(b"unexpected", 1), empty), (silent, silent), (silent, self.reply([], 1)),
+                                  (silent, self.reply([], 0, b"database corrupt")), (silent, self.reply(b"broken")),
+                                  (silent, self.reply({})), (silent, self.reply([pkg.IDENTIFIER]))):
+            with self.subTest(plain=plain, structured=structured), patch.object(self.layout, "check_receipts"), \
+                    patch.object(pkg, "absent"), patch.object(Path, "iterdir", return_value=iter(())), \
+                    patch.object(subprocess, "run", side_effect=[plain, structured]), self.assertRaises(ValueError):
+                pkg.no_receipt(self.layout, initial=True)
+        with patch.object(self.layout, "check_receipts"), patch.object(pkg, "absent"), \
+                patch.object(Path, "iterdir", return_value=iter([self.layout.receipts / "unknown"])), \
+                patch.object(subprocess, "run") as tool, self.assertRaises(ValueError):
+            pkg.no_receipt(self.layout, initial=True)
+        tool.assert_not_called()
+
+    def test_later_absence_requires_success_without_initial_exception(self):
+        with patch.object(self.layout, "check_receipts"), patch.object(pkg, "absent"), \
+                patch.object(subprocess, "run", side_effect=[self.reply([], 1), self.reply([pkg.IDENTIFIER]),
+                                                           self.reply([])]) as tool:
+            for _ in range(2):
+                with self.assertRaises(ValueError):
+                    pkg.no_receipt(self.layout)
+            pkg.no_receipt(self.layout)
+            self.assertEqual([c.args[0] for c in tool.call_args_list], [[*self.layout.pkgutil, "--pkgs-plist"]] * 3)
 
     def test_only_authorized_commands(self):
         layout = self.layout

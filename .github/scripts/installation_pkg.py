@@ -10,11 +10,12 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from xml.parsers.expat import ExpatError
 
 import installation_macos as apple
 import installation_pkg_reference as inputs
 from apple_ci import ARCHS, digest
-from installation_apfs import SYSTEM, authorize, isolated_volume, plist, runner
+from installation_apfs import SYSTEM, authorize, isolated_volume, runner
 from installation_channels import json_files, offline, scenario
 from qualify import fixture, run
 from snapshot import ROOT, require, snapshot_version
@@ -81,13 +82,37 @@ class Layout:
             require(args[-1] == self.docs, "permission change outside the fixture directory")
 
 
+def query(args):
+    # Read-only probes on the disposable image. Escape newlines and bound log output.
+    result = subprocess.run(args, capture_output=True, env=SYSTEM, timeout=45, check=False)
+    print(f"{' '.join(map(str, args))} exit={result.returncode} "
+          f"stdout={result.stdout[:1024]!r} stderr={result.stderr[:1024]!r}", flush=True)
+    return result
+
+
+def query_list(result, operation):
+    require(result.returncode == 0, f"stop APFS: {operation} failed with exit {result.returncode}")
+    try:
+        values = plistlib.loads(result.stdout)
+    except (plistlib.InvalidFileException, ExpatError, ValueError) as error:
+        raise ValueError(f"stop APFS: invalid {operation} plist") from error
+    require(isinstance(values, list), f"stop APFS: expected a list from {operation}")
+    return values
+
+
 def require_target(product, mount):
-    domains = plist(INSTALLER, "-dominfo", "-plist", "-pkg", product.path)
-    volumes = plist(INSTALLER, "-volinfo", "-plist", "-pkg", product.path)
-    print(f"Installer {product.sha[:7]} {product.version} domains={domains}, "
-          f"requested mount={mount}, volumes={len(volumes)}", flush=True)
-    require(mount != Path("/") and sum(item.get("MountPoint") in (str(mount), str(mount) + "/")
-                                       for item in volumes) == 1, "Installer does not offer the isolated volume")
+    print(f"Installer {product.sha[:7]} {product.version} requested mount={mount}", flush=True)
+    domains = query([INSTALLER, "-dominfo", "-plist", "-pkg", product.path])
+    volumes = query([INSTALLER, "-volinfo", "-plist", "-pkg", product.path])
+    offered = query_list(volumes, "installer -volinfo")
+    require(all(isinstance(row, dict) and isinstance(row.get("MountPoint"), str) for row in offered),
+            "stop APFS: invalid Installer mount points")
+    paths = [row["MountPoint"] for row in offered]
+    matches = sum(path in (str(mount), str(mount) + "/") for path in paths)
+    print(f"Installer mount points={paths!r} matches={matches}", flush=True)
+    require(mount != Path("/") and matches == 1,
+            "stop APFS: Installer does not uniquely offer the isolated volume, use a clean macOS VM")
+    print(f"Installer domains={query_list(domains, 'installer -dominfo')!r}", flush=True)
 
 
 def boot_unchanged():
@@ -125,11 +150,23 @@ def absent(*paths):
         raise ValueError(f"occupied path, refusing to proceed: {path}")
 
 
-def no_receipt(layout):
+def no_receipt(layout, *, initial=False):
+    layout.volume.check()
     layout.check_receipts()
     absent(layout.plist, layout.bom)
-    ids = subprocess.check_output([*layout.pkgutil, "--pkgs"], text=True, timeout=30).splitlines()
-    require(IDENTIFIER not in ids, "Clisati receipt already present")
+    if initial:
+        # Only the directory just created by this job can have this baseline.
+        require(not any(layout.receipts.iterdir()), "stop APFS: initial receipt directory is not empty")
+        plain = query([*layout.pkgutil, "--pkgs"])
+    # An empty text listing can exit 1. Always require a successful, explicit
+    # empty array, including after a refusal or --forget on this single-product image.
+    inventory = query([*layout.pkgutil, "--pkgs-plist"])
+    require(not inventory.stderr, "stop APFS: pkgutil reported a receipt database diagnostic")
+    require(query_list(inventory, "pkgutil --pkgs-plist") == [], "stop APFS: unexpected receipt on image")
+    if initial:
+        require(plain.returncode in (0, 1) and not plain.stdout and not plain.stderr,
+                "stop APFS: initial pkgutil text query failed or conflicts with the empty plist")
+        print("OK new APFS image: readable empty directory and empty pkgutil plist", flush=True)
 
 
 def validate_receipt(info, product, rows, files, mount):
@@ -392,6 +429,9 @@ class Campaign:
         layout = self.layout
         volume = layout.volume
         volume.check()
+        # Determine eligibility before even the guard's read-only receipt lookup.
+        for product in (signed, *self.packages.values()):
+            require_target(product, layout.mount)
         # Validate the mount and /Volumes using the unchanged production guard.
         guard(self.snapshot, layout)
         for relative in ("private", "private/var", "private/var/db", "private/var/db/receipts",
@@ -404,10 +444,8 @@ class Campaign:
             require(item.st_uid == item.st_gid == 0 and stat.S_IMODE(item.st_mode) == 0o755,
                     f"unsafe new directory: {path}")
         self.root("/bin/ln", "-s", "private/var", layout.mount / "var")
-        no_receipt(layout)
         guard(self.snapshot, layout)
-        for product in (signed, *self.packages.values()):
-            require_target(product, layout.mount)
+        no_receipt(layout, initial=True)
         # Prove the real $3 via a refusal naming our unique mount before the unguarded package.
         absent(*layout.files, layout.docs)
         self.root("/usr/bin/touch", layout.binary)

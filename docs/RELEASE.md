@@ -2126,6 +2126,26 @@ cinq recettes. Sur macOS 15.8.3, `hdiutil` a quitté avec le code 1 et le
 diagnostic `create: -format requires -srcfolder or -srcdevice`. L’échec
 précède le montage et la consultation d’Installer pour cette cible.
 
+#### Troisième campagne du 14 décembre 2026 et dernière tentative APFS
+
+Sur `1805750f09999a53fa8e826f916bba15d225f250`, la [CI](https://github.com/benabot/clisati/actions/runs/49272947244)
+a réussi 4/4 jobs et [Snapshot](https://github.com/benabot/clisati/actions/runs/49272947321)
+5/5 obligatoires. Les deux jobs du [run 49272947254](https://github.com/benabot/clisati/actions/runs/49272947254)
+ont validé les artefacts, les signatures, la notarisation et les cinq
+recettes. La création avec `-type UDIF`, le montage, l’identification du
+disque et la gestion des propriétaires ont réussi sur macOS 15.8.3.
+
+| Job | Disque et volume | Racine avant et après initialisation | Nettoyage |
+| --- | --- | --- | --- |
+| [ARM64](https://github.com/benabot/clisati/actions/runs/49272947254/job/151595632665) | `disk5` → `disk6s1` | `501:20 0755` → `root:wheel 0755` | Détachement et suppression réussis |
+| [Intel](https://github.com/benabot/clisati/actions/runs/49272947254/job/151595632242) | `disk2` → `disk3s1` | `501:20 0755` → `root:wheel 0755` | Détachement et suppression réussis |
+
+Dans les deux cas, `pkgutil --volume <montage> --pkgs` a renvoyé 1.
+La sortie standard capturée par `check_output` ne figurait pas dans le
+journal. Aucun diagnostic visible n’établit la cause. La campagne
+s’est arrêtée avant `-dominfo` et `-volinfo`. L’absence de base de reçus
+initialisée reste une hypothèse.
+
 **Faisabilité documentaire.** Les six fichiers `Distribution` extraits
 du PKG historique et des cinq recettes omettent `domains`, `rootVolumeOnly`
 et les scripts de sélection de volume. La [référence XML Apple](https://developer.apple.com/library/archive/documentation/DeveloperTools/Reference/DistributionDefinitionRef/Chapters/Distribution_XML_Ref.html)
@@ -2142,7 +2162,7 @@ d’une image vierge sur macOS 15 reste à démontrer. La documentation
 [Utilitaire de disque](https://support.apple.com/guide/disk-utility/create-a-disk-image-dskutl11888/mac)
 décrit les images vierges. Aucune copie de conteneur système n’est requise.
 
-**Création pour la troisième campagne.** [installation_apfs.py](../.github/scripts/installation_apfs.py)
+**Création de l’image.** [installation_apfs.py](../.github/scripts/installation_apfs.py)
 vérifie l’autorisation du runner avant création dans l’espace privé du job.
 Selon [hdiutil(1) de macOS 15.8](https://man.freebsd.org/cgi/man.cgi?apropos=0&manpath=macOS+15.8&query=hdiutil&sektion=1),
 `-type UDIF` produit une image vierge inscriptible UDRW sans source.
@@ -2174,15 +2194,40 @@ disparition reste incertaine, le job échoue sans démontage forcé ni
 effacement de disque. Une interruption brutale peut empêcher le nettoyage
 local au job, d’où la restriction aux runners jetables.
 
-**Sélection et preuves.** Les manuels `installer(8)` et `pkgutil(1)`
-documentent la sélection par point de montage et les requêtes de reçu
-par volume. Les emplacements physiques peuvent changer. Le job exige
+**Sélection et preuves.** Sur macOS 15.8, [installer(8)](https://man.freebsd.org/cgi/man.cgi?apropos=0&manpath=macOS+15.8&query=installer&sektion=8)
+documente les domaines et les volumes proposés au moment de la requête.
+[pkgutil(1)](https://man.freebsd.org/cgi/man.cgi?apropos=0&manpath=macOS+15.8&query=pkgutil&sektion=1)
+décrit les listes texte et plist par volume ou répertoire personnel.
+Il ne définit pas le code 1 comme une preuve d’absence de reçus sur une
+image vierge non amorçable. Les emplacements physiques peuvent changer. Le job exige
 sur l’image l’alias relatif contrôlé `var -> private/var` et les deux
 fichiers du reçu dans `private/var/db/receipts`, conformément au garde.
 Il confronte le volume et l’emplacement retournés par `pkgutil --volume`
 au périphérique des fichiers et du BOM. Toute divergence arrête le job.
 La [convention de l’argument 3](https://bpb-us-e1.wpmucdn.com/sites.psu.edu/dist/4/24696/files/2024/07/psumac2024-macOS-application-packaging-101.pdf#page=119)
-est vérifiée en pratique par un refus devant citer le chemin du volume.
+reste à confirmer par un refus devant citer le chemin du volume.
+
+**Interprétation de la liste vide.** Sur macOS 27.2.1 ARM64, dans un
+répertoire temporaire vide interrogé en lecture seule, `--pkgs` a renvoyé
+1 sans sortie, `--verbose --pkgs` a indiqué qu’aucun paquet n’était présent
+et `--pkgs-plist` a renvoyé 0 avec un tableau vide. Pour un chemin inexistant,
+les deux listes ont renvoyé 2 avec un diagnostic. Ce test local ne détermine
+pas le comportement de l’image sur les runners.
+
+La dernière tentative journalise séparément le code et les deux flux des
+requêtes, avec des extraits bornés. Le premier contrôle exige un répertoire
+de reçus neuf, lisible et vide, sans plist ni BOM Clisati. La liste texte
+initiale doit rester silencieuse avec le code 0 ou 1. Dans les deux cas,
+la preuve exigée est `--pkgs-plist` avec code 0, sans diagnostic sur stderr,
+et un tableau vide. Après un refus sans reçu ou un retrait, seule cette
+requête stricte fait foi. Aucun code 1 n’est admis pour la plist. Après
+installation, les contrôles du reçu individuel et du BOM restent inchangés.
+
+Une liste vide ne permet pas de distinguer une base absente d’une base
+vide. En cas d’échec, consigner le diagnostic exact de permission, de
+volume non pris en charge, de base inaccessible ou corrompue, ou d’autre
+erreur système. Sans indice explicite, laisser la cause indéterminée.
+Toute réponse contradictoire ou inexploitable arrête la recette.
 
 [installation_pkg.py](../.github/scripts/installation_pkg.py) réserve les
 commandes privilégiées au job `pkg`. Le premier contrôle précède le
@@ -2191,12 +2236,13 @@ le SHA et l’architecture native. Le jeton de lecture pour `gh` est limité à
 la récupération. Aucun secret Apple, aucune signature, publication ou
 modification des protections. Les opérations Installer se suivent en série.
 
-1. Relever macOS, architecture, préfixes, droits, ACL, périphériques et
-   volumes APFS. Exiger l’absence de reçu, de BOM, des trois destinations
-   et du répertoire réservé aux notices. Exécuter le garde courant en
-   précontrôle avant toute pose de l’historique. Arrêter en cas de doute.
-   Exiger dans `installer -volinfo -plist` la présence unique du point de
-   montage pour les six PKG. Avant le produit historique, présenter à la
+1. Après identification de l’image, avant le garde et la consultation
+   des reçus de la cible, exécuter `installer -dominfo -plist` et
+   `installer -volinfo -plist` pour chaque PKG. Exiger pour les six produits
+   la présence unique du point de montage exact dans les volumes proposés.
+   Arrêter au premier échec. Contrôler ensuite le préfixe et les chemins
+   avec le garde, la liste initiale des reçus et l’absence des trois
+   destinations et du dossier des notices. Avant le produit historique, présenter à la
    recette un fichier tiers sans reçu et contrôler le chemin absolu dans
    le refus réel. Ne jamais retenter sur `/`.
 2. Installer le PKG signé avec `-target` sur l’image, vérifier puis effectuer le
@@ -2231,16 +2277,15 @@ modification des protections. Les opérations Installer se suivent en série.
    aucun scénario Homebrew. Un succès sur image ne couvre pas le volume
    de démarrage, la coexistence ARM64 ni les deux ordres sur préfixe partagé.
 
-Après correction, les 72 tests Python, dont 28 tests Installer et APFS,
-ont réussi localement. Le test de création a échoué sur l’ancienne
-commande puis réussi avec `-type UDIF`. Les fixtures reprennent les champs
-des plist observés en lecture seule sur macOS 27.2.1. Le montage, les
-droits effectifs et le détachement restent à confirmer sur macOS 15.
+Les 77 tests Python, dont 33 tests Installer et APFS, ont réussi localement.
+Les régressions couvrent la priorité des requêtes Installer, la cible
+exacte, les deux flux, les réponses invalides et la distinction entre
+le premier contrôle et les consultations suivantes.
 Syntaxe Bash et Python, Ruff sur les scripts concernés, ShellCheck,
 actionlint et `git diff --check` réussis. Aucune image créée localement.
 
-Si Installer exclut le volume ou si le cycle exige un système amorçable,
-abandonner la piste pour le cas concerné et prévoir après autorisation une VM macOS
+Si Installer exclut le volume ou si `pkgutil` ne permet pas de vérifier
+les reçus de façon fiable, arrêter la piste APFS et prévoir après autorisation une VM macOS
 jetable de l’architecture manquante, avec snapshot initial propre,
 propriétaires activés, sans Homebrew sur `/usr/local`. Pour Intel, utiliser
 un hôte Intel. L’exécution privilégiée en VM nécessitera une autorisation

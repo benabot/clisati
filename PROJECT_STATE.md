@@ -597,13 +597,22 @@ ont vérifié les références et construit les cinq recettes. La commande
 `hdiutil create` a rejeté `-format UDRW` pour une image vierge. Aucun
 montage, aucune interrogation d’Installer sur l’admissibilité de l’image.
 
-La [troisième campagne](docs/RELEASE.md#p53b4-apfs) utilisera `-type UDIF`
-et vérifiera les droits réels de la racine APFS. Garde et destination de
-production inchangés. Les 72 tests Python, dont 28 pour Installer et APFS,
-ont réussi localement sans création ni montage d’image.
+### Troisième campagne et dernière tentative APFS, 14 décembre 2026
+
+Sur `1805750`, les deux jobs du [run 49272947254](https://github.com/benabot/clisati/actions/runs/49272947254)
+ont créé, monté, identifié puis nettoyé leur image APFS. La racine,
+initialement `501:20 0755`, a été vérifiée `root:wheel 0755` après
+initialisation. La première liste de reçus de l’image (`--pkgs`) a renvoyé
+1 avant la consultation des destinations Installer. La cause reste ouverte.
+
+La [dernière tentative APFS](docs/RELEASE.md#p53b4-apfs) vérifie d’abord
+les destinations des six produits, puis exige une liste de reçus vide
+explicite par `--pkgs-plist`. Les 77 tests Python, dont 33 pour Installer
+et APFS, ont réussi localement sans création ni montage d’image.
 Le mainteneur peut [autoriser le premier push du nouveau SHA](docs/RELEASE.md#p53b4-activation).
-L’admission de l’image, les reçus, les retraits et le nettoyage réels
-restent à vérifier. L’installation sur système propre, la coexistence
+L’admission de l’image, les installations, les reçus et les retraits
+restent à vérifier. Si la cible ou ses reçus ne sont pas exploitables,
+prévoir une VM propre après autorisation. La coexistence
 réelle et la candidate signée avec garde restent des preuves distinctes.
 [Matrice et limites](docs/COMPATIBILITY.md#p53b4-native).
 
