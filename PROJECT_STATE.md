@@ -564,13 +564,30 @@ Apple de `1552d65`. Le canal `go install` a été qualifié par SHA à
 [Run 49154410145](https://github.com/benabot/clisati/actions/runs/49154410145) ·
 [Résultats et limites](docs/RELEASE.md#p53b3-macos).
 
-L’intégration dans `dev` reste en attente. Les binaires installés par
-Homebrew se sont exécutés avec l’attribut `com.apple.quarantine` présent
-sur les runners. Restent à qualifier le PKG et les reçus Installer, les
+La clôture de P5.3b.3 est intégrée et publiée sur `dev` à `c832a94`.
+Les binaires installés par Homebrew se sont exécutés avec l’attribut
+`com.apple.quarantine` présent sur les runners. Restent à qualifier le PKG et les reçus Installer, les
 collisions PKG/Homebrew, Gatekeeper après un téléchargement utilisateur
 normal sur un macOS propre, la compatibilité effective avec macOS 13,
 les canaux publics par tag et la release candidate.
 [Matrice de compatibilité](docs/COMPATIBILITY.md#p53b3-native).
+
+## P5.3b.4 — Préparation locale du PKG, 13 décembre 2026
+
+Le [workflow ponctuel](.github/workflows/installation-qualification.yml)
+propose une campagne `pkg` sur macOS 15 ARM64 et Intel. Les deux ZIP et
+les attestations des entrées ont été vérifiés localement. Le PKG signé
+de `1552d65` est antérieur au garde. Les cinq PKG non signés de recette
+embarquent le garde courant et le même universel issu des deux archives
+Darwin de `c832a94`. Sur macOS 27.2.1 ARM64, les deux universels extraits
+ont passé la recette hors ligne et les cinq gardes ont passé les fixtures.
+
+Aucune installation privilégiée effectuée. Le mainteneur peut
+[autoriser le premier push du SHA revu](docs/RELEASE.md#p53b4-activation).
+Relever par architecture les préfixes, les installations, les refus et les
+reçus réels. Un préfixe non fiable bloque le cycle positif. La qualification
+de la candidate signée avec garde reste distincte.
+[Matrice et limites](docs/COMPATIBILITY.md#p53b4-native).
 
 ## Historique des jalons P0 à P2
 

@@ -158,6 +158,15 @@ def verify_code(binary, cpus, tickets, *, identity=None):
                 and "CDHash=" + tickets[cpu]["cdhash"] in info.splitlines(), "ticket mismatch")
 
 
+def verify_package(pkg, installer, team, root):
+    subprocess.run([*VERIFY, "package", pkg, installer, team, root], check=True)
+    subprocess.run(["xcrun", "stapler", "validate", pkg], check=True)
+    assessment = subprocess.run(["spctl", "--assess", "--type", "install", "--ignore-cache",
+                                 "--no-cache", "--verbose=4", pkg], capture_output=True, text=True, check=True)
+    require("source=Notarized Developer ID" in assessment.stderr, "unexpected Gatekeeper assessment")
+    return root / "inspection/component.pkg/Payload/bin/clisati"
+
+
 def native(directory, sha, version, target, root):
     require(target in ("darwin_arm64", "darwin_amd64"), "invalid target")
     qualify.verify_native(target)
@@ -171,12 +180,7 @@ def native(directory, sha, version, target, root):
     verify_code(binary, [ARCHS[target.split("_")[1]]], tickets["zip"])
     _, installer, team = identities()
     pkg = directory / names(version, True)[-1]
-    subprocess.run([*VERIFY, "package", pkg, installer, team, root], check=True)
-    subprocess.run(["xcrun", "stapler", "validate", pkg], check=True)
-    assessment = subprocess.run(["spctl", "--assess", "--type", "install", "--ignore-cache",
-                                 "--no-cache", "--verbose=4", pkg], capture_output=True, text=True, check=True)
-    require("source=Notarized Developer ID" in assessment.stderr, "unexpected Gatekeeper assessment")
-    universal = root / "inspection/component.pkg/Payload/bin/clisati"
+    universal = verify_package(pkg, installer, team, root)
     verify_code(universal, list(ARCHS.values()), tickets["pkg"])
     for program in (binary, universal):
         qualify.offline(program, version, sha)

@@ -663,8 +663,8 @@ distributions et les planchers Linux restent à qualifier.
 
 Le commit `6fa8a5c9b5258d62e7d32cdd997421d160e7b18d` a validé 20/20
 scénarios par architecture au premier run. Les deux runners utilisaient
-macOS 15.8.3 (24H241), Homebrew 7.0.19 et Go 1.27.5. L’intégration dans
-`dev` reste en attente.
+macOS 15.8.3 (24H241), Homebrew 7.0.19 et Go 1.27.5. La clôture est intégrée et
+publiée sur `dev` à `c832a94`.
 [Run 49154410145](https://github.com/benabot/clisati/actions/runs/49154410145).
 
 | Cible native | Homebrew local | Go par SHA |
@@ -690,3 +690,23 @@ Restent à qualifier le cycle du PKG et les reçus Installer, les collisions
 PKG/Homebrew, Gatekeeper au premier lancement après un téléchargement
 utilisateur normal sur un macOS propre, les canaux publics par tag et la
 release candidate. [Procédure et références](RELEASE.md#p53b3-macos).
+
+<a id="p53b4-native"></a>
+
+## P5.3b.4 — PKG macOS, préparation du 13 décembre 2026
+
+| Environnement et objet | Résultat observé | Qualification ouverte |
+| --- | --- | --- |
+| macOS 27.2.1 (26B131) ARM64, PKG de `1552d65` | Attestation, signature Installer G2, notarisation, ticket staplé et évaluation Gatekeeper en mode installation vérifiés. Universel signé extrait exécuté hors ligne. Aucune quarantaine sur le PKG issu du ZIP récupéré par API. | Installation du snapshot sans garde et retrait sur système jetable. |
+| Même hôte, recettes de `c832a94` | Deux archives Darwin attestées, Go 1.27.5, tranches comparées après assemblage. Cinq produits non signés inspectés, cinq gardes sur fixtures. Universel extrait exécuté en ARM64 hors ligne. | Exécution privilégiée du garde, versions, collisions, BOM et reçus réels. |
+| `macos-15` ARM64 | Campagne `pkg` préparée, aucune installation observée. | Cycle sur préfixe fiable, coexistence avec `/opt/homebrew` et retraits indépendants. |
+| `macos-15-intel` AMD64 | Campagne préparée, aucune installation observée. | Préfixe `/usr/local` partagé. Distinguer écriture non-root et collision au chemin du binaire. Un refus sur préfixe ne couvre pas le cycle positif. |
+
+Les deux universels déclarent `minos 13.0` pour chaque architecture.
+Le produit annonce les deux architectures. Le minimum effectif d’Installer
+et l’exécution sur macOS 13 restent à établir indépendamment des
+[niveaux de support Homebrew](#p53b3-native). Aucune exécution Intel ou
+Rosetta dans la préparation locale. Le préfixe Intel ne contenait pas de
+`/usr/local/bin/brew` sur cet hôte ARM64. Le premier lancement après téléchargement
+utilisateur normal et le PKG signé avec le garde de la candidate restent
+ouverts. [Protocole, empreintes et limites](RELEASE.md#p53b4-pkg).

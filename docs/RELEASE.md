@@ -1440,11 +1440,8 @@ l’exécutable voulu.
 
 ### P5.3b — Scénarios de qualification restants
 
-1. **Homebrew sur les cibles restantes.** Les recettes Linux ARM64 et
-   AMD64 sont acquises pour leurs snapshots de référence. Sur macOS
-   ARM64 et AMD64, utiliser les préfixes standard. Tester la confiance du seul Cask, les
-   empreintes finales, l’installation, la réinstallation, l’upgrade et
-   la désinstallation. Vérifier le chemin commun sur Intel natif et,
+1. **Homebrew et PKG.** Le Cask de recette et Go par SHA sont qualifiés
+   sur les quatre cibles. Vérifier le chemin commun sur Intel natif et,
    si disponible, sous Rosetta. Vérifier aussi ARM64 natif avec les
    deux canaux présents.
 2. **PKG signé sur macOS propre.** Vérifier les sommes, la signature,
@@ -1467,9 +1464,8 @@ l’exécutable voulu.
    et le refus lorsque cette propriété est désactivée. Exécuter les
    opérations de gestionnaire en série sur le même préfixe.
 4. **Go et exécution hors ligne.** L’installation par SHA et l’exécution
-   hors ligne ont réussi sur les environnements Linux ARM64 et AMD64 de
-   recette. Rejouer sur les cibles restant à qualifier, puis au tag
-   candidat autorisé.
+   hors ligne ont réussi sur les environnements Linux et macOS ARM64 et
+   AMD64 de recette. Rejouer au tag candidat autorisé.
    Pour chaque canal installé, exécuter
    [install_smoke.py](../testdata/install_smoke.py) avec le chemin du
    binaire, sa version et le SHA réellement affiché, dans le profil
@@ -1837,8 +1833,8 @@ L’intégration dans `dev` suit la
 ### P5.3b.3 — Qualification Homebrew et Go sur macOS ARM64 et AMD64
 
 P5.3b.3 est définitivement acceptée sur
-`6fa8a5c9b5258d62e7d32cdd997421d160e7b18d`. L’intégration dans `dev`
-reste en attente. La première campagne `macos` du
+`6fa8a5c9b5258d62e7d32cdd997421d160e7b18d`. La clôture est intégrée et
+publiée sur `dev` à [`c832a94`](#p53b4-pkg). La première campagne `macos` du
 [workflow d’installation](../.github/workflows/installation-qualification.yml)
 a réussi sur les deux runners GitHub hébergés. Le job Linux AMD64 a été
 ignoré conformément à la sélection de campagne.
@@ -2028,3 +2024,179 @@ Pour continuer la campagne distante après expiration, choisir avec le
 mainteneur un transfert autorisé de ces fichiers inchangés et vérifier
 les mêmes preuves sur chaque runner. Cette vérification locale peut
 être réalisée dès que la copie et les bundles sont disponibles.
+
+<a id="p53b4-pkg"></a>
+
+### P5.3b.4 — Qualification Installer préparée le 13 décembre 2026
+
+La clôture de P5.3b.3 est publiée sur `dev` à
+`c832a94e745480173de7a5563804c355b61c1c98`.
+[CI 49155883429](https://github.com/benabot/clisati/actions/runs/49155883429)
+a réussi 4/4 jobs et [Snapshot 49155883420](https://github.com/benabot/clisati/actions/runs/49155883420)
+6/6. Les cinq jobs du [workflow Apple 49155883399](https://github.com/benabot/clisati/actions/runs/49155883399)
+ont été ignorés comme prévu.
+
+#### Deux origines vérifiées séparément
+
+[installation_pkg_reference.py](../.github/scripts/installation_pkg_reference.py)
+réutilise les vérifications Apple et Sigstore de P5.3b.3. Les deux transferts
+ont été vérifiés en local. Pour chaque entrée utilisée, vérifier le dépôt,
+le workflow et son SHA, le push de `dev`, le run réussi, la tentative 1,
+l’artefact, le SHA-256 du ZIP et le manifeste. La vérification Sigstore
+impose le nom et le digest du sujet, l’invocation signée et un runner
+hébergé. Les empreintes ci-dessous sont celles des fichiers téléchargés.
+
+| Entrée | SHA-256 |
+| --- | --- |
+| [ZIP Apple 16630935939](https://github.com/benabot/clisati/actions/runs/49003911630/artifacts/16630935939) | `504488e08b1732b68bccc559e49eb04d235ff1a8e5c647d1aa97deb2c614f42f` |
+| [PKG historique staplé](https://github.com/benabot/clisati/attestations/80323333) | `99ac14e85f43d30aedd4e0b17aa9d1c4b3212ee99b92b9963f4a1c383bc1ccd4` |
+| [ZIP Snapshot 16694006388](https://github.com/benabot/clisati/actions/runs/49155883420/artifacts/16694006388) | `b0246974c978fc0139a30192d78cf476708686bbc03f72ec65e385ef9b6c637f` |
+| [Darwin ARM64](https://github.com/benabot/clisati/attestations/80651259) | `d2ed60ad4d6705ae990cfd7caf4321e6a7e5ffb49539f1591b889d4aa1c981ef` |
+| [Darwin AMD64](https://github.com/benabot/clisati/attestations/80651259) | `055603f6837ff21513c39051e3eef34a7aa84cf49c5d49c192ca9566a3504d5d` |
+
+**Historique signé.** Le [run Apple 49003911630/1](https://github.com/benabot/clisati/actions/runs/49003911630/attempts/1)
+provient de `1552d65f9cd85cdccf62277415f5f93e013fa970`. Les cinq fichiers
+extraits concordent octet pour octet avec la copie locale de qualification.
+Contrôles réussis avec `apple-verify.sh`, `apple-payload.py`, `pkgutil --check-signature`,
+`codesign`, `xcrun stapler validate` et `spctl --assess --type install`.
+Les signatures Developer ID Installer et Application G2, le Hardened
+Runtime, les horodatages, les deux CDHash et le ticket de notarisation du
+PKG (`8359ce0d-9325-4b29-8162-cbbe02da2add`) ont été vérifiés. Ce produit
+`0.0.0` sans preinstall ne qualifie aucun refus du garde courant.
+
+**Recettes non distribuables.** Les deux archives Darwin de
+[Snapshot 49155883420/1](https://github.com/benabot/clisati/actions/runs/49155883420/attempts/1)
+ont fourni les deux exécutables de `c832a94`. Vérification des types,
+modes, propriétaires, documents, cibles Mach-O, métadonnées Go 1.27.5,
+SHA Git propre et 23 modules, puis comparaison des tranches après
+assemblage par `lipo`. Les [cinq versions Installer](#pkg-macos-et-coexistence)
+produites par `apple-package.sh --recipe` ont le même binaire snapshot.
+Chaque expansion a été contrôlée, y compris version, garde exact, BOM,
+permissions et contenu. Les étiquettes simulent l’ordre des versions,
+sans tag ni mise à niveau entre releases. La candidate autorisée devra
+fournir la preuve de bout en bout avec le garde signé et notarisé.
+
+**Validation locale sans privilèges.** Sur macOS 27.2.1 ARM64,
+`install_smoke.py --macos-offline` a réussi sur les deux universels
+extraits, avec témoins IPv4/IPv6, CLI bilingue, TUI sous PTY et sauvegarde.
+Les deux binaires ont relu les mêmes JSON synthétiques. Le garde de chaque
+recette a passé `testdata/test_pkg_collision.py`. Les 56 tests Python Apple,
+release et installation, la syntaxe Bash et Python, ShellCheck, actionlint
+et `git diff --check` ont réussi. L’installation et les reçus restent à
+tester sur les runners. Pour rejouer les contrôles unitaires sans activer
+la campagne, utiliser `python3 -B -m unittest discover -s .github/scripts -p 'test_*.py'`.
+
+#### Preuves attendues sur chaque runner jetable
+
+[installation_pkg.py](../.github/scripts/installation_pkg.py) réserve les
+commandes privilégiées au job `pkg`. Le premier contrôle précède le
+checkout. Le script contrôle à nouveau le contexte, le push, le workflow,
+le SHA et l’architecture native. Le jeton de lecture pour `gh` est limité à
+la récupération. Aucun secret Apple, aucune signature, publication ou
+modification des protections. Les opérations Installer se suivent en série.
+
+1. Relever macOS, architecture, préfixes, droits, ACL, périphériques et
+   volumes APFS. Exiger l’absence de reçu, de BOM, des trois destinations
+   et du répertoire réservé aux notices. Exécuter le garde courant en
+   précontrôle avant toute pose de l’historique. Arrêter en cas de doute.
+2. Installer le PKG signé sur `/`, vérifier puis effectuer le
+   [retrait ciblé](#retrait-ciblé-du-pkg). Pour chaque installation,
+   vérifier `io.github.benabot.clisati`, version, volume, emplacement,
+   fichiers déclarés, BOM et trois fichiers ordinaires à lien unique
+   `root:wheel` de modes 0755/0644/0644 identiques au payload. Avant
+   chaque retrait, revérifier la référence, les composants des chemins,
+   le reçu et les trois fichiers. Retirer ces trois fichiers un par un,
+   confirmer leur absence et la préservation des témoins, puis seulement
+   oublier le reçu et vérifier sa disparition.
+3. Vérifier les refus sans reçu sur les fixtures du job. Les variantes de
+   propriétaire, groupe, autres, ACL seule ou avec xattr et répertoire
+   redirigé portent sur la feuille de documentation créée par la campagne.
+   Vérifier aussi les liens actif et pendant et le fichier tiers.
+4. Installer la recette `0.0.0` deux fois avec renouvellement du reçu,
+   puis `1.0.1`, `1.0.999`, `1.0.1001` et `1.0.1999`. Vérifier les refus
+   de rétrogradation, de lien physique supplémentaire sur le payload puis
+   le BOM réel et de notice modifiée. Retirer la dernière version avant de
+   réinstaller `1.0.1`. Contrôler l’exécution native, la version et les
+   mêmes données synthétiques au fil des opérations. Exercer hors ligne
+   l’historique, la première recette et la réinstallation inférieure.
+5. Pour chaque refus, exiger un échec d’Installer et le motif exact émis
+   par Clisati dans `-dumplog` ou les nouvelles lignes de `install.log`.
+   Comparer contenus, liens, droits, ACL, attributs, reçu, BOM et données.
+   Un diagnostic système générique, un motif absent ou un précontrôle
+   isolé ne suffisent pas. Voir les manuels Apple locaux `installer(8)`,
+   `pkgutil(1)` et `lsbom(8)`.
+6. Exercer seulement les interactions avec le Cask de recette. Sur ARM64,
+   vérifier les deux chemins absolus, `type -a clisati` et les retraits
+   indépendants. Sur Intel, essayer les deux ordres lorsque le préfixe le
+   permet. En cas de préfixe accessible à un compte non-root, vérifier le
+   refus du PKG de recette avant puis après pose du Cask si possible.
+   Consigner le motif de permissions séparément de tout conflit de
+   fichier. Le job reste en échec si le cycle positif est bloqué. Ne
+   changer ni les permissions Homebrew ni le garde pour le débloquer.
+
+Sur le Mac local, `/`, `/usr/local`, `/private/var` et `/System/Volumes/Data`
+exposaient le même `st_dev`. Aucun défaut System/Data reproduit.
+En cas de divergence, conserver les relevés des points de montage et du
+groupe APFS, vérifier la transition exacte et reproduire sur un système
+propre avant toute correction. Conserver les refus des montages étrangers.
+
+Si le préfixe est incompatible, prévoir après autorisation une VM macOS
+jetable de l’architecture manquante, avec snapshot initial propre,
+propriétaires activés, sans Homebrew sur `/usr/local`. Pour Intel, utiliser
+un hôte Intel. L’exécution privilégiée en VM nécessitera une autorisation
+distincte. Pour le plancher, privilégier une VM macOS 13 compatible.
+Pour le premier lancement, repartir d’un état propre, télécharger par
+navigateur, relever la quarantaine et les décisions de Gatekeeper avant
+ouverture et exécution. Le PKG téléchargé ici par API était sans
+quarantaine. L’évaluation en mode installation et le minimum Mach-O
+`13.0` ne couvrent pas ces essais. Rosetta reste complémentaire.
+
+<a id="p53b4-activation"></a>
+
+#### Activation ponctuelle par le mainteneur
+
+Après revue et commit local, avant le premier push du nouveau SHA,
+vérifier que les deux variables temporaires sont libres. Les deux jobs
+`Installer PKG` doivent correspondre à ce SHA. Les campagnes `linux` et
+`macos` restent ignorées. Aucune relance Actions n’est autorisée.
+
+```zsh
+(
+  set -e
+  p53_sha=$(git rev-parse --verify 'refs/heads/build/p53-installation^{commit}')
+  git cat-file -e "${p53_sha}:.github/scripts/installation_pkg.py"
+  git show "${p53_sha}:.github/workflows/installation-qualification.yml" | grep -q '^  pkg:$'
+  p53_active=$(gh variable list --repo benabot/clisati --json name \
+    --jq '.[] | select(.name == "P53_QUALIFICATION_SHA" or .name == "P53_QUALIFICATION_CAMPAIGN") | .name')
+  [[ -z "$p53_active" ]] || { print -u2 "Autorisation déjà présente"; exit 1; }
+  gh variable set P53_QUALIFICATION_CAMPAIGN --repo benabot/clisati --body pkg
+  gh variable set P53_QUALIFICATION_SHA --repo benabot/clisati --body "$p53_sha"
+  git push origin "${p53_sha}:refs/heads/build/p53-installation"
+  gh run list --repo benabot/clisati --branch build/p53-installation --commit "$p53_sha" --event push \
+    --json databaseId,workflowName,status,conclusion \
+    --jq '.[] | select(.workflowName == "Installation qualification")'
+)
+```
+
+Dès que le run apparaît, suivre son `databaseId` avec `gh run watch` puis
+contrôler le détail des deux jobs et leurs limites. Retirer l’autorisation
+après les deux jobs, même en cas d’échec, ou immédiatement si le push
+n’a pas abouti. La dernière commande doit rester sans sortie.
+
+```zsh
+gh variable delete P53_QUALIFICATION_SHA --repo benabot/clisati
+gh variable delete P53_QUALIFICATION_CAMPAIGN --repo benabot/clisati
+gh variable list --repo benabot/clisati --json name \
+  --jq '.[] | select(.name == "P53_QUALIFICATION_SHA" or .name == "P53_QUALIFICATION_CAMPAIGN") | .name'
+```
+
+Le ZIP Apple expire le **15 décembre 2026 à 17:56:13 UTC** et celui du
+Snapshot le **20 décembre à 19:52:30 UTC**. Après expiration, la campagne
+s’arrête. Avec autorisation distincte, transférer depuis la copie de
+qualification les cinq fichiers Apple inchangés par un canal privé
+temporaire à accès limité aux runners, avec suppression après la campagne.
+Épingler séparément le digest du nouveau transport, revérifier le manifeste,
+les empreintes originales, les attestations individuelles et leur invocation,
+les signatures, les tickets et le payload sur chaque runner. Seul le ZIP
+original peut satisfaire son empreinte d’origine. Prévoir une adaptation
+revue du téléchargement avant cette reprise. Aucune republication automatique.

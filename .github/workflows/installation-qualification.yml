@@ -221,3 +221,115 @@ jobs:
             sed -e 's/\&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' "$P53_WORK/report"
             printf '</pre>\n'
           } >> "$GITHUB_STEP_SUMMARY"
+
+  pkg:
+    name: Installer PKG (macOS ${{ matrix.arch }})
+    if: >-
+      github.repository == 'benabot/clisati' && github.repository_id == '1261857314' &&
+      github.event_name == 'push' && github.event.forced == false && github.event.repository.fork == false &&
+      github.ref == 'refs/heads/build/p53-installation' && github.event.deleted == false &&
+      vars.P53_QUALIFICATION_CAMPAIGN == 'pkg' &&
+      github.run_attempt == '1' && vars.P53_QUALIFICATION_SHA != '' &&
+      vars.P53_QUALIFICATION_SHA == github.sha
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: darwin_arm64
+            runner: macos-15
+            arch: ARM64
+            machine: arm64
+          - target: darwin_amd64
+            runner: macos-15-intel
+            arch: X64
+            machine: x86_64
+    env:
+      P53_APPLE_SHA: 1552d65f9cd85cdccf62277415f5f93e013fa970
+      P53_SNAPSHOT_SHA: c832a94e745480173de7a5563804c355b61c1c98
+      P53_GO: '1.27.5'
+      P53_TARGET: ${{ matrix.target }}
+      APPROVED_SHA: ${{ vars.P53_QUALIFICATION_SHA }}
+      CAMPAIGN: ${{ vars.P53_QUALIFICATION_CAMPAIGN }}
+    steps:
+      - name: Require exact authorization and a native macOS runner before checkout
+        id: authorize
+        env:
+          PUSH_SHA: ${{ github.event.after }}
+          EXPECTED_ARCH: ${{ matrix.arch }}
+          EXPECTED_MACHINE: ${{ matrix.machine }}
+        run: |
+          [[ "$GITHUB_REPOSITORY" == benabot/clisati &&
+             "$GITHUB_REPOSITORY_ID" == 1261857314 &&
+             "$GITHUB_EVENT_NAME" == push &&
+             "$GITHUB_REF" == refs/heads/build/p53-installation &&
+             "$CAMPAIGN" == pkg && "$GITHUB_RUN_ATTEMPT" == 1 &&
+             "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ &&
+             "$APPROVED_SHA" == "$GITHUB_SHA" && "$PUSH_SHA" == "$GITHUB_SHA" ]] || {
+            echo 'Qualification refused: repository, push, campaign or exact SHA authorization differs.' >&2
+            exit 1
+          }
+          translated=$(/usr/sbin/sysctl -in sysctl.proc_translated)
+          [[ "$RUNNER_ENVIRONMENT" == github-hosted && "$RUNNER_OS" == macOS &&
+             "$RUNNER_ARCH" == "$EXPECTED_ARCH" && "$(uname -m)" == "$EXPECTED_MACHINE" &&
+             ( -z "$translated" || "$translated" == 0 ) && "$(sw_vers -productVersion)" == 15.* &&
+             "$(id -u)" != 0 ]] || {
+            echo 'Qualification refused: expected an unprivileged native macOS 15 GitHub-hosted runner.' >&2
+            exit 1
+          }
+          work="$RUNNER_TEMP/clisati-p53b4"
+          umask 077
+          mkdir -- "$work"
+          printf 'P53_WORK=%s\n' "$work" >> "$GITHUB_ENV"
+          {
+            printf 'Qualification SHA: %s\nApple archive SHA: %s\nRecipe snapshot SHA: %s\n' \
+              "$GITHUB_SHA" "$P53_APPLE_SHA" "$P53_SNAPSHOT_SHA"
+            printf 'Target: %s; runner image: %s %s\n' "$P53_TARGET" "${ImageOS:-unknown}" "${ImageVersion:-unknown}"
+            sw_vers
+          } | tee "$work/report"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: qualification
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.P53_APPLE_SHA }}
+          path: reference
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.P53_SNAPSHOT_SHA }}
+          path: snapshot
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ env.P53_GO }}
+          cache: false
+          token: ''
+      - name: Fetch the pinned Apple and Snapshot ZIPs and public bundles
+        working-directory: qualification
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 -B .github/scripts/installation_pkg.py fetch 2>&1 | tee -a "$P53_WORK/report"
+      - name: Verify both sources and exercise macOS Installer on the disposable runner
+        working-directory: qualification
+        run: |
+          export GOTOOLCHAIN=local
+          test "$(go env GOVERSION)" = "go$P53_GO"
+          python3 -B .github/scripts/installation_pkg.py qualify 2>&1 | tee -a "$P53_WORK/report"
+      - name: Summarize qualification
+        if: always() && steps.authorize.outcome == 'success'
+        env:
+          QUALIFICATION_STATUS: ${{ job.status }}
+        run: |
+          {
+            printf '## macOS PKG installation qualification (%s)\n\n' "$P53_TARGET"
+            printf 'Job status at reporting: **%s**\n\n' "$QUALIFICATION_STATUS"
+            printf '<pre>\n'
+            sed -e 's/\&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' "$P53_WORK/report"
+            printf '</pre>\n'
+          } >> "$GITHUB_STEP_SUMMARY"
