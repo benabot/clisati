@@ -13,6 +13,7 @@ SEMVER = re.compile(
     r"(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?"
 )
 SHA = re.compile(r"[a-f0-9]{40}")
+RC_TAG = re.compile(r"v[0-9]+\.[0-9]+\.[0-9]+-rc\.[1-9][0-9]*")
 
 
 def category(version):
@@ -46,6 +47,8 @@ def validate(repo, event, ref, expected, built, channel, authorization):
         raise ValueError("snapshots cannot be published")
     if channel == "homebrew-stable" and kind != "stable":
         raise ValueError("the stable Homebrew channel requires a stable release")
+    if channel == "homebrew-rc" and not RC_TAG.fullmatch(tag):
+        raise ValueError("the candidate Homebrew channel requires a release candidate")
     if not SHA.fullmatch(expected) or not SHA.fullmatch(built):
         raise ValueError("expected and built revisions must be full commit SHAs")
     if expected != built or expected != resolve(repo, ref) or expected != resolve(repo, "HEAD"):
@@ -64,7 +67,7 @@ def main():
     parser.add_argument("--ref", required=True)
     parser.add_argument("--expected-sha", required=True)
     parser.add_argument("--built-sha", required=True)
-    parser.add_argument("--channel", choices=("github", "homebrew-stable"), required=True)
+    parser.add_argument("--channel", choices=("github", "homebrew-stable", "homebrew-rc"), required=True)
     args = parser.parse_args()
     try:
         kind = validate(

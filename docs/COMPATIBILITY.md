@@ -704,7 +704,7 @@ release candidate. [Procédure et références](RELEASE.md#p53b3-macos).
 | macOS 15.8.3, image APFS [ARM64](https://github.com/benabot/clisati/actions/runs/49264081312/job/151565176119) et [Intel](https://github.com/benabot/clisati/actions/runs/49264081312/job/151565175800) | Sur `e576c27`, les deux jobs échouent sur `hdiutil create -format UDRW` avant montage. | Création corrigée et vérifiée au run suivant. |
 | macOS 15.8.3, image APFS [ARM64](https://github.com/benabot/clisati/actions/runs/49272947254/job/151595632665) et [Intel](https://github.com/benabot/clisati/actions/runs/49272947254/job/151595632242) | Sur `1805750`, création UDIF, montage, identification, propriétaires actifs, racine initialisée `root:wheel 0755`, détachement et suppression réussis. Échec de `--pkgs` avec code 1 avant `-volinfo`. | Admission et inventaire vérifiés au quatrième run. |
 | macOS 27.2.1 ARM64, dossier temporaire vide | En lecture seule, `--pkgs` renvoie 1 sans sortie et `--pkgs-plist` renvoie 0 avec une liste vide. | Inventaire structuré vide confirmé ensuite sur APFS isolé sous macOS 15.8.3. |
-| macOS 15.8.3 (24H241), image APFS [ARM64](https://github.com/benabot/clisati/actions/runs/49279931834/job/151619804453) et [Intel](https://github.com/benabot/clisati/actions/runs/49279931834/job/151619803810) | Sur `c91b309`, 27/27 scénarios par architecture. Les six PKG sont admis. Installations, cycle de versions, reçus et BOM réels, refus, exécution hors ligne, données synthétiques, retraits et nettoyage validés. Volume de démarrage préservé. | Qualification APFS clôturée techniquement, en attente d’intégration dans `dev`. |
+| macOS 15.8.3 (24H241), image APFS [ARM64](https://github.com/benabot/clisati/actions/runs/49279931834/job/151619804453) et [Intel](https://github.com/benabot/clisati/actions/runs/49279931834/job/151619803810) | Sur `c91b309`, 27/27 scénarios par architecture. Les six PKG sont admis. Installations, cycle de versions, reçus et BOM réels, refus, exécution hors ligne, données synthétiques, retraits et nettoyage validés. Volume de démarrage préservé. | Qualification APFS clôturée et [intégrée dans `dev` à `8e379fc`](RELEASE.md#p53b4-integration). |
 
 Les quatre campagnes ont validé les références et construit les cinq recettes
 sur chaque architecture. Lors de la première, les volumes de démarrage
@@ -725,3 +725,20 @@ La coexistence Homebrew ARM64, les collisions Intel complémentaires,
 Rosetta, macOS 13 et le premier lancement après téléchargement
 utilisateur normal restent ouverts à titre complémentaire.
 [Décision de périmètre](DECISIONS.md#decision-p53b4-apfs).
+
+<a id="p53b5-checks"></a>
+
+## P5.3b.5 — Préparation des taps Homebrew, 14 décembre 2026
+
+| Environnement ou contrôle | Résultat |
+| --- | --- |
+| Homebrew local 7.0.21 | Version relevée, identique à la recette [Debian ARM64](#p53b1-native) et à la recette macOS ARM64 en préfixe isolé [P5.3a](#p53-installation). La syntaxe de confiance ciblée et les options de téléchargement sont disponibles. |
+| Homebrew déjà qualifié en natif | 7.0.17 sur [Linux AMD64](#p53b2-native), 7.0.19 sur [macOS ARM64 et Intel](#p53b3-native), 7.0.21 sur [Linux ARM64](#p53b1-native). Les références de ces trois versions confirment la confiance ciblée, les blocs OS/CPU, le retrait du lien déclaré et les options de téléchargement. |
+| GoReleaser OSS 2.20.6 | Exécutable local ARM64 identifié comme fourni par `homebrew/core`. `goreleaser check` réussit avec la publication désactivée. |
+| Contrôles locaux sur fixtures | 15 tests du générateur et 5 tests du garde réussis. Les quatre URL versionnées sont contrôlées pour chaque tag synthétique stable et candidat. Couverture des archives manquantes ou altérées, de la provenance divergente, du refus des snapshots et des autorisations de canal. Les trois rendus synthétiques passent `ruby -c` avec Ruby 4.0.10. |
+
+La preuve sur les URL et attestations de release réelles, la résolution
+des quatre cibles dans les taps publics et leur installation native
+restent à obtenir avec la candidate puis la stable. Les anciennes
+recettes natives et PKG demeurent décrites dans leurs sections.
+[Procédure et critères de publication](RELEASE.md#p53b5-tap).

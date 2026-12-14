@@ -62,6 +62,7 @@ class ReleaseGuardTest(unittest.TestCase):
             ("version tag event", {"ref": "refs/heads/dev"}),
             ("version tag event", {"event": "pull_request"}),
             ("stable Homebrew channel", {"channel": "homebrew-stable"}),
+            ("missing or different", {"channel": "homebrew-rc"}),
             ("snapshots cannot be published", {"ref": "refs/tags/v0.0.0-snapshot.abc"}),
             ("tip of origin/main", {"ref": "refs/tags/v1.0.1",
                                     "authorization": f"v1.0.1 {self.candidate} github"}),
@@ -69,6 +70,18 @@ class ReleaseGuardTest(unittest.TestCase):
         for message, overrides in cases:
             with self.subTest(overrides=overrides), self.assertRaisesRegex(ValueError, message):
                 self.authorize(**overrides)
+
+    def test_homebrew_requires_authorization_for_the_exact_channel(self):
+        self.assertEqual(self.authorize(
+            channel="homebrew-rc", authorization=f"v1.0.0-rc.1 {self.candidate} homebrew-rc",
+        ), "prerelease")
+        self.git("checkout", "--quiet", "--detach", self.stable)
+        args = {"ref": "refs/tags/v1.0.0", "expected": self.stable, "built": self.stable}
+        self.assertEqual(self.authorize(
+            **args, channel="homebrew-stable", authorization=f"v1.0.0 {self.stable} homebrew-stable",
+        ), "stable")
+        with self.assertRaisesRegex(ValueError, "candidate Homebrew channel"):
+            self.authorize(**args, channel="homebrew-rc", authorization=f"v1.0.0 {self.stable} homebrew-rc")
 
     def test_checkout_mismatch(self):
         self.git("checkout", "--quiet", "--detach", self.stable)

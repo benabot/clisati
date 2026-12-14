@@ -1,6 +1,6 @@
 # Backlog — Clisati V2
 
-**Mis à jour le 13 décembre 2026.** P3 est clôturée à `93e5760`. P4.1 a été
+**Mis à jour le 14 décembre 2026.** P3 est clôturée à `93e5760`. P4.1 a été
 acceptée, intégrée et publiée sur `dev` à `d366138`. P4.2 a été
 acceptée, intégrée et publiée sur `dev` à `af762ba`. Le correctif de
 reset (S1) a été accepté, intégré et publié sur `dev` à `317d1db`.
@@ -30,7 +30,9 @@ sur `dev` à `1fa05f1`. P5.3b.2 est acceptée après qualification native
 Linux AMD64 sur `5b065f5`, intégrée et publiée sur `dev` à `850aa08`.
 P5.3b.3 est acceptée sur `6fa8a5c`, intégrée et publiée sur `dev` à `c832a94`.
 [P5.3b.4](docs/RELEASE.md#p53b4-cloture-apfs) est qualifiée sur APFS isolé
-en ARM64 et Intel à `c91b309`, en attente d’intégration dans `dev`.
+en ARM64 et Intel à `c91b309`, puis [intégrée dans `dev`](docs/RELEASE.md#p53b4-integration)
+à `8e379fc`. La [préparation des taps Homebrew](docs/RELEASE.md#p53b5-tap)
+est prête pour la revue du mainteneur.
 [Intégration P5.3b.1](docs/RELEASE.md#p53b1-integration) ·
 [Qualification AMD64](docs/RELEASE.md#p53b2-linux-amd64).
 [Validation bilingue](docs/P34_BILINGUAL_VALIDATION.md) ·
@@ -751,7 +753,16 @@ P5 prépare la distribution de Clisati après la clôture de P4.
         les droits et le nettoyage sur les deux runners macOS 15.8.3.
       - [x] Qualifier les six PKG sur APFS isolé à `c91b309`, avec
         [27/27 scénarios sur chaque architecture](docs/RELEASE.md#p53b4-cloture-apfs).
-      - [ ] Intégrer le lot et sa clôture dans `dev`.
+      - [x] Lot et clôture publiés dans `dev` à `8e379fc`.
+        [CI, Snapshot et état Apple](docs/RELEASE.md#p53b4-integration).
+    - [x] **P5.3b.5 — Préparation locale du tap Homebrew.** Squelette stable,
+      canaux distincts, garde d’autorisation, provenance par tag et
+      [procédure manuelle](docs/RELEASE.md#p53b5-tap), prêts pour revue.
+    - [ ] **Qualification du tap candidat.** Sur autorisation du mainteneur,
+      créer le tap dédié, vérifier les quatre archives finales et leurs
+      attestations liées à `v1.0.0-rc.1`, puis qualifier le Cask depuis les
+      URL GitHub Releases sur les quatre cibles natives.
+      [Résultats locaux et limites](docs/COMPATIBILITY.md#p53b5-checks).
     - [ ] **Qualification du canal PKG pour la candidate.** Valider sur
       un volume de démarrage macOS récent et propre le véritable PKG
       candidat signé et notarisé avec le garde définitif, avant toute
@@ -990,7 +1001,8 @@ sans achat ni réservation de nom de domaine.
    doivent réussir avant la publication.
 6. Publier sur GitHub Releases les artefacts, checksums SHA-256 et notes
    de version.
-7. Actualiser le tap Homebrew stable une fois les artefacts disponibles.
+7. Actualiser le [tap Homebrew stable](docs/RELEASE.md#p53b5-tap) après
+   vérification des quatre archives finales et autorisation `homebrew-stable`.
 8. Vérifier l’intégrité et l’installation depuis les canaux publiés.
 9. Consigner le tag, le SHA, la date, les canaux et les résultats.
 

@@ -52,7 +52,7 @@ class CaskTests(unittest.TestCase):
         self.assertEqual(result, self.selected)
         self.assertEqual(
             [call.args[2:] for call in attest.call_args_list],
-            [("apple-distribution", SHA)] * 2 + [("snapshot", SHA)] * 2,
+            [("apple-distribution.yml", SHA)] * 2 + [("snapshot.yml", SHA)] * 2,
         )
         ruby = cask.render(VERSION, SHA, 1, result)
         for path, digest in result.values():
@@ -70,7 +70,7 @@ class CaskTests(unittest.TestCase):
             result = cask.archives(None, self.ordinary, VERSION, SHA, "1.27.5", (target,))
         path, digest = self.selected[target]
         self.assertEqual(result, {target: (path, digest)})
-        attest.assert_called_once_with(path, digest, "snapshot", SHA, bundle=None)
+        attest.assert_called_once_with(path, digest, "snapshot.yml", SHA, bundle=None, release_tag=None)
         extract.assert_called_once()
         self.assertEqual(extract.call_args.args[:3], (self.ordinary, path.name, digest))
         verify_binary.assert_called_once_with(extract.return_value, target, SHA, False, "1.27.5", source_root=cask.ROOT)
@@ -136,7 +136,8 @@ class CaskTests(unittest.TestCase):
                     result = cask.archives(directory, None, VERSION, SHA, "1.27.5", (target,),
                                            source_root=source_root, bundle=bundle)
                 self.assertEqual(result, {target: (path, digest)})
-                attest.assert_called_once_with(path, digest, "apple-distribution", SHA, bundle=bundle)
+                attest.assert_called_once_with(path, digest, "apple-distribution.yml", SHA,
+                                               bundle=bundle, release_tag=None)
                 self.assertEqual(extract.call_args.args[:3], (directory, path.name, digest))
                 self.assertEqual(extract.call_args.kwargs, {"source_root": source_root})
                 verify_binary.assert_called_once_with(extract.return_value, target, SHA, False, "1.27.5",
@@ -197,14 +198,80 @@ class CaskTests(unittest.TestCase):
             proof = [{"verificationResult": {"statement": {"subject": subjects}}}]
             run.return_value = json.dumps(proof)
             with self.assertRaisesRegex(ValueError, "no matching attested filename"):
-                cask.attest(path, digest, "apple-distribution", SHA)
+                cask.attest(path, digest, "apple-distribution.yml", SHA)
             subjects[0]["name"] = path.name
             run.return_value = json.dumps(proof)
-            cask.attest(path, digest, "apple-distribution", SHA)
+            cask.attest(path, digest, "apple-distribution.yml", SHA)
             subjects.append({"name": path.name, "digest": {"sha256": "0" * 64}})
             run.return_value = json.dumps(proof)
             with self.assertRaisesRegex(ValueError, "no matching attested filename"):
-                cask.attest(path, digest, "apple-distribution", SHA)
+                cask.attest(path, digest, "apple-distribution.yml", SHA)
+
+    def test_public_attestation_requires_the_source_tag_and_signer_commit(self):
+        path, digest = self.selected["darwin_arm64"]
+        tag = "v1.0.0-rc.1"
+        with patch.object(cask.subprocess, "check_output") as run:
+            run.side_effect = subprocess.CalledProcessError(1, ["gh"], stderr=b"source ref mismatch")
+            with self.assertRaises(subprocess.CalledProcessError):
+                cask.attest(path, digest, "fixture-apple.yml", SHA, release_tag=tag)
+            command = run.call_args.args[0]
+            for flag, value in {
+                "--repo": cask.REPOSITORY,
+                "--signer-workflow": f"{cask.REPOSITORY}/.github/workflows/fixture-apple.yml",
+                "--source-digest": SHA,
+                "--source-ref": f"refs/tags/{tag}",
+                "--signer-digest": SHA,
+            }.items():
+                self.assertEqual(command[command.index(flag) + 1], value)
+            self.assertIn("--deny-self-hosted-runners", command)
+            self.assertNotIn("--bundle", command)
+
+    def test_public_casks_render_the_four_versioned_release_urls(self):
+        for tag, token in (("v1.0.0", "clisati"), ("v1.0.0-rc.1", "clisati-rc")):
+            with self.subTest(tag=tag):
+                # Synthetic archives and attestation results, never publication inputs.
+                for directory in (self.apple, self.ordinary):
+                    lines = []
+                    for target, (original, digest) in self.selected.items():
+                        if original.parent == directory:
+                            name = cask.archive_name(tag, target)
+                            (directory / name).write_bytes(target.encode())
+                            lines.append(f"{digest}  {name}\n")
+                    for archive in directory.glob("*.tar.gz"):
+                        if not archive.name.startswith(f"clisati_{tag}_"):
+                            archive.unlink()
+                    (directory / "checksums.txt").write_text("".join(lines))
+                workflows = ("fixture-apple.yml", "fixture-linux.yaml")
+                with patch.object(cask, "attest") as attest, patch.object(cask, "extract"), \
+                        patch.object(cask, "verify_binary"):
+                    selected = cask.archives(self.apple, self.ordinary, tag, SHA, "1.27.5",
+                                             release_workflows=workflows)
+                self.assertEqual(
+                    [(call.args[2], call.kwargs["release_tag"]) for call in attest.call_args_list],
+                    [(workflows[0], tag)] * 2 + [(workflows[1], tag)] * 2,
+                )
+                ruby = cask.render(tag, SHA, None, selected)
+                self.assertEqual([line for line in ruby.splitlines() if line.startswith("cask ")],
+                                 [f'cask "{token}" do'])
+                self.assertIn(f'version "{tag[1:]}"', ruby)
+                rendered_urls = {
+                    line.strip().removeprefix('url "').removesuffix('"').replace("#{version}", tag[1:])
+                    for line in ruby.splitlines() if line.strip().startswith('url "')
+                }
+                self.assertEqual(rendered_urls, {
+                    f"https://github.com/{cask.REPOSITORY}/releases/download/{tag}/{cask.archive_name(tag, target)}"
+                    for target in cask.TARGETS
+                })
+                self.assertEqual(ruby.count('sha256 "'), 4)
+
+    def test_workflow_options_cannot_mix_recipe_and_public_provenance(self):
+        for version, workflows in (
+            ("v1.0.0", None),
+            ("v1.0.0", ("../fixture-apple.yml", "fixture-linux.yml")),
+            (VERSION, ("fixture-apple.yml", "fixture-linux.yml")),
+        ):
+            with self.subTest(version=version, workflows=workflows), self.assertRaisesRegex(ValueError, "workflow"):
+                cask.archives(self.apple, self.ordinary, version, SHA, "1.27.5", release_workflows=workflows)
 
     def test_channels_distinguish_snapshot_candidate_and_stable(self):
         self.assertEqual(cask.channel(VERSION, SHA, 2), ("clisati-test", f"{VERSION},2"))

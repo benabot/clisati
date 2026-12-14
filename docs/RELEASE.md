@@ -185,8 +185,8 @@ SemVer, y compris les identifiants de prérelease et les métadonnées, ainsi
 que la résolution d’un tag léger et d’un tag annoté dans des dépôts
 synthétiques. Les refus couvrent un tag invalide, un snapshot, un SHA
 différent, des autorisations absentes ou divergentes, un push de branche,
-une stable hors du commit de `main` et une candidate demandant le canal
-Homebrew stable.
+une stable hors du commit de `main` et les tentatives de réutiliser une
+autorisation d’un autre canal Homebrew.
 
 [Le garde-fou](../.github/scripts/release_guard.py) vérifie séparément le
 ref d’événement, le SHA attendu, le SHA compilé, le tag résolu et le
@@ -195,12 +195,14 @@ checkout. Pour une stable, il exige la concordance avec
 depuis le dépôt officiel, refuser une construction modifiée et tirer le
 SHA compilé des métadonnées vérifiées de l’artefact qualifié.
 
-Le mécanisme prévu utilise des environnements protégés distincts pour
-GitHub Releases et le tap stable, limités aux tags autorisés. Le
+Le mécanisme automatisé prévu utilise des environnements protégés distincts
+pour GitHub Releases et l’écriture dans les taps, limités aux tags autorisés. Le
 mainteneur configurera pour le canal concerné le secret d’environnement
 `CLISATI_RELEASE_AUTHORIZATION` sous la forme
-`<tag> <SHA complet> <github|homebrew-stable>`, puis le retirera après le
-run autorisé. Le workflow de confiance transmettra les valeurs
+`<tag> <SHA complet> <github|homebrew-rc|homebrew-stable>`, puis le retirera
+après le run autorisé. La [procédure manuelle](#p53b5-tap) transmet cette
+autorisation à la seule commande locale du garde. Le workflow de confiance
+transmettra les valeurs
 d’événement GitHub et les métadonnées qualifiées sans les interpoler dans
 un script. Sur ce dépôt public, GitHub permet aussi des approbateurs
 d’environnement. Avec un seul mainteneur, l’exigence anti-auto-approbation
@@ -1142,10 +1144,10 @@ jamais le tap stable. [Cycle décidé](DECISIONS.md#cycle-v1).
 
 Le canal stable prévu est `brew install --cask benabot/tap/clisati`, dans
 le futur dépôt `benabot/homebrew-tap`. Un tag candidat produit uniquement
-un Cask `clisati-rc`. La recette locale emploie le Cask `clisati-test` dans
-le tap local `benabot/clisati-test`. Si la qualification nécessite ensuite
-un tap distant, placer `clisati-rc` dans un tap de test dédié. La recette
-stable est réservée à un tag stable autorisé et à ses fichiers réels.
+un Cask `clisati-rc` pour le futur dépôt de qualification distinct
+`benabot/homebrew-clisati-rc`. La recette locale emploie le Cask
+`clisati-test` dans le tap local `benabot/clisati-test`.
+[Initialisation et publication](#p53b5-tap).
 [Choix Formula ou Cask](https://docs.brew.sh/Adding-Software-to-Homebrew) ·
 [Organisation d’un tap](https://docs.brew.sh/How-to-Create-and-Maintain-a-Tap).
 
@@ -1261,13 +1263,8 @@ Le test local a couvert ces cas, les deux révisions de recette et la
 résolution des quatre URL par `brew fetch --os … --arch … --verbose`.
 L’upgrade a conservé le même binaire snapshot et a changé la recette.
 
-Pour les versions distribuées, omettre `--recipe` et fournir le tag, le
-SHA et les deux ensembles finals vérifiés. Écrire la sortie dans un
-fichier temporaire, exiger un code de retour nul avant de le transférer
-dans `Casks/clisati-rc.rb` ou `Casks/clisati.rb` selon le canal puis
-répéter syntaxe, audit et téléchargement des quatre cibles. Les URL de
-release correspondent aux noms GoReleaser. Les workflows de la
-campagne future devront attester ces noms sous leur SHA exact.
+Pour les versions distribuées, suivre la
+[procédure du tap correspondant](#p53b5-tap).
 
 ### Installation Go
 
@@ -2184,8 +2181,8 @@ l’image.
   désinstallations ciblées, préservation du volume de démarrage et
   détachement suivi de la suppression des images.
 
-La qualification APFS isolée est clôturée techniquement, en attente
-d’intégration dans `dev`. Le garde de production est resté inchangé.
+La qualification APFS isolée est clôturée et
+[intégrée dans `dev`](#p53b4-integration). Le garde de production est resté inchangé.
 La qualification essentielle du véritable PKG candidat signé et notarisé
 avec son garde définitif se fera sur un volume de démarrage macOS récent
 et propre avant publication du canal. Le canal PKG peut être reporté
@@ -2195,6 +2192,20 @@ Les essais de coexistence réelle PKG/Homebrew sur ARM64, collisions Intel
 complémentaires, Rosetta, compatibilité effective macOS 13 et premier
 lancement après téléchargement utilisateur normal restent ouverts et
 peuvent suivre P5.3b.5 et P5.4. [Décision de périmètre](DECISIONS.md#decision-p53b4-apfs).
+
+<a id="p53b4-integration"></a>
+
+#### Intégration de P5.3b.4 dans dev
+
+Le 14 décembre 2026, `dev` sur GitHub pointe sur
+`8e379fc1a4ec677095aecb73df51256bcfa393dd`. Les trois runs de push
+ci-dessous portent ce SHA et la branche `dev`.
+
+| Workflow | Résultat dans `dev` |
+| --- | --- |
+| [CI 49288416428](https://github.com/benabot/clisati/actions/runs/49288416428) | 4/4 jobs réussis. |
+| [Snapshot 49288416986](https://github.com/benabot/clisati/actions/runs/49288416986) | 6/6 jobs réussis, avec [l’attestation des quatre archives](https://github.com/benabot/clisati/attestations/80985183). |
+| [Apple snapshot qualification 49288416565](https://github.com/benabot/clisati/actions/runs/49288416565) | Les 5 jobs ont été ignorés, conformément à la politique d’activation Apple. |
 
 #### Protocole de la campagne sur APFS isolé
 
@@ -2400,3 +2411,241 @@ les empreintes originales, les attestations individuelles et leur invocation,
 les signatures, les tickets et le payload sur chaque runner. Seul le ZIP
 original peut satisfaire son empreinte d’origine. Prévoir une adaptation
 revue du téléchargement avant cette reprise. Aucune republication automatique.
+
+<a id="p53b5-tap"></a>
+
+## P5.3b.5 — Taps Homebrew de Clisati
+
+| Canal | Dépôt | Tap et fichier | Installation future |
+| --- | --- | --- | --- |
+| Stable | `benabot/homebrew-tap` | `benabot/tap`, `Casks/clisati.rb` | `brew install --cask benabot/tap/clisati` |
+| Candidate | `benabot/homebrew-clisati-rc` | `benabot/clisati-rc`, `Casks/clisati-rc.rb` | `brew install --cask benabot/clisati-rc/clisati-rc` |
+| Recette | Git local | `benabot/clisati-test`, `Casks/clisati-test.rb` | [Archives `file://` et révision de recette](#recette-homebrew-locale-reproductible) |
+
+### Initialiser les dépôts
+
+Le [squelette stable](homebrew-tap/) contient la documentation publique,
+la licence MIT et `Casks/.gitkeep`. Depuis la racine de Clisati, exécuter
+le bloc dans Bash avec `mode=stable`. Pour la création ultérieure du
+dépôt candidat, utiliser `mode=rc` après autorisation explicite.
+Vérifier le commit local avant de publier le dépôt sans Cask.
+Garder l’annonce d’indisponibilité dans
+le README stable jusqu’au premier Cask.
+
+````bash
+mode=stable
+(
+  set -euo pipefail
+  root=$(git rev-parse --show-toplevel)
+  work=$(mktemp -d "${TMPDIR:-/tmp}/clisati-tap.XXXXXXXX")
+  case "$mode" in
+    stable)
+      tap="$work/homebrew-tap"
+      mkdir "$tap"
+      cp -R "$root/docs/homebrew-tap/." "$tap/"
+      ;;
+    rc)
+      tap="$work/homebrew-clisati-rc"
+      mkdir -p "$tap/Casks"
+      cp "$root/docs/homebrew-tap/LICENSE" "$tap/LICENSE"
+      touch "$tap/Casks/.gitkeep"
+      cat > "$tap/README.md" <<'EOF'
+# Clisati release candidate tap
+
+This tap is for qualification of [Clisati release candidates](https://github.com/benabot/clisati/releases).
+After the candidate Cask is published, install it with:
+
+```sh
+brew install --cask benabot/clisati-rc/clisati-rc
+```
+
+Stable releases use `benabot/tap`. Report issues in the
+[Clisati source repository](https://github.com/benabot/clisati/issues).
+EOF
+      ;;
+    *) exit 1 ;;
+  esac
+  git -C "$tap" init -b main
+  git -C "$tap" add README.md LICENSE Casks/.gitkeep
+  git -C "$tap" diff --cached --check
+  git -C "$tap" commit -m "docs: initialize the Clisati Homebrew tap"
+  printf 'Tap checkout: %s\n' "$tap"
+)
+````
+
+Après revue, conserver dans `tap` le chemin absolu affiché ci-dessus,
+puis exécuter ces commandes avec l’autorisation du mainteneur.
+
+```bash
+gh repo create "benabot/$(basename "$tap")" --public --source "$tap" --remote origin &&
+  git -C "$tap" push -u origin main
+```
+
+Si la création réussit et que le premier push échoue, vérifier l’URL
+d’`origin` et reprendre uniquement le push du commit d’initialisation.
+
+Dans chaque tap, réserver les écritures au mainteneur ou à une identité
+expressément déléguée. Protéger `main` contre la suppression et les
+force push, exiger un historique linéaire et permettre au mainteneur les
+pushs directs en fast-forward. Consigner la revue avec le relevé de
+release. Une future automatisation utilisera une identité distincte
+limitée au droit d’écriture du contenu dans le seul dépôt destination.
+La construction et la vérification restent en lecture seule. Aucun
+secret dans les fichiers ou l’historique des taps.
+[Création d’un dépôt avec gh](https://cli.github.com/manual/gh_repo_create) ·
+[Branches protégées GitHub](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches).
+
+### Vérifier la release et générer un seul Cask
+
+Pour la première candidate, utiliser `v1.0.0-rc.1`, une GitHub Pre-release
+publiée et une autorisation distincte `homebrew-rc`. Pour la première
+stable, utiliser `v1.0.0` après acceptation de la candidate, une GitHub
+Release stable publiée et une autorisation distincte `homebrew-stable`.
+Le garde vérifie dans ce dernier cas la concordance avec `origin/main`
+fraîchement récupérée. Le canal `github` correspond à l’autorisation de
+publier la release GitHub.
+
+Relever dans le rapport de qualification le SHA compilé, la version Go
+et les workflows ayant attesté les deux archives macOS définitives,
+reconstituées après signature et notarisation, et les deux archives Linux
+qualifiées pour le même tag et SHA. Comparer les digests et l’invocation
+aux preuves de qualification finale, avec `clisati --version` relevé
+sur chaque cible. La chaîne de release devra fournir les attestations du
+tag, produites par les workflows de ce commit dans le dépôt Clisati, avec
+les sujets nommés tels que publiés. Le
+manifeste public `checksums.txt` doit contenir les SHA-256 des quatre
+archives finales.
+
+Dans Bash, renseigner `channel`, `tag`, `sha` approuvé, `built_sha` issu des
+artefacts qualifiés, `go_version` sans préfixe `go`, `apple_workflow` et
+`linux_workflow` avec les noms de fichier sous `.github/workflows/`, et
+`approval` avec l’accord enregistré `<tag> <SHA complet> <canal>`.
+Le téléchargement utilise les URL publiques sans identifiants GitHub.
+
+```bash
+(
+  set -euo pipefail
+  case "${channel:?}" in
+    homebrew-rc) token=clisati-rc; prerelease=true ;;
+    homebrew-stable) token=clisati; prerelease=false ;;
+    *) exit 1 ;;
+  esac
+  work=$(mktemp -d "${TMPDIR:-/tmp}/clisati-cask.XXXXXXXX")
+  repo=benabot/clisati
+  ref="refs/tags/${tag:?}"
+  src="$work/source"
+  git clone --no-checkout --no-tags "https://github.com/$repo.git" "$src"
+  git -C "$src" fetch --no-tags origin "$ref:$ref" refs/heads/main:refs/remotes/origin/main
+  test "$(git -C "$src" rev-parse "$ref^{commit}")" = "${sha:?}"
+  git -C "$src" checkout --detach "$ref"
+  CLISATI_RELEASE_AUTHORIZATION="${approval:?}" \
+    python3 -B "$src/.github/scripts/release_guard.py" --repo "$src" \
+      --event workflow_dispatch --ref "$ref" --expected-sha "${sha:?}" \
+      --built-sha "${built_sha:?}" --channel "$channel"
+
+  test "$(gh release view "$tag" -R "$repo" --json tagName,isDraft,isPrerelease,publishedAt \
+    --jq '[.tagName, .isDraft, .isPrerelease, (.publishedAt != null)] | @tsv')" \
+    = "$(printf '%s\tfalse\t%s\ttrue' "$tag" "$prerelease")"
+  base="https://github.com/$repo/releases/download/$tag"
+  download() {
+    curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+      --output "$2" "$base/$1"
+  }
+  download checksums.txt "$work/checksums.txt"
+  mkdir "$work/darwin" "$work/linux"
+  for os in darwin linux; do
+    for arch in arm64 amd64; do
+      name="clisati_${tag}_${os}_${arch}.tar.gz"
+      download "$name" "$work/$os/$name"
+      awk -v name="$name" '$2 == name' "$work/checksums.txt" >> "$work/$os/checksums.txt"
+    done
+  done
+  python3 -B "$src/scripts/homebrew-cask.py" "$tag" "$sha" \
+    --apple "$work/darwin" --ordinary "$work/linux" --go "${go_version:?}" \
+    --apple-workflow "${apple_workflow:?}" --linux-workflow "${linux_workflow:?}" \
+    --source-root "$src" > "$work/$token.rb"
+  ruby -c "$work/$token.rb"
+  printf 'Rendered Cask for review: %s\n' "$work/$token.rb"
+)
+```
+
+`--event workflow_dispatch` sélectionne le mode manuel du garde. Avant
+de copier le rendu, vérifier le token et les quatre stanzas OS/CPU.
+Résoudre `v#{version}` en tag puis comparer chaque URL et empreinte aux
+fichiers téléchargés et aux rapports de qualification. Le générateur
+vérifie chaque SHA-256, le nom du sujet attesté, la ref du tag, le
+workflow et le SHA signataires, les métadonnées Go et les notices. Un
+manifeste incomplet, une attestation de snapshot au même SHA ou une
+provenance divergente arrête la préparation.
+[Vérification des attestations](https://cli.github.com/manual/gh_attestation_verify).
+
+### Préparer et publier le commit du tap
+
+Dans un checkout propre et à jour du seul tap cible, vérifier
+`git remote get-url origin` et copier le fichier validé sous `Casks/`.
+Utiliser `clisati-rc.rb` avec
+`benabot/homebrew-clisati-rc` et `clisati.rb` avec
+`benabot/homebrew-tap`. À la première publication du Cask, retirer
+`Casks/.gitkeep`. Actualiser le README du tap stable à sa première
+publication. Vérifier `git diff --cached --check` et examiner
+`git diff --cached` avant le commit local. Soumettre au mainteneur le
+SHA du commit du tap, le tag Clisati et son SHA, les quatre empreintes et
+le relevé des provenances.
+
+Avant le push autorisé, relancer le garde après avoir rafraîchi les
+refs distantes comme ci-dessus. Vérifier que les fichiers publiés sont
+toujours ceux validés. Depuis le checkout du tap correspondant,
+publier le commit approuvé avec `git push origin HEAD:refs/heads/main`
+en fast-forward. Vérifier sa présence sur la branche distante. Les
+Casks publics emploient des SHA-256 par cible et des URL de tag exactes.
+Les URL `latest`, `file://`, `sha256 :no_check` et les scripts distants
+sont exclus des Casks publics.
+
+### Qualifier depuis le tap public
+
+Utiliser un Homebrew de test sur chaque cible native avec un préfixe
+propre ou disponible. Renseigner `tap_name` et `qualified_cask` pour le
+seul canal testé selon le tableau. Si le tap est déjà installé,
+actualiser sa copie avant le contrôle.
+
+```bash
+(
+  set -euo pipefail
+  export HOMEBREW_NO_SUDO=1
+  brew tap "$tap_name"
+  brew trust --cask "$qualified_cask"
+  brew fetch --cask --force "$qualified_cask"
+  brew install --cask "$qualified_cask"
+  "$(brew --prefix)/bin/clisati" --version
+  brew uninstall --cask "$qualified_cask"
+)
+```
+
+Vérifier la confiance du seul Cask avec `brew trust`. Comparer la version
+et le SHA affichés au tag qualifié, vérifier une première exécution, les
+notices dans le Caskroom et le retrait du lien et du Caskroom. Sur macOS,
+consigner le premier lancement avec Gatekeeper et la quarantaine
+normale, ainsi que la version système testée. Vérifier aussi
+`brew upgrade --cask "$qualified_cask"` lorsqu’une version précédente du
+même canal existe. Conserver un relevé par cible pour la candidate puis
+pour la stable distribuée. [Manuel brew](https://docs.brew.sh/Manpage) ·
+[Confiance ciblée](https://docs.brew.sh/Tap-Trust) ·
+[Cask Cookbook](https://docs.brew.sh/Cask-Cookbook).
+
+### Reprendre après un échec partiel
+
+Conserver les tags et les fichiers déjà publiés. Comparer l’état GitHub
+Releases et celui du tap à l’accord et au relevé. Après un échec de
+téléchargement ou de push, reprendre au dernier contrôle des quatre
+fichiers et du tag. Si le commit approuvé est déjà distant, poursuivre la
+qualification. Si `main` du tap a avancé, préparer et faire valider un
+nouveau commit en fast-forward. Un Cask défectueux peut être corrigé ou
+retiré par un nouveau commit du tap, avec une trace de l’incident.
+
+Si une release existante est incomplète, seuls les fichiers manquants
+identiques aux sorties déjà qualifiées peuvent être ajoutés, sous réserve
+d’autorisation et des règles d’immutabilité GitHub. Si un fichier déjà
+publié est incorrect ou que GitHub verrouille la release incomplète,
+préparer une candidate suivante ou un correctif stable. Ne jamais
+écraser un asset ni déplacer un tag.
+[Releases immuables](https://docs.github.com/en/repositories/releasing-projects-on-github/about-immutable-releases).

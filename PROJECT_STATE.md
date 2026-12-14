@@ -616,14 +616,35 @@ des reçus et BOM réels, les refus ciblés et les retraits. Le volume de
 démarrage a été préservé et les images ont été supprimées.
 [Preuves GitHub et protocole](docs/RELEASE.md#p53b4-cloture-apfs).
 
-La qualification APFS isolée est clôturée techniquement, en attente
-d’intégration dans `dev`. La recette essentielle sur un volume de
+La qualification APFS isolée est clôturée et intégrée sur `dev` à
+`8e379fc`. La CI et Snapshot ont réussi, avec attestation des quatre
+archives. Les jobs Apple ont été ignorés conformément à la politique.
+[Preuves d’intégration](docs/RELEASE.md#p53b4-integration).
+La recette essentielle sur un volume de
 démarrage macOS récent et propre relève de la qualification du PKG de
 la candidate. Les essais complémentaires peuvent suivre P5.3b.5 et P5.4.
 La publication du canal PKG dépend de la qualification du véritable
 produit candidat signé et notarisé.
 [Décision de périmètre](docs/DECISIONS.md#decision-p53b4-apfs) ·
 [Couverture et limites](docs/COMPATIBILITY.md#p53b4-native).
+
+## P5.3b.5 — Préparation locale des taps Homebrew
+
+Le [squelette stable](docs/homebrew-tap/) est prêt pour la revue du
+mainteneur. `benabot/tap/clisati` reçoit le Cask stable et
+`benabot/clisati-rc/clisati-rc` reçoit la candidate dans un dépôt
+distinct créé ultérieurement sur autorisation. `benabot/clisati-test`
+sert aux recettes locales versionnées. La procédure manuelle vérifie
+le canal autorisé, puis génère le Cask à partir des quatre fichiers
+publics aux SHA-256 et provenances liés au tag et au commit.
+
+Les contrôles locaux couvrent le générateur, le garde, la syntaxe Ruby
+et les quatre URL par canal public sur données synthétiques.
+La qualification depuis le tap candidat attend une GitHub Pre-release
+avec ses quatre archives finales et attestations de tag. La publication
+stable relève de P6.6.
+[Procédure et reprise](docs/RELEASE.md#p53b5-tap) ·
+[Résultats et limites](docs/COMPATIBILITY.md#p53b5-checks).
 
 ## Historique des jalons P0 à P2
 

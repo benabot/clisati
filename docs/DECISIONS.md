@@ -1434,11 +1434,12 @@ prévalidation ne lui transmet aucun verrou sur ces chemins.
 ## 2026-12-14 — Clôture de la qualification PKG sur APFS isolé
 
 La qualification technique P5.3b.4 est acceptée sur
-`c91b3097f2930b2cb07eb0fb5ce729bebbd82177`, en attente d’intégration
-dans `dev`. Le périmètre accepté couvre Installer sur volume APFS isolé
+`c91b3097f2930b2cb07eb0fb5ce729bebbd82177`, avec intégration publiée
+dans `dev` à `8e379fc`. Le périmètre accepté couvre Installer sur volume APFS isolé
 en ARM64 et Intel natifs sous macOS 15.8.3 (24H241), avec le PKG historique
 signé et les cinq recettes non signées intégrant le garde courant.
-[Preuves de qualification](RELEASE.md#p53b4-cloture-apfs).
+[Preuves de qualification](RELEASE.md#p53b4-cloture-apfs) ·
+[Preuves d’intégration](RELEASE.md#p53b4-integration).
 
 La qualification de la release candidate doit valider l’installation
 sur un volume de démarrage macOS récent et propre avec le véritable PKG
@@ -1451,3 +1452,25 @@ La coexistence réelle PKG/Homebrew sur ARM64, les collisions Intel
 complémentaires, Rosetta, la compatibilité effective macOS 13 et le
 premier lancement après téléchargement utilisateur normal restent à
 qualifier. Ces essais complémentaires peuvent suivre P5.3b.5 et P5.4.
+
+<a id="decision-p53b5-taps"></a>
+
+## 2026-12-14 — Canaux Homebrew et autorisations de publication
+
+Le stable utilise `benabot/homebrew-tap` (`benabot/tap/clisati`). La
+qualification des candidates utilise un dépôt distinct,
+`benabot/homebrew-clisati-rc` (`benabot/clisati-rc/clisati-rc`), créé
+ultérieurement sur autorisation explicite. Le tap de recette
+`benabot/clisati-test` reste local avec des URL `file://` et une
+révision de recette indépendante du binaire.
+
+Le mainteneur publie manuellement les premiers Casks après revue du
+commit du tap. Le garde exige un accord pour le tag, le SHA et le canal
+exact `homebrew-rc` ou `homebrew-stable`. La stable doit correspondre
+au commit publié sur `main`. Les Casks publics utilisent les quatre
+archives définitives de GitHub Releases et imposent leurs SHA-256 et
+leurs attestations liées à la ref du tag, au SHA et au workflow revu.
+Les préfixes Homebrew utilisent la confiance par Cask. Les pushs directs
+du mainteneur restent en fast-forward. Une éventuelle automatisation
+utilisera une identité restreinte au dépôt du tap concerné.
+[Procédure, politique de protection et reprise](RELEASE.md#p53b5-tap).
