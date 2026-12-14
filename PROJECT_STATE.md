@@ -572,7 +572,7 @@ normal sur un macOS propre, la compatibilité effective avec macOS 13,
 les canaux publics par tag et la release candidate.
 [Matrice de compatibilité](docs/COMPATIBILITY.md#p53b3-native).
 
-## P5.3b.4 — Préparation locale du PKG, 13 décembre 2026
+## P5.3b.4 — Qualification native du PKG sur APFS isolé
 
 Le [workflow ponctuel](.github/workflows/installation-qualification.yml)
 propose une campagne `pkg` sur macOS 15 ARM64 et Intel. Les deux ZIP et
@@ -597,24 +597,33 @@ ont vérifié les références et construit les cinq recettes. La commande
 `hdiutil create` a rejeté `-format UDRW` pour une image vierge. Aucun
 montage, aucune interrogation d’Installer sur l’admissibilité de l’image.
 
-### Troisième campagne et dernière tentative APFS, 14 décembre 2026
+### Troisième campagne, 14 décembre 2026
 
 Sur `1805750`, les deux jobs du [run 49272947254](https://github.com/benabot/clisati/actions/runs/49272947254)
 ont créé, monté, identifié puis nettoyé leur image APFS. La racine,
 initialement `501:20 0755`, a été vérifiée `root:wheel 0755` après
 initialisation. La première liste de reçus de l’image (`--pkgs`) a renvoyé
-1 avant la consultation des destinations Installer. La cause reste ouverte.
+1 avant la consultation des destinations Installer. Le code seul ne
+permet pas d’établir la cause.
 
-La [dernière tentative APFS](docs/RELEASE.md#p53b4-apfs) vérifie d’abord
-les destinations des six produits, puis exige une liste de reçus vide
-explicite par `--pkgs-plist`. Les 77 tests Python, dont 33 pour Installer
-et APFS, ont réussi localement sans création ni montage d’image.
-Le mainteneur peut [autoriser le premier push du nouveau SHA](docs/RELEASE.md#p53b4-activation).
-L’admission de l’image, les installations, les reçus et les retraits
-restent à vérifier. Si la cible ou ses reçus ne sont pas exploitables,
-prévoir une VM propre après autorisation. La coexistence
-réelle et la candidate signée avec garde restent des preuves distinctes.
-[Matrice et limites](docs/COMPATIBILITY.md#p53b4-native).
+### Quatrième campagne et clôture technique, 14 décembre 2026
+
+Sur `c91b309`, Installer a admis les six PKG et `--pkgs-plist` a confirmé
+l’inventaire initial vide. Les deux jobs natifs macOS 15.8.3 (24H241)
+ont réussi **27/27 scénarios chacun**, dont l’installation du PKG
+historique signé, le cycle des cinq recettes avec garde, la vérification
+des reçus et BOM réels, les refus ciblés et les retraits. Le volume de
+démarrage a été préservé et les images ont été supprimées.
+[Preuves GitHub et protocole](docs/RELEASE.md#p53b4-cloture-apfs).
+
+La qualification APFS isolée est clôturée techniquement, en attente
+d’intégration dans `dev`. La recette essentielle sur un volume de
+démarrage macOS récent et propre relève de la qualification du PKG de
+la candidate. Les essais complémentaires peuvent suivre P5.3b.5 et P5.4.
+La publication du canal PKG dépend de la qualification du véritable
+produit candidat signé et notarisé.
+[Décision de périmètre](docs/DECISIONS.md#decision-p53b4-apfs) ·
+[Couverture et limites](docs/COMPATIBILITY.md#p53b4-native).
 
 ## Historique des jalons P0 à P2
 

@@ -29,9 +29,8 @@ P5.3a est intégrée à `1ef437e`. P5.3b.1 est acceptée, intégrée et publiée
 sur `dev` à `1fa05f1`. P5.3b.2 est acceptée après qualification native
 Linux AMD64 sur `5b065f5`, intégrée et publiée sur `dev` à `850aa08`.
 P5.3b.3 est acceptée sur `6fa8a5c`, intégrée et publiée sur `dev` à `c832a94`.
-[P5.3b.4](docs/RELEASE.md#p53b4-apfs) reste ouverte. Sur `1805750`,
-les images APFS ont fonctionné sur les deux architectures. La première
-consultation des reçus a échoué avant l’examen des cibles par Installer.
+[P5.3b.4](docs/RELEASE.md#p53b4-cloture-apfs) est qualifiée sur APFS isolé
+en ARM64 et Intel à `c91b309`, en attente d’intégration dans `dev`.
 [Intégration P5.3b.1](docs/RELEASE.md#p53b1-integration) ·
 [Qualification AMD64](docs/RELEASE.md#p53b2-linux-amd64).
 [Validation bilingue](docs/P34_BILINGUAL_VALIDATION.md) ·
@@ -743,24 +742,27 @@ P5 prépare la distribution de Clisati après la clôture de P4.
       20/20 scénarios sur chacun des deux runners natifs macOS 15.8.3.
       [Résultats et limites](docs/RELEASE.md#p53b3-macos).
       - [x] Clôture intégrée et publiée sur `dev` à `c832a94`.
-    - [ ] **P5.3b.4 — PKG et macOS propre.**
+    - [x] **P5.3b.4 — PKG natif sur APFS isolé.**
       - [x] Vérifier les références attestées, construire les cinq PKG
         de recette et tester les gardes extraits sans privilèges.
       - [x] Confirmer le refus réel sur `/usr/local/bin` en mode 0775
         sur les deux runners et la préservation du Cask Intel installé en premier.
       - [x] Valider `-type UDIF`, le montage, l’identité du disque,
         les droits et le nettoyage sur les deux runners macOS 15.8.3.
-      - [ ] [Autoriser la dernière tentative APFS](docs/RELEASE.md#p53b4-activation)
-        au nouveau SHA. Confirmer l’admission des six PKG et la liste vide
-        des reçus avant le refus témoin, l’historique signé et le cycle
-        avec garde. En cas d’incompatibilité, passer au plan de VM propre
-        après autorisation.
-      - [ ] Qualifier l’installation sur un volume de démarrage propre,
-        la coexistence ARM64 et les collisions Intel encore réalisables
-        sur le même système. Conserver la limite Rosetta.
-      - [ ] Vérifier macOS 13 et le premier lancement en quarantaine
-        après téléchargement utilisateur sur système propre. Requalifier
-        le garde dans le PKG signé et notarisé de la candidate autorisée.
+      - [x] Qualifier les six PKG sur APFS isolé à `c91b309`, avec
+        [27/27 scénarios sur chaque architecture](docs/RELEASE.md#p53b4-cloture-apfs).
+      - [ ] Intégrer le lot et sa clôture dans `dev`.
+    - [ ] **Qualification du canal PKG pour la candidate.** Valider sur
+      un volume de démarrage macOS récent et propre le véritable PKG
+      candidat signé et notarisé avec le garde définitif, avant toute
+      publication du canal. Le canal peut être reporté indépendamment
+      des autres canaux de distribution.
+    - [ ] **Essais complémentaires PKG reportés.** Coexistence Homebrew
+      ARM64, collisions Intel complémentaires, Rosetta, compatibilité
+      effective macOS 13 et premier lancement après téléchargement
+      utilisateur normal. Ces essais complémentaires peuvent suivre
+      P5.3b.5 et P5.4.
+      [Décision de périmètre](docs/DECISIONS.md#decision-p53b4-apfs).
 - [ ] **P5.4 — Paquets Debian, complément.** Définir la matrice `.deb`,
   produire et tester les paquets de release installés depuis un fichier
   local. La distribution par un dépôt APT reste différée.

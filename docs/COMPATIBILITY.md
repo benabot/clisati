@@ -697,26 +697,31 @@ release candidate. [Procédure et références](RELEASE.md#p53b3-macos).
 
 | Environnement et objet | Résultat observé | Qualification ouverte |
 | --- | --- | --- |
-| macOS 27.2.1 (26B131) ARM64, PKG de `1552d65` | Attestation, signature Installer G2, notarisation, ticket staplé et évaluation Gatekeeper en mode installation vérifiés. Universel signé extrait exécuté hors ligne. Aucune quarantaine sur le PKG issu du ZIP récupéré par API. | Installation du snapshot sans garde et retrait sur système jetable. |
-| Même hôte, recettes de `c832a94` | Deux archives Darwin attestées, Go 1.27.5, tranches comparées après assemblage. Cinq produits non signés inspectés, cinq gardes sur fixtures. Universel extrait exécuté en ARM64 hors ligne. | Exécution privilégiée du garde, versions, collisions, BOM et reçus réels. |
+| macOS 27.2.1 (26B131) ARM64, PKG de `1552d65` | Attestation, signature Installer G2, notarisation, ticket staplé et évaluation Gatekeeper en mode installation vérifiés. Universel signé extrait exécuté hors ligne. Aucune quarantaine sur le PKG issu du ZIP récupéré par API. | Installation et retrait confirmés ensuite sur APFS isolé. |
+| Même hôte, recettes de `c832a94` | Deux archives Darwin attestées, Go 1.27.5, tranches comparées après assemblage. Cinq produits non signés inspectés, cinq gardes sur fixtures. Universel extrait exécuté en ARM64 hors ligne. | Cycle avec reçus et BOM réels confirmé ensuite sur APFS isolé. |
 | [macOS 15.8.3 ARM64](https://github.com/benabot/clisati/actions/runs/49257576546/job/151543037497) | Sur `cf1873d`, Installer a refusé la recette sur `/` à cause de `/usr/local/bin` en mode 0775. Job en échec. | Cycle sur préfixe fiable, coexistence réelle avec `/opt/homebrew` et retraits indépendants. |
 | [macOS 15.8.3 Intel](https://github.com/benabot/clisati/actions/runs/49257576546/job/151543037966) | Même refus sur `/` avant et après installation du Cask. Cask préservé. Job en échec. | Cycle positif, collision au niveau du fichier et ordre PKG puis Homebrew si le préfixe le permet. |
 | macOS 15.8.3, image APFS [ARM64](https://github.com/benabot/clisati/actions/runs/49264081312/job/151565176119) et [Intel](https://github.com/benabot/clisati/actions/runs/49264081312/job/151565175800) | Sur `e576c27`, les deux jobs échouent sur `hdiutil create -format UDRW` avant montage. | Création corrigée et vérifiée au run suivant. |
-| macOS 15.8.3, image APFS [ARM64](https://github.com/benabot/clisati/actions/runs/49272947254/job/151595632665) et [Intel](https://github.com/benabot/clisati/actions/runs/49272947254/job/151595632242) | Sur `1805750`, création UDIF, montage, identification, propriétaires actifs, racine initialisée `root:wheel 0755`, détachement et suppression réussis. Échec de `--pkgs` avec code 1 avant `-volinfo`. | Admission par Installer, inventaire initial des reçus, refus témoin, installations, reçus, BOM et retraits réels. |
-| macOS 27.2.1 ARM64, dossier temporaire vide | En lecture seule, `--pkgs` renvoie 1 sans sortie et `--pkgs-plist` renvoie 0 avec une liste vide. | À confirmer sur une image APFS non amorçable sous macOS 15. |
+| macOS 15.8.3, image APFS [ARM64](https://github.com/benabot/clisati/actions/runs/49272947254/job/151595632665) et [Intel](https://github.com/benabot/clisati/actions/runs/49272947254/job/151595632242) | Sur `1805750`, création UDIF, montage, identification, propriétaires actifs, racine initialisée `root:wheel 0755`, détachement et suppression réussis. Échec de `--pkgs` avec code 1 avant `-volinfo`. | Admission et inventaire vérifiés au quatrième run. |
+| macOS 27.2.1 ARM64, dossier temporaire vide | En lecture seule, `--pkgs` renvoie 1 sans sortie et `--pkgs-plist` renvoie 0 avec une liste vide. | Inventaire structuré vide confirmé ensuite sur APFS isolé sous macOS 15.8.3. |
+| macOS 15.8.3 (24H241), image APFS [ARM64](https://github.com/benabot/clisati/actions/runs/49279931834/job/151619804453) et [Intel](https://github.com/benabot/clisati/actions/runs/49279931834/job/151619803810) | Sur `c91b309`, 27/27 scénarios par architecture. Les six PKG sont admis. Installations, cycle de versions, reçus et BOM réels, refus, exécution hors ligne, données synthétiques, retraits et nettoyage validés. Volume de démarrage préservé. | Qualification APFS clôturée techniquement, en attente d’intégration dans `dev`. |
 
-Les trois campagnes ont validé les références et construit les cinq recettes
+Les quatre campagnes ont validé les références et construit les cinq recettes
 sur chaque architecture. Lors de la première, les volumes de démarrage
 System et Data avaient un `st_dev` cohérent et la gestion
-des propriétaires active. Aucun PKG n’a été installé avec succès.
-La [recette sur image APFS](RELEASE.md#p53b4-apfs) ne qualifie ni
-l’installation sur le volume de démarrage ni la coexistence Homebrew.
+des propriétaires active. Le refus du préfixe non fiable et la
+préservation du Cask Intel sur le volume de démarrage complètent les
+[preuves sur APFS isolé](RELEASE.md#p53b4-cloture-apfs).
 
 Les deux universels déclarent `minos 13.0` pour chaque architecture.
 Le produit annonce les deux architectures. Le minimum effectif d’Installer
 et l’exécution sur macOS 13 restent à établir indépendamment des
 [niveaux de support Homebrew](#p53b3-native). Aucune exécution Intel ou
 Rosetta dans la préparation locale. Le préfixe Intel ne contenait pas de
-`/usr/local/bin/brew` sur cet hôte ARM64. Le premier lancement après téléchargement
-utilisateur normal et le PKG signé avec le garde de la candidate restent
-ouverts. [Protocole, empreintes et limites](RELEASE.md#p53b4-pkg).
+`/usr/local/bin/brew` sur cet hôte ARM64. La qualification de la candidate
+couvre l’installation positive sur volume de démarrage macOS récent
+et propre, avec le PKG signé et notarisé contenant le garde définitif.
+La coexistence Homebrew ARM64, les collisions Intel complémentaires,
+Rosetta, macOS 13 et le premier lancement après téléchargement
+utilisateur normal restent ouverts à titre complémentaire.
+[Décision de périmètre](DECISIONS.md#decision-p53b4-apfs).

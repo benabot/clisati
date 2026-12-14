@@ -1428,3 +1428,26 @@ les canaux adaptés sont le Cask et les archives autonomes. Apple
 Installer prend ensuite en charge l’écriture privilégiée. La
 prévalidation ne lui transmet aucun verrou sur ces chemins.
 [Règles et qualification restante](RELEASE.md#p53-pkg-trust).
+
+<a id="decision-p53b4-apfs"></a>
+
+## 2026-12-14 — Clôture de la qualification PKG sur APFS isolé
+
+La qualification technique P5.3b.4 est acceptée sur
+`c91b3097f2930b2cb07eb0fb5ce729bebbd82177`, en attente d’intégration
+dans `dev`. Le périmètre accepté couvre Installer sur volume APFS isolé
+en ARM64 et Intel natifs sous macOS 15.8.3 (24H241), avec le PKG historique
+signé et les cinq recettes non signées intégrant le garde courant.
+[Preuves de qualification](RELEASE.md#p53b4-cloture-apfs).
+
+La qualification de la release candidate doit valider l’installation
+sur un volume de démarrage macOS récent et propre avec le véritable PKG
+candidat signé et notarisé contenant le garde définitif. Une qualification
+satisfaisante de ce produit conditionne la publication du canal PKG.
+Si nécessaire, publier les autres canaux selon leurs propres critères
+et reporter le canal PKG.
+
+La coexistence réelle PKG/Homebrew sur ARM64, les collisions Intel
+complémentaires, Rosetta, la compatibilité effective macOS 13 et le
+premier lancement après téléchargement utilisateur normal restent à
+qualifier. Ces essais complémentaires peuvent suivre P5.3b.5 et P5.4.

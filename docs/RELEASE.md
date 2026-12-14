@@ -1862,10 +1862,11 @@ ont réussi sur les deux architectures.
 Les journaux attestent la présence de `com.apple.quarantine` sur les
 binaires installés par Homebrew et leur exécution réussie sur les runners.
 Le premier lancement après un téléchargement utilisateur normal sur un
-macOS propre reste à qualifier avec Gatekeeper en P5.3b.4. Restent aussi
-ouverts le cycle du PKG, les reçus Installer, les collisions PKG/Homebrew,
-la compatibilité effective avec macOS 13, les canaux publics par tag et
-la release candidate.
+macOS propre avec Gatekeeper fait partie des essais complémentaires.
+Le cycle du PKG et les reçus Installer sont désormais validés sur APFS
+isolé. Les collisions PKG/Homebrew complémentaires, la compatibilité
+effective avec macOS 13, les canaux publics par tag et la qualification de
+la candidate restent ouverts. [Clôture APFS](#p53b4-cloture-apfs).
 
 Le garde initial exige le dépôt et son identifiant, un push sur
 `build/p53-installation`, le SHA exact de la branche et du push,
@@ -1906,7 +1907,8 @@ et l’horodatage sécurisé. Il vérifie le ticket Apple avec
 binaire aux données de la soumission acceptée. Il répète le contrôle
 sur le binaire installé. L’attribut de quarantaine est relevé s’il
 est présent. Le premier lancement dûment mis en quarantaine par un
-téléchargement utilisateur sur un système propre relève de P5.3b.4.
+téléchargement utilisateur sur un système propre reste un essai
+complémentaire reporté.
 [Notarisation des exécutables autonomes](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow/).
 
 Les révisions 1 et 2 du Cask `clisati-test` utilisent le même binaire
@@ -2027,7 +2029,7 @@ les mêmes preuves sur chaque runner. Cette vérification locale peut
 
 <a id="p53b4-pkg"></a>
 
-### P5.3b.4 — Qualification Installer préparée le 13 décembre 2026
+### P5.3b.4 — Qualification Installer native sur APFS isolé
 
 La clôture de P5.3b.3 est publiée sur `dev` à
 `c832a94e745480173de7a5563804c355b61c1c98`.
@@ -2126,7 +2128,7 @@ cinq recettes. Sur macOS 15.8.3, `hdiutil` a quitté avec le code 1 et le
 diagnostic `create: -format requires -srcfolder or -srcdevice`. L’échec
 précède le montage et la consultation d’Installer pour cette cible.
 
-#### Troisième campagne du 14 décembre 2026 et dernière tentative APFS
+#### Troisième campagne du 14 décembre 2026
 
 Sur `1805750f09999a53fa8e826f916bba15d225f250`, la [CI](https://github.com/benabot/clisati/actions/runs/49272947244)
 a réussi 4/4 jobs et [Snapshot](https://github.com/benabot/clisati/actions/runs/49272947321)
@@ -2146,6 +2148,56 @@ journal. Aucun diagnostic visible n’établit la cause. La campagne
 s’est arrêtée avant `-dominfo` et `-volinfo`. L’absence de base de reçus
 initialisée reste une hypothèse.
 
+<a id="p53b4-cloture-apfs"></a>
+
+#### Quatrième campagne et clôture technique du 14 décembre 2026
+
+Sur `c91b3097f2930b2cb07eb0fb5ce729bebbd82177`, la
+[CI 49279931836](https://github.com/benabot/clisati/actions/runs/49279931836)
+a réussi 4/4 jobs et [Snapshot 49279931892](https://github.com/benabot/clisati/actions/runs/49279931892)
+5/5 jobs obligatoires. Le [run 49279931834](https://github.com/benabot/clisati/actions/runs/49279931834)
+a exécuté la campagne `pkg`. Linux et Homebrew macOS ont été ignorés
+conformément à cette sélection.
+
+| Job natif | Système | Scénarios réussis |
+| --- | --- | --- |
+| [ARM64 151619804453](https://github.com/benabot/clisati/actions/runs/49279931834/job/151619804453) | macOS 15.8.3 (24H241) | 27/27 |
+| [Intel 151619803810](https://github.com/benabot/clisati/actions/runs/49279931834/job/151619803810) | macOS 15.8.3 (24H241) | 27/27 |
+
+Les deux jobs ont vérifié la provenance, la signature et la notarisation
+des artefacts historiques, construit les cinq PKG de recette et créé,
+monté et sécurisé leur image APFS. Installer a proposé le point de
+montage exact pour les six PKG. La requête initiale `--pkgs-plist` a
+confirmé un inventaire vide. Le refus témoin a cité le chemin absolu de
+l’image.
+
+- Installation et retrait du PKG historique signé et notarisé. Installation
+  des recettes non signées avec le garde de production. Vérification des
+  reçus et BOM réels ainsi que des fichiers installés.
+- Réinstallation de `0.0.0`, progression vers `1.0.1`, `1.0.999`,
+  `1.0.1001` et `1.0.1999`, refus de rétrogradation, puis installation
+  de `1.0.1` après retrait.
+- Refus des fichiers tiers, propriétaires et permissions non fiables,
+  ACL, liens symboliques et physiques, BOM portant un lien physique
+  supplémentaire et fichier modifié.
+- Exécution native et hors ligne, conservation des données synthétiques,
+  désinstallations ciblées, préservation du volume de démarrage et
+  détachement suivi de la suppression des images.
+
+La qualification APFS isolée est clôturée techniquement, en attente
+d’intégration dans `dev`. Le garde de production est resté inchangé.
+La qualification essentielle du véritable PKG candidat signé et notarisé
+avec son garde définitif se fera sur un volume de démarrage macOS récent
+et propre avant publication du canal. Le canal PKG peut être reporté
+indépendamment des autres canaux de distribution.
+
+Les essais de coexistence réelle PKG/Homebrew sur ARM64, collisions Intel
+complémentaires, Rosetta, compatibilité effective macOS 13 et premier
+lancement après téléchargement utilisateur normal restent ouverts et
+peuvent suivre P5.3b.5 et P5.4. [Décision de périmètre](DECISIONS.md#decision-p53b4-apfs).
+
+#### Protocole de la campagne sur APFS isolé
+
 **Faisabilité documentaire.** Les six fichiers `Distribution` extraits
 du PKG historique et des cinq recettes omettent `domains`, `rootVolumeOnly`
 et les scripts de sélection de volume. La [référence XML Apple](https://developer.apple.com/library/archive/documentation/DeveloperTools/Reference/DistributionDefinitionRef/Chapters/Distribution_XML_Ref.html)
@@ -2157,8 +2209,8 @@ définit alors `enable_anywhere=true`, y compris pour un volume non système.
 Le 14 décembre, les références ont été téléchargées et revérifiées, les
 cinq recettes reconstruites et les six produits inspectés sans installation.
 Sur macOS 27.2.1 ARM64, `installer -dominfo -plist` renvoyait une liste
-vide et `-volinfo -plist` proposait `/`. Aucun montage local. L’admission
-d’une image vierge sur macOS 15 reste à démontrer. La documentation
+vide et `-volinfo -plist` proposait `/`. Ce relevé local a précédé la
+validation native du volume isolé sous macOS 15.8.3. La documentation
 [Utilitaire de disque](https://support.apple.com/guide/disk-utility/create-a-disk-image-dskutl11888/mac)
 décrit les images vierges. Aucune copie de conteneur système n’est requise.
 
@@ -2205,7 +2257,7 @@ fichiers du reçu dans `private/var/db/receipts`, conformément au garde.
 Il confronte le volume et l’emplacement retournés par `pkgutil --volume`
 au périphérique des fichiers et du BOM. Toute divergence arrête le job.
 La [convention de l’argument 3](https://bpb-us-e1.wpmucdn.com/sites.psu.edu/dist/4/24696/files/2024/07/psumac2024-macOS-application-packaging-101.pdf#page=119)
-reste à confirmer par un refus devant citer le chemin du volume.
+a été confirmée par le refus témoin sur chaque runner.
 
 **Interprétation de la liste vide.** Sur macOS 27.2.1 ARM64, dans un
 répertoire temporaire vide interrogé en lecture seule, `--pkgs` a renvoyé
