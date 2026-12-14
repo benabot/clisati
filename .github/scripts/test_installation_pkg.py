@@ -96,10 +96,15 @@ id() { echo "$TEST_UID"; }
     def test_workflow_boundaries(self):
         jobs = self.jobs()
         for name, job in jobs.items():
-            self.assertIn(f"vars.P53_QUALIFICATION_CAMPAIGN == '{name}'", job["if"])
+            prefix, ref = ("P54", "refs/heads/build/p54-debian") if name == "deb" else ("P53", apfs.REF)
+            conditions = job["if"].split(" && ")
+            with self.subTest(job=name):
+                self.assertIn(f"github.ref == '{ref}'", conditions)
+                self.assertIn(f"vars.{prefix}_QUALIFICATION_CAMPAIGN == '{name}'", conditions)
+                self.assertIn(f"vars.{prefix}_QUALIFICATION_SHA != ''", conditions)
+                self.assertIn(f"vars.{prefix}_QUALIFICATION_SHA == github.sha", conditions)
         job = jobs["pkg"]
-        for condition in ("github.run_attempt == '1'", "vars.P53_QUALIFICATION_SHA == github.sha",
-                          "github.event_name == 'push'", apfs.REF, str(apfs.REPOSITORY_ID)):
+        for condition in ("github.run_attempt == '1'", "github.event_name == 'push'", str(apfs.REPOSITORY_ID)):
             self.assertIn(condition, job["if"])
         self.assertIs(job["strategy"]["fail-fast"], False)
         self.assertEqual([(i["runner"], i["target"], i["arch"]) for i in job["strategy"]["matrix"]["include"]],

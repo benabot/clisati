@@ -25,7 +25,7 @@ P4 et la transition Clisati sont clôturées. Consulter [PROJECT_STATE.md](PROJE
 pour les travaux intégrés, les limites de validation et la préparation de la distribution.
 Distinguer code existant, choix futurs et preuves réellement obtenues.
 Le README présente l’entraînement disponible depuis les sources. Sa refonte
-publique relève de P6.1. La [charte](docs/BRAND.md) décrit l’identité intégrée.
+publique relève de P6.2. La [charte](docs/BRAND.md) décrit l’identité intégrée.
 
 Ne pas ajouter ni réintroduire scan des dotfiles, détection des outils installés,
 parsing utilisateur, génération ou catalogue. Ne pas recréer de configuration
@@ -127,8 +127,9 @@ L’intégration courante dans `dev` se fait par fast-forward, sans PR obligatoi
    sur le SHA exact du commit à intégrer.
 6. Le mainteneur intègre ce même SHA dans `dev` par fast-forward.
 7. Le mainteneur pousse `dev`.
-8. Vérifier la CI, le workflow Snapshot et l’attestation de ses quatre
-   archives sur ce SHA dans `dev`.
+8. Sur `dev`, vérifier Snapshot et l’attestation de ses quatre archives
+   pour ce même SHA. Les quatre jobs CI s’exécutent sur la branche
+   temporaire avant la promotion. Le push sur `dev` ne les relance pas.
 9. Le mainteneur supprime la branche temporaire distante et locale après
    vérification de son intégration complète et de l’absence de worktree associé,
    sauf raison explicite de la conserver.

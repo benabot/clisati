@@ -92,16 +92,26 @@ jobs:
         with:
           artifact-ids: ${{ needs.package.outputs.artifact-id }}
           path: ${{ runner.temp }}/snapshot
-      - name: Install Linux test tools
+      - name: Prepare Linux test tools
         if: runner.os == 'Linux'
+        env:
+          TARGET: ${{ matrix.target }}
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends fish strace
-      - name: Install the Linux AMD64 SSH fixture server
-        if: matrix.target == 'linux_amd64'
-        run: |
-          sudo apt-get install -y --no-install-recommends openssh-server
-          sudo install -d -m 0755 /run/sshd
+          missing=()
+          command -v fish >/dev/null || missing+=(fish)
+          command -v strace >/dev/null || missing+=(strace)
+          if [[ "$TARGET" == linux_amd64 && ! -x /usr/sbin/sshd ]]; then
+            missing+=(openssh-server)
+          fi
+          if (( ${#missing[@]} )); then
+            if ! sudo -n apt-get install -y --no-install-recommends "${missing[@]}"; then
+              sudo -n apt-get update
+              sudo -n apt-get install -y --no-install-recommends "${missing[@]}"
+            fi
+          fi
+          if [[ "$TARGET" == linux_amd64 ]]; then
+            sudo -n install -d -m 0755 /run/sshd
+          fi
       - name: Extract and qualify the native archive
         env:
           TARGET: ${{ matrix.target }}

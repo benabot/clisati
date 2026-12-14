@@ -122,7 +122,7 @@ ouverts. [Suivi](../TODO.md#p51-banniere-webp) ·
 
 | Workflow | Déclencheurs | Périmètre |
 | --- | --- | --- |
-| [CI](../.github/workflows/ci.yml) | Push de branche, dont les branches de travail et `dev`, et `pull_request` | `go test -count=1 ./...` avec Go 1.26.12 et 1.27.5 sur Ubuntu AMD64, et 1.27.5 sur macOS ARM64. Ubuntu AMD64 en Go 1.27.5 ajoute `go test -race -count=1 ./...`, `go vet ./...`, `go build -mod=readonly ./...` et `go mod verify`. Le job qualité centralise les scanners, le formatage, les workflows et les fixtures d’autorisation. |
+| [CI](../.github/workflows/ci.yml) | Push de branche sauf `dev`, et `pull_request` | `go test -count=1 ./...` avec Go 1.26.12 et 1.27.5 sur Ubuntu AMD64, et 1.27.5 sur macOS ARM64. Ubuntu AMD64 en Go 1.27.5 ajoute `go test -race -count=1 ./...`, `go vet ./...`, `go build -mod=readonly ./...` et `go mod verify`. Le job qualité centralise les scanners, le formatage, les workflows et les fixtures d’autorisation. |
 | [Snapshot](../.github/workflows/snapshot.yml) | Push de branche | Un build sur Ubuntu AMD64 part du SHA exact et exige un arbre propre. Après `goreleaser check`, `goreleaser release --snapshot` produit et vérifie les quatre cibles. Les jobs natifs téléchargent par ID d’artefact et extraient les binaires de ce lot. |
 
 Les deux workflows annulent les exécutions précédentes sur la même ref
@@ -359,6 +359,29 @@ Ces preuves qualifient les snapshots des workflows. La qualification
 signée locale relève de P5.2.3a et celle de la candidate reste liée
 aux réserves de diffusion et à P5.3.
 [Protections et réserves](DECISIONS.md#protections-p522).
+
+<a id="ci-qualification-optimization"></a>
+
+### Qualification de l’optimisation CI
+
+Sur la branche `ci/qualification-optimization`, un seul push du commit
+relu déclenche les quatre contrôles CI et les cinq contrôles Snapshot
+obligatoires. Vérifier leurs neuf réussites sur le SHA exact avant la
+promotion par fast-forward. Les deux qualifications Linux doivent
+réussir, dont le scénario SSH sur AMD64. Consulter l’étape de préparation
+Linux pour relever les installations réellement effectuées. Elle installe
+seulement les outils manquants et actualise l’index APT si une première
+installation échoue.
+
+Après le push du même SHA dans `dev`, attendre les six jobs Snapshot,
+dont l’attestation. Le build et les quatre qualifications portent sur ce
+lot construit sur `dev`. Vérifier les quatre archives avec
+`gh attestation verify`, ainsi que la ref `refs/heads/dev`, le SHA et
+les digests. Vérifier l’absence de second lancement de CI sur le push
+de `dev`. Les quatre résultats CI sont ceux du push préalable sur la
+branche de travail.
+[Procédure d’intégration](../AGENTS.md#integration-protegee) ·
+[Décision et limites](DECISIONS.md#decision-ci-qualification-optimization).
 
 <a id="p523a-apple"></a>
 
@@ -2864,8 +2887,8 @@ Les quatre `.deb` reconstruits sur le runner ont les mêmes SHA-256
 que leurs équivalents AMD64 du tableau ci-dessus.
 
 La recette Debian 13.8 Trixie ARM64 dans la VM UTM et la recette Ubuntu
-sur GitHub Actions clôturent le périmètre de préparation. L’intégration
-dans `dev` reste en attente. Les paquets qualifiés portent des versions
+sur GitHub Actions clôturent le périmètre de préparation. Le lot est
+intégré dans `dev` à `6f40eb5`. Les paquets qualifiés portent des versions
 de recette et contiennent les binaires du snapshot. La distribution
 prévue se fait par fichiers directs, sans dépôt APT. L’intégration du
 constructeur à la chaîne de release, puis la construction, l’attestation

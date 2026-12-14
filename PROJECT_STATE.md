@@ -229,7 +229,7 @@ Le README courant, l’état, le backlog et les références actives ont été
 confrontés aux commandes, au corpus, à l’identité visuelle et au stockage
 XDG de la base `2cfec30`. Les documents datés et les exemples historiques
 gardent leur contexte. Les notes de refonte du README public sont suivies
-en P6.1.
+en P6.2.
 
 Le 11 décembre 2026, le build ciblé de `./cmd/clisati` avec
 `-mod=readonly` et le cache Go local a permis de vérifier en EN/FR les
@@ -655,7 +655,7 @@ stable relève de P6.6.
 [Procédure et reprise](docs/RELEASE.md#p53b5-tap) ·
 [Résultats et limites](docs/COMPATIBILITY.md#p53b5-checks).
 
-## P5.4 — Préparation qualifiée en natif, intégration dans dev en attente
+## P5.4 — Préparation qualifiée en natif et intégrée dans dev
 
 Sur `build/p54-debian`, nFPM 2.49.2 encapsule les binaires Linux attestés du
 snapshot `1f31318` en paquets `clisati` ARM64 et AMD64. L’inspection Debian
@@ -673,13 +673,34 @@ les relevés de P5.3b.1 et P5.4.
 Le 14 décembre 2026, la campagne ponctuelle `deb` a réussi dès sa
 première tentative sur Ubuntu 24.04.5 LTS AMD64, au commit
 `8888829aa182f93ec88b09aa5e9a23d22d09727d`. Les preuves ARM64 et AMD64
-clôturent le périmètre de préparation. L’intégration du lot dans `dev`
-reste à faire par le mainteneur. Les paquets qualifiés servent à la recette
+clôturent le périmètre de préparation. Le lot est publié dans `dev` à
+`6f40eb5`. Les paquets qualifiés servent à la recette
 à partir du snapshot. Le constructeur reste à intégrer à la chaîne de
 release, puis les paquets du tag candidat devront être construits,
 attestés et qualifiés avant publication définitive.
 [Clôture et preuves](docs/RELEASE.md#p54-cloture-native) ·
 [Résultats par cible](docs/COMPATIBILITY.md#p54-debian-native).
+
+## Optimisation CI — qualification distante à faire
+
+Sur `ci/qualification-optimization`, la CI contrôle le SHA avant
+promotion. Le push du même SHA dans `dev` déclenche le Snapshot complet
+et l’attestation de ses quatre archives. Les quatre jobs CI sont exécutés
+sur la branche temporaire avant la promotion. Les jobs Linux installent
+uniquement les outils de recette absents.
+
+Le 14 décembre 2026, actionlint, ShellCheck, les 30 tests des gardes
+release et Apple, six scénarios APT simulés, les contrôles Go et
+`goreleaser check` ont réussi. Les quatre archives du snapshot local
+`-dirty` ont passé les vérifications, ainsi que l’exécution native
+macOS ARM64 hors ligne et sous PTY. La suite complète des scripts Python
+passe 83 tests sur 83. Le test `test_workflow_boundaries` vérifie la
+branche, la campagne et le SHA autorisés avec les variables P5.3 pour
+les jobs d’installation et P5.4 pour le job Debian.
+
+Les neuf noms de contrôle correspondent aux rulesets actifs de `dev`
+et `main`. La [qualification GitHub](docs/RELEASE.md#ci-qualification-optimization)
+commence après revue et push du mainteneur.
 
 ## Historique des jalons P0 à P2
 
@@ -1538,7 +1559,7 @@ et le schéma JSON v1 de progression.
 La [licence MIT](LICENSE) et les [notices tierces](THIRD_PARTY_NOTICES.md)
 sont intégrées depuis P5.1, avec un minimum déclaré Go 1.26.0.
 P5.2.1 retient Go 1.27.5 pour la production et inclut les notices dans
-les quatre archives snapshot. P6.1 reprendra le badge et la section
+les quatre archives snapshot. P6.2 reprendra le badge et la section
 licence dans les README EN/FR. La [matrice de compatibilité](docs/COMPATIBILITY.md) consigne
 les preuves locales et l’évaluation d’`os.Root`.
 
@@ -1565,10 +1586,10 @@ des installateurs et binaires sur GitHub Releases, et des Issues et
 Discussions. Il est prévu sans achat ni réservation de nom de domaine.
 GitHub Pages présentera Clisati en détail, en EN/FR, avec une conception
 accessible et écoconçue. Le Wiki reste la référence documentaire approfondie.
-P7 reste optionnel après la première release. La vitrine minimaliste Nuxt
-sur Netlify valoriserait le projet dans le portfolio du mainteneur et
-renverrait vers le site officiel GitHub Pages, qui conserverait son périmètre.
-[Décision de présence publique](docs/DECISIONS.md#presence-publique-clisati).
+Après la publication de `v1.0.0`, P7 prévoit une vitrine Nuxt statique en
+anglais sur Netlify. Elle renverra vers GitHub Pages et le Wiki, sans
+dupliquer la documentation.
+[Feuille de route](TODO.md#lancement-public-p3-p6).
 
 ## Validation et limites de preuve
 

@@ -373,9 +373,10 @@ de préparation déjà réalisées.
 | Moment | Travaux et conditions |
 | --- | --- |
 | Préparation commune | Mettre en œuvre la licence MIT choisie et qualifier les cibles de distribution, auditer les références V1, inventorier les textes et concevoir la localisation. |
-| Ordre des prochains lots | Intégrer la préparation P5.4 qualifiée en natif dans `dev`, puis préparer la campagne candidate. P5.2.3b et la préparation P5.3 sont acceptées. |
-| Version candidate | Publier la prérelease obligatoire `v1.0.0-rc.1` à la convergence de P5.2 et P5.3. Qualifier les artefacts et canaux réels avant la stable. |
-| Lancement | La release publique bilingue exige traductions et recettes validées, binaires et installateurs vérifiés, validation de [P5.1.1](#p511-shell-independence), README fidèle, Pages et Wiki EN/FR, licence et contribution. Les annonces suivent un essai complet de découverte, d’installation et de première séance. La [publication officielle P6.6](#p66-publication-officielle) et la communication requièrent une autorisation explicite. P7 est optionnel après la première release. |
+| Avant la candidate | P5.4 est intégrée dans `dev`. Qualifier l’optimisation CI, finaliser la chaîne de release, puis réaliser l’[audit différentiel final indépendant](#audit-differentiel-final). |
+| Version candidate | Publier la [prérelease obligatoire `v1.0.0-rc.1`](#p51-premiere-candidate) après l’audit et qualifier les artefacts et canaux finaux. |
+| Lancement | Suivre P6.1 à P6.6 dans l’ordre. La release publique bilingue exige traductions et recettes validées, binaires et installateurs vérifiés, validation de [P5.1.1](#p511-shell-independence), README fidèle, Pages et Wiki EN/FR, licence et contribution. Les annonces suivent un essai complet de découverte, d’installation et de première séance. La [publication de `v1.0.0`](#p66-publication-officielle) et la communication requièrent une autorisation explicite. |
+| Après `v1.0.0` | Réaliser la [vitrine complémentaire P7](#p7-vitrine-clisati). |
 
 Le choix entre bêta technique et sortie publique unique reste ouvert.
 Une bêta apporte des retours plus tôt sur les plateformes et l'installation,
@@ -764,13 +765,15 @@ P5 prépare la distribution de Clisati après la clôture de P4.
   - [x] Qualifier les paquets sur Ubuntu 24.04.5 LTS AMD64. Première
     tentative réussie sur `8888829`.
     [Job natif](https://github.com/benabot/clisati/actions/runs/49333216324/job/151807820869).
-- [ ] **Intégrer la préparation P5.4 dans `dev`.** Appliquer la
-  [procédure sous protections](AGENTS.md#integration-protegee) au SHA
-  exact du lot à intégrer.
-- [ ] **Paquets Debian de la candidate.** Intégrer le constructeur à la
-  chaîne de release, puis construire, attester et qualifier les `.deb`
-  issus du tag candidat avant publication définitive. La distribution
-  prévue se fait par fichiers directs, sans dépôt APT.
+- [x] **P5.4 — Intégration définitive.** Publiée dans `dev` à `6f40eb5`.
+- [ ] **Optimisation ciblée de la CI — Qualification en attente.** Après
+  revue, vérifier les neuf contrôles sur le SHA exact de la branche
+  temporaire. Après promotion du même SHA dans `dev`, vérifier les six jobs
+  Snapshot et l’attestation des quatre archives. Les quatre jobs CI sont
+  exécutés avant promotion.
+  [Recette GitHub](docs/RELEASE.md#ci-qualification-optimization).
+- [ ] **Finalisation de la chaîne de release.** Intégrer le constructeur
+  Debian avant l’[audit différentiel final indépendant](#audit-differentiel-final).
 
 Le premier lancement exige une licence disponible, des artefacts et
 checksums vérifiés, des notes cohérentes et une installation native
@@ -794,10 +797,12 @@ et évaluer séparément l’accès aux révisions antérieures qui le contienne
 
 <a id="p51-premiere-candidate"></a>
 
-### Première candidate obligatoire
+### Release candidate v1.0.0-rc.1 et qualification finale
 
-À la convergence de P5.2 et P5.3, identifier le SHA de la candidate sur
-`dev` ou sur une branche de stabilisation issue de `dev`. Après
+Après finalisation de la chaîne, convergence de P5.2 et P5.3 et
+[audit différentiel final indépendant](#audit-differentiel-final),
+identifier le SHA de la candidate sur `dev` ou sur une branche de
+stabilisation issue de `dev`. Après
 [qualification définitive de l’autonomie](docs/COMPATIBILITY.md#verdict-local-et-suite-pour-les-artefacts)
 des artefacts candidats et autorisation du mainteneur pour ce tag et ce SHA, publier
 `v1.0.0-rc.1` avec le statut **Pre-release** sur GitHub. Si un canal
@@ -809,6 +814,9 @@ effectivement publiés sur chaque cible annoncée. Consigner le SHA, les
 preuves natives et les résultats d’installation, de mise à jour et de
 désinstallation.
 
+- [ ] Construire, attester et qualifier les paquets `.deb` du tag
+  candidat avant publication définitive. La distribution se fait
+  par fichiers directs, sans dépôt APT.
 - [ ] Créer sur autorisation le tap candidat dédié, vérifier les quatre
   archives finales et leurs attestations liées à `v1.0.0-rc.1`, puis
   qualifier le Cask depuis les URL GitHub Releases sur les quatre cibles.
@@ -920,16 +928,20 @@ Toute installation de logiciel ou modification des dotfiles, du shell par
 défaut ou des préférences personnelles du mainteneur requiert son
 autorisation.
 
-### Validation de sécurité avant lancement
+<a id="audit-differentiel-final"></a>
+
+### Audit différentiel final indépendant
 
 Les réserves de portabilité, les validations natives complémentaires
 et la sécurité de distribution restent planifiées en P5.
 
-- [ ] Après remédiation et renommage, réaliser l’unique audit différentiel
-  final avant publication. Vérifier la fermeture des constats bloquants, consigner les
-  risques résiduels explicitement acceptés et vérifier les artefacts
-  effectivement distribués. Élargir la revue uniquement si le diff ou
-  un nouveau risque le justifie. [Critères](docs/SECURITY_AUDIT.md#conditions-de-diffusion).
+- [ ] Après finalisation de la chaîne de release et avant la candidate,
+  réaliser l’unique audit différentiel final avec une revue indépendante.
+  Vérifier la fermeture des constats bloquants et consigner les risques
+  résiduels explicitement acceptés. Vérifier les artefacts effectivement
+  distribués lors de la qualification finale de la candidate. Élargir la
+  revue uniquement si le diff ou un nouveau risque le justifie.
+  [Critères](docs/SECURITY_AUDIT.md#conditions-de-diffusion).
 
 ## P6 — README, Wiki et lancement GitHub
 
@@ -940,14 +952,22 @@ les installateurs et binaires validés en P5. Utiliser les adresses GitHub,
 sans achat ni réservation de nom de domaine.
 [Répartition des canaux](docs/DECISIONS.md#presence-publique-clisati).
 
-- [ ] **P6.1 — README.** Préparer `README.md` en anglais et `README.fr.md`
+- [ ] **P6.1 — Démonstrations CleanShot X et GIF.** Préparer trois parcours
+  sur la version candidate qualifiée avec des données de démo. Capturer
+  une séance générale pour le GIF principal du README, puis la capture
+  réelle d’un raccourci et un entraînement avec réponse, explication et
+  progression pour le Wiki. Montrer la fenêtre du terminal et les
+  touches utiles. Viser 900 à 1 100 px de large, 12 à 15 images/s et 8 à
+  20 s, avec un GIF principal sous les 5 Mo environ. Vérifier contraste,
+  lisibilité et chargement sur GitHub desktop et mobile.
+- [ ] **P6.2 — README bilingue.** Préparer `README.md` en anglais et `README.fr.md`
   en français, avec navigation explicite entre les langues en tête.
   Compacter l’en-tête et éviter le doublon visuel du nom entre le titre
   et la bannière tout en gardant un titre principal accessible. Conserver
   les bannières et la palette Clisati. Déplacer les liens de recette
   interne hors de la présentation principale. Reprendre le badge MIT lié
   à `LICENSE` et la section Licence ou License avec les notices dans chacun
-  des deux README. Intégrer les démonstrations réelles de P6.2. Associer le slogan
+  des deux README. Intégrer les démonstrations réelles de P6.1. Associer le slogan
   **Make your terminal second nature.** au
   positionnement **Learn the terminal by doing.** Prendre Gum, zoxide et bat
   comme références de démonstration, de concision et de structure, avec
@@ -959,14 +979,6 @@ sans achat ni réservation de nom de domaine.
   **Prérequis** à partir de la qualification [P5.1.1](#p511-shell-independence).
   Renvoyer vers le Wiki,
   les releases, la licence et la contribution pour les détails.
-- [ ] **P6.2 — Démonstrations CleanShot X.** Préparer trois parcours sur la
-  version candidate avec des données de démo. Capturer une séance générale
-  pour le GIF principal du README, puis la capture réelle d'un raccourci et
-  un entraînement avec réponse, explication et progression pour le Wiki.
-  Montrer la fenêtre du terminal et les touches utiles. Viser 900 à
-  1 100 px de large, 12 à 15 images/s et 8 à 20 s, avec un GIF principal
-  sous les 5 Mo environ. Vérifier contraste, lisibilité et chargement sur
-  GitHub desktop et mobile.
 - [ ] **P6.3 — Wiki EN/FR.** Commencer par quelques pages utiles avec
   navigation entre langues. Couvrir installation, premiers pas, parcours,
   modes Apprendre et Réviser, types d'exercices, raccourcis, commandes CLI,
@@ -976,7 +988,7 @@ sans achat ni réservation de nom de domaine.
   release, relire les deux langues et les README sur le candidat, épingler
   les médias au tag ou commit correspondant, publier les mises à jour dans
   le dépôt Wiki distinct et vérifier les liens sur GitHub.
-- [ ] **P6.4 — Présentation et retours.** Préparer About, Topics, Social
+- [ ] **P6.4 — Présence GitHub et communauté.** Préparer About, Topics, Social
   Preview, badges vérifiables, licence et contribution. Utiliser GitHub
   Issues pour les anomalies et GitHub Discussions pour les échanges
   communautaires. Préparer une présentation pour les communautés
@@ -984,8 +996,8 @@ sans achat ni réservation de nom de domaine.
   trafic GitHub et retours volontaires sur l’installation, les séances
   terminées et le retour à l’usage. Les étoiles restent un indicateur
   secondaire de visibilité. Le produit reste sans télémétrie.
-- [ ] **P6.5 — GitHub Pages.** Préparer le site officiel principal de
-  Clisati, complet, bilingue, accessible et écoconçu. Intégrer l’identité
+- [ ] **P6.5 — GitHub Pages.** Préparer le support promotionnel web
+  principal de Clisati, bilingue, accessible et écoconçu. Intégrer l’identité
   visuelle, la présentation détaillée du logiciel et de ses fonctionnalités,
   les démonstrations, les chapitres et la philosophie pédagogiques,
   l’installation multiplateforme et la feuille de route. Lier le Wiki
@@ -994,7 +1006,7 @@ sans achat ni réservation de nom de domaine.
 
 <a id="p66-publication-officielle"></a>
 
-### P6.6 — Publication officielle
+### P6.6 — Publication de v1.0.0
 
 1. Vérifier les résultats de la [candidate obligatoire](#p51-premiere-candidate)
    et la qualification de ses artefacts, installateurs et canaux.
@@ -1032,26 +1044,23 @@ réel, les commandes et liens sont vérifiés, et Pages et le Wiki correspondent
 
 RPM, soumission à `homebrew/core`, autres canaux
 et automatisation des captures.
-Les réexaminer selon les besoins observés. Les paquets `.deb` sont suivis
-en P5.4.
+Les réexaminer selon les besoins observés. Les paquets `.deb` finaux
+relèvent de la [qualification de la candidate](#p51-premiere-candidate).
 
-## P7 — Vitrine complémentaire (optionnelle)
+<a id="p7-vitrine-clisati"></a>
 
-- [ ] Décider après la première release si une vitrine minimaliste
-  contribue au projet et au portfolio professionnel du mainteneur.
-- [ ] Si P7 est retenu, préparer le site dans un dépôt indépendant
-  `benabot/clisati-website`. Prévoir Nuxt 4, TypeScript, la génération
-  statique (SSG), l’internationalisation EN/FR et le CSS natif. Netlify
-  assurera l’hébergement et le déploiement automatisé. Soigner l’identité
-  visuelle Clisati, présenter le logiciel en bref, montrer une
-  démonstration principale et quelques fonctionnalités essentielles.
-  Lier le site officiel GitHub Pages, le dépôt et les téléchargements.
-  Vérifier l’écoconception, l’accessibilité et la performance. Le site
-  est statique, sans backend, base de données ni traceur tiers.
+## P7 — Site vitrine complémentaire après v1.0.0
 
-La première release publique relève de P6. Le site officiel GitHub Pages
-conserve son rôle et son contenu complet si la vitrine P7 est réalisée.
-[Décision P6 et P7](docs/DECISIONS.md#presence-publique-clisati).
+- [ ] Après publication de `v1.0.0`, réaliser une vitrine statique en
+  anglais uniquement dans `benabot/clisati-website`, avec Nuxt 4,
+  TypeScript et du CSS natif. L’héberger et la déployer sur Netlify.
+  Présenter le logiciel en bref,
+  montrer une démonstration et quelques fonctionnalités essentielles.
+  Renvoyer vers GitHub Pages, support promotionnel web principal, et vers
+  le Wiki pour la documentation, sans la dupliquer. Lier aussi le dépôt
+  et les téléchargements. Vérifier l’écoconception, l’accessibilité et la
+  performance. Prévoir un site sans backend, base de données ni traceur tiers.
+  [Décision de séquencement et de périmètre](docs/DECISIONS.md#roadmap-clisati-v1).
 
 ## Compléments différés après clôture de P1
 

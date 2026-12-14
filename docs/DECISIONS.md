@@ -716,6 +716,8 @@ Si P7 est réalisé, GitHub Pages conserve son rôle de site officiel principal
 et son périmètre complet. La première release publique relève de P6.
 L’absence d’achat de nom de domaine s’applique aux deux phases.
 [Feuille de route](CLI-DRILL_ROADMAP_LANCEMENT_GITHUB.md#presence-publique-p6-p7).
+Le [séquencement du 14 décembre](#roadmap-clisati-v1) actualise le périmètre
+de P7.
 
 ## 2026-12-10 — P4.3.2, renommage technique en Clisati
 
@@ -1498,3 +1500,44 @@ dpkg accepte d’écraser un fichier non enregistré. Les versions
 antérieures du même paquet et les installations dans d’autres préfixes
 restent compatibles avec les opérations normales d’APT et de dpkg.
 [Procédure, preuves et limites](RELEASE.md#p54-debian).
+
+<a id="decision-ci-qualification-optimization"></a>
+
+## 2026-12-14 — Optimisation ciblée de la qualification CI
+
+Retirer le déclenchement de CI sur les pushs de `dev`. Les neuf contrôles
+doivent réussir sur le SHA exact de la branche de travail avant le
+fast-forward. Conserver CI sur `pull_request`, qui teste le résultat de
+la fusion proposée, et sur les autres pushs de branche, dont `main`.
+Snapshot reconstruit et qualifie sur `dev` le lot de ce SHA avant
+d’attester ses quatre archives. Cela préserve la provenance du lot
+construit sur cette ref.
+
+Conserver `macos-15` sur ARM64 pour les tests Go et le Snapshot.
+`macos-26` est une image standard disponible, sans indication d’une
+file plus courte pour Clisati. Conserver les contrôles pour les
+commits documentaires. Le SHA fait partie du binaire et les archives
+incluent le README, la licence et les notices. Conserver les caches
+désactivés pour ce lot. Les caches des branches de travail ne se
+partagent pas entre branches sœurs et la durée de restauration reste
+à comparer aux gains. Les scanners restent installés à leurs versions
+épinglées et la base de vulnérabilités est consultée à chaque analyse.
+[Images GitHub](https://github.com/actions/runner-images) ·
+[Portée des caches](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching) ·
+[Recette GitHub](RELEASE.md#ci-qualification-optimization).
+
+<a id="roadmap-clisati-v1"></a>
+
+## 2026-12-14 — Séquence de lancement de Clisati v1.0.0
+
+Après l’intégration de P5.4, qualifier l’optimisation CI et finaliser la
+chaîne de release. L’audit différentiel final indépendant précède
+`v1.0.0-rc.1` et sa qualification finale. En P6.1, préparer les
+démonstrations CleanShot X et les GIF sur la candidate qualifiée pour
+les intégrer au README bilingue en P6.2.
+
+GitHub Pages reste le support promotionnel web principal et le Wiki la
+référence documentaire EN/FR. Après publication de `v1.0.0`, P7 prévoit
+une vitrine Nuxt statique en anglais uniquement, hébergée sur Netlify.
+Elle complète GitHub Pages et renvoie vers le Wiki pour la documentation.
+[Feuille de route définitive](../TODO.md#lancement-public-p3-p6).
