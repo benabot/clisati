@@ -2,7 +2,7 @@ name: Installation qualification
 
 on:
   push:
-    branches: [build/p53-installation]
+    branches: [build/p53-installation, build/p54-debian]
 
 permissions:
   contents: read
@@ -14,6 +14,117 @@ defaults:
     shell: bash
 
 jobs:
+  deb:
+    name: Debian package (Linux AMD64)
+    if: >-
+      github.repository == 'benabot/clisati' && github.repository_id == '1261857314' &&
+      github.event_name == 'push' && github.event.forced == false && github.event.repository.fork == false &&
+      github.ref == 'refs/heads/build/p54-debian' && github.event.deleted == false &&
+      vars.P54_QUALIFICATION_CAMPAIGN == 'deb' &&
+      github.run_attempt == '1' && vars.P54_QUALIFICATION_SHA != '' &&
+      vars.P54_QUALIFICATION_SHA == github.sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      P54_SOURCE_SHA: 1f313182bcef60f8744b387d2271d1810e31e091
+      GOTOOLCHAIN: local
+    steps:
+      - name: Require exact authorization and a native AMD64 runner before checkout
+        id: authorize-deb
+        env:
+          APPROVED_SHA: ${{ vars.P54_QUALIFICATION_SHA }}
+          CAMPAIGN: ${{ vars.P54_QUALIFICATION_CAMPAIGN }}
+          PUSH_SHA: ${{ github.event.after }}
+          PUSH_DELETED: ${{ github.event.deleted }}
+          PUSH_FORCED: ${{ github.event.forced }}
+          REPOSITORY_FORK: ${{ github.event.repository.fork }}
+        run: |
+          [[ "$GITHUB_REPOSITORY" == benabot/clisati &&
+             "$GITHUB_REPOSITORY_ID" == 1261857314 &&
+             "$GITHUB_EVENT_NAME" == push &&
+             "$GITHUB_REF" == refs/heads/build/p54-debian &&
+             "$PUSH_DELETED" == false && "$PUSH_FORCED" == false && "$REPOSITORY_FORK" == false &&
+             "$CAMPAIGN" == deb && "$GITHUB_RUN_ATTEMPT" == 1 &&
+             "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ &&
+             "$APPROVED_SHA" == "$GITHUB_SHA" && "$PUSH_SHA" == "$GITHUB_SHA" ]] || {
+            echo 'Qualification refused: repository, push, campaign or exact SHA authorization differs.' >&2
+            exit 1
+          }
+          [[ "$RUNNER_ENVIRONMENT" == github-hosted && "$RUNNER_OS" == Linux &&
+             "$RUNNER_ARCH" == X64 && "$(uname -m)" == x86_64 && "$(id -u)" != 0 ]] || {
+            echo 'Qualification refused: expected an unprivileged GitHub-hosted Linux AMD64 runner.' >&2
+            exit 1
+          }
+          umask 077
+          work="$RUNNER_TEMP/clisati-p54-deb"
+          mkdir -- "$work"
+          printf 'P54_WORK=%s\n' "$work" >> "$GITHUB_ENV"
+          printf 'Qualification SHA: %s\nSnapshot source SHA: %s\n' "$GITHUB_SHA" "$P54_SOURCE_SHA" | tee "$work/report"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: qualification
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.P54_SOURCE_SHA }}
+          path: reference
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.5'
+          cache: false
+          token: ''
+      - name: Test archive validation and exact campaign authorization
+        working-directory: qualification
+        run: python3 -B .github/scripts/test_debian_package.py -b
+      - name: Install verified nFPM and only missing test tools
+        run: |
+          archive="$P54_WORK/nfpm.tar.gz"
+          curl -qfsSL --proto '=https' --max-time 120 --output "$archive" \
+            https://github.com/goreleaser/nfpm/releases/download/v2.49.2/nfpm_2.49.2_Linux_x86_64.tar.gz
+          printf '%s  %s\n' 494554fc9105c0bcea5c5e8e6cb9b4ac155ff5b22f27501c9e9e8d8803ca1c15 "$archive" | sha256sum -c
+          tar -xOzf "$archive" nfpm > "$P54_WORK/nfpm"
+          chmod 0755 "$P54_WORK/nfpm"
+          missing=()
+          command -v strace >/dev/null || missing+=(strace)
+          command -v ip >/dev/null || missing+=(iproute2)
+          if ! command -v readelf >/dev/null || ! command -v ar >/dev/null; then missing+=(binutils); fi
+          if (( ${#missing[@]} )); then
+            sources=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=-)
+            if ! sudo -n apt-get "${sources[@]}" install -y --no-install-recommends "${missing[@]}"; then
+              sudo -n apt-get "${sources[@]}" update
+              sudo -n apt-get "${sources[@]}" install -y --no-install-recommends "${missing[@]}"
+            fi
+          fi
+      - name: Verify the pinned snapshot and build AMD64 recipe packages
+        working-directory: qualification
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C ../reference rev-parse HEAD)" = "$P54_SOURCE_SHA"
+          python3 -B .github/scripts/debian_package.py fetch "$P54_WORK" --arch amd64 2>&1 | tee -a "$P54_WORK/report"
+          python3 -B .github/scripts/debian_package.py build "$P54_WORK" --arch amd64 \
+            --source-root ../reference --nfpm "$P54_WORK/nfpm" 2>&1 | tee -a "$P54_WORK/report"
+      - name: Qualify native dpkg, APT and offline Clisati
+        working-directory: qualification
+        run: |
+          python3 -B .github/scripts/installation_debian.py qualify "$P54_WORK/packages" --arch amd64 \
+            --work "$P54_WORK" 2>&1 | tee -a "$P54_WORK/report"
+      - name: Summarize qualification
+        if: always() && steps.authorize-deb.outcome == 'success'
+        env:
+          QUALIFICATION_STATUS: ${{ job.status }}
+        run: |
+          {
+            printf '## Debian installation qualification on Linux AMD64\n\n'
+            printf 'Job status at reporting: **%s**\n' "$QUALIFICATION_STATUS"
+            printf '<pre>\n'
+            sed -e 's/\&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' "$P54_WORK/report"
+            printf '</pre>\n'
+          } >> "$GITHUB_STEP_SUMMARY"
+
   linux:
     name: Installation channels (Linux AMD64)
     if: >-

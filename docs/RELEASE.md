@@ -1143,7 +1143,7 @@ jamais le tap stable. [Cycle décidé](DECISIONS.md#cycle-v1).
 ### Homebrew et provenance
 
 Le canal stable prévu est `brew install --cask benabot/tap/clisati`, dans
-le futur dépôt `benabot/homebrew-tap`. Un tag candidat produit uniquement
+le dépôt `benabot/homebrew-tap`. Un tag candidat produit uniquement
 un Cask `clisati-rc` pour le futur dépôt de qualification distinct
 `benabot/homebrew-clisati-rc`. La recette locale emploie le Cask
 `clisati-test` dans le tap local `benabot/clisati-test`.
@@ -2422,12 +2422,39 @@ revue du téléchargement avant cette reprise. Aucune republication automatique.
 | Candidate | `benabot/homebrew-clisati-rc` | `benabot/clisati-rc`, `Casks/clisati-rc.rb` | `brew install --cask benabot/clisati-rc/clisati-rc` |
 | Recette | Git local | `benabot/clisati-test`, `Casks/clisati-test.rb` | [Archives `file://` et révision de recette](#recette-homebrew-locale-reproductible) |
 
+<a id="p53-cloture-preparation"></a>
+
+### Clôture de la préparation sur dev
+
+Le périmètre de préparation P5.3 est définitivement intégré sur `dev` à
+`1f313182bcef60f8744b387d2271d1810e31e091`. Les preuves du 14 décembre 2026
+couvrent la CI (4/4 après relance du runner macOS ARM64), Snapshot (6/6,
+dont l’attestation de ses quatre archives) et le workflow Apple ignoré
+conformément à sa politique. La branche distante `build/p53-installation`
+a été supprimée.
+[CI](https://github.com/benabot/clisati/actions/runs/49301610079) ·
+[Snapshot](https://github.com/benabot/clisati/actions/runs/49301610073) ·
+[Apple](https://github.com/benabot/clisati/actions/runs/49301609962).
+
+Le tap stable public est initialisé sur `main` à
+`d52ff4f12fbf54918de2b8d0a303d9564f831f9f`, avec checkout local
+`/Users/benoitabot/Sites/homebrew-tap` et topics `cli`, `clisati`,
+`homebrew`, `homebrew-cask`, `homebrew-tap`. Le ruleset actif `Protect main`
+(29484534) interdit la suppression et les force push et exige un historique
+linéaire. Les pushs directs en fast-forward restent possibles. Le ruleset
+ne comporte aucune dérogation et n’impose aucune PR ni vérification CI.
+Le dépôt contient le squelette initial, avec un premier Cask prévu en P6.6.
+La création du tap candidat relève de la campagne candidate.
+[Tap stable](https://github.com/benabot/homebrew-tap) ·
+[Ruleset](https://github.com/benabot/homebrew-tap/rules/29484534).
+
 ### Initialiser les dépôts
 
 Le [squelette stable](homebrew-tap/) contient la documentation publique,
-la licence MIT et `Casks/.gitkeep`. Depuis la racine de Clisati, exécuter
-le bloc dans Bash avec `mode=stable`. Pour la création ultérieure du
-dépôt candidat, utiliser `mode=rc` après autorisation explicite.
+la licence MIT et `Casks/.gitkeep`. Le mode `stable` documente la procédure
+d’initialisation déjà exécutée. Depuis la racine de Clisati, utiliser
+`mode=rc` dans Bash pour la création ultérieure du candidat après
+autorisation explicite.
 Vérifier le commit local avant de publier le dépôt sans Cask.
 Garder l’annonce d’indisponibilité dans
 le README stable jusqu’au premier Cask.
@@ -2649,3 +2676,168 @@ publié est incorrect ou que GitHub verrouille la release incomplète,
 préparer une candidate suivante ou un correctif stable. Ne jamais
 écraser un asset ni déplacer un tag.
 [Releases immuables](https://docs.github.com/en/repositories/releasing-projects-on-github/about-immutable-releases).
+
+<a id="p54-debian"></a>
+
+## P5.4 — Construction et qualification des paquets Debian
+
+Clisati prépare deux paquets binaires pour installation depuis un fichier
+local, `arm64` et `amd64`. La recette part des archives GoReleaser du
+[Snapshot 49301610073](https://github.com/benabot/clisati/actions/runs/49301610073)
+sur `refs/heads/dev`, commit `1f313182bcef60f8744b387d2271d1810e31e091`.
+L’artefact `clisati-snapshot-1` (ID `16759987785`) a pour SHA-256
+`b75978fbe44a272274cfaad1d0f70c1e9ce2b977b42754eb7a47ab8395e39f4e`.
+Son expiration est fixée au 21 décembre 2026 à 13 h 51 UTC.
+
+Le constructeur épingle le ZIP, contrôle les quatre entrées de
+`checksums.txt` et vérifie les attestations des archives Linux
+sélectionnées. La signature doit lier le nom et le SHA-256 de chaque
+archive au dépôt `benabot/clisati` (ID `1261857314`), au commit source
+et signataire, au workflow `.github/workflows/snapshot.yml` et au
+[run source, tentative 1](https://github.com/benabot/clisati/actions/runs/49301610073/attempts/1).
+L’attestation `81022119` couvre les quatre sujets. Chaque archive
+Linux a été vérifiée individuellement avec son nom et son empreinte.
+Le contrôle exclut les runners auto-hébergés. L’extraction vérifie les
+fichiers attendus, les documents au SHA source, les ELF statiques et les
+métadonnées Go 1.27.5 (`CGO_ENABLED=0`, `-trimpath`, révision Git propre,
+`GOARM64=v8.0` ou `GOAMD64=v1` et 23 versions de modules couvertes par les notices).
+[Attestation du Snapshot](https://github.com/benabot/clisati/attestations/81022119).
+
+| Architecture | SHA-256 de l’archive Linux attestée | SHA-256 de `clisati` |
+| --- | --- | --- |
+| ARM64 | `7679a0737755fdfa402ec6ea4b4c2acae5875b174f5b4a4a87df8e5857671f4d` | `178e26f739f2a4270e29bf5407a9f46aecf724bb2a6b99cd7d2e20bd6e6a6b03` |
+| AMD64 | `6d789e10d90703fe35c2cacf6e1cd4eb080da60060cc863c85e47bf8a4865bde` | `2831dc5c8f77b9a5c262cec951f51f92633ca652810cf8054910b319668c1e25` |
+
+### Construction et contenu
+
+Depuis la racine du dépôt, avec Python 3, `gh`, Go 1.27.5 et nFPM 2.49.2,
+exécuter le bloc ci-dessous. Le checkout fourni par `--source-root` doit
+contenir l’objet Git de référence. Omettre `--arch` construit les deux
+architectures. La commande `build` peut aussi utiliser le ZIP et les
+bundles JSONL conservés dans un nouveau répertoire de travail après
+expiration de l’artefact, avec les mêmes vérifications.
+
+```zsh
+mkdir -p dist
+p54_work=$(mktemp -d "$PWD/dist/p54-debian.XXXXXXXX")
+python3 -B .github/scripts/debian_package.py fetch "$p54_work" &&
+  GOTOOLCHAIN=local python3 -B .github/scripts/debian_package.py build "$p54_work"
+```
+
+Le fichier [nfpm.yaml](../packaging/debian/nfpm.yaml) fixe les métadonnées.
+`SOURCE_DATE_EPOCH` provient du commit de référence. Le constructeur
+transfère les octets de l’exécutable vérifié sans compilation ni réécriture.
+Les sorties se trouvent dans `$p54_work/packages` avec leurs références
+`payload-arm64` et `payload-amd64`. Le workflow Snapshot conserve ses
+quatre archives habituelles. La publication des `.deb` de release
+constitue une étape ultérieure.
+
+Les paquets `clisati` ont pour section `utils`, priorité `optional`,
+mainteneur `Benoît Abot <benoitabot@yahoo.fr>`, page d’accueil
+`https://github.com/benabot/clisati` et une description anglaise de
+l’entraînement bilingue. Le champ `Installed-Size` calculé par nFPM vaut
+6 676 Kio sur ARM64 et 7 024 Kio sur AMD64. L’exécutable statique
+`/usr/bin/clisati` est à `0755`. Les fichiers `copyright`, `LICENSE`,
+`THIRD_PARTY_NOTICES.md` et `README.md` sont à `0644` dans
+`/usr/share/doc/clisati/`. Les répertoires sont à `0755` et le payload
+appartient à `root:root`. Le fichier `copyright` est autonome, avec
+l’origine du code et les textes intégraux. Les deux originaux juridiques
+sont également conservés à l’identique pour permettre leur comparaison
+avec l’archive attestée. Le paquet et son seul `preinst` s’appuient sur
+le système Debian de base. Le contrôle n’ajoute aucune relation de
+dépendance, de remplacement ou de conflit.
+
+| Version dpkg de recette | SHA-256 du paquet ARM64 | SHA-256 du paquet AMD64 |
+| --- | --- | --- |
+| `1.0.0~p54.rc.1` | `e7e3b34f1e43b8df6524698e05430b059be5d9da915406d2e20f1e3bc679a2aa` | `c38bf6161a3f4276a8dad88c6932b4e445d4c40bd961f9f8fc0fabfa67706209` |
+| `1.0.0~p54.stable` | `2e3335966536fe10a655dc407288f0c83b82425367b742c1daa980d69d7a776f` | `195f56d13a76ecf7ca082462755becbdc1f774b8881117a21b191930cfa56b2b` |
+| `1.0.1~p54.rc.1` | `0777d0f9fb586a1a85dee80a794987d490cc59a66e284433d024ded85622cdb6` | `c6d409f2878c6e1e94c1c2bdd8c73fbace8e0ec026c27dd0ae782e8b861e0640` |
+| `1.0.1~p54.stable` | `92cbf83c7afab7b2cd82519dc4d4461ad5a1c8b35a7d2aeb71fe62a419776777` | `41c5e4b22294b1e96af946fe5ce953b20970f058fb389fade818f8214961534b` |
+
+### Versions, installation et retrait
+
+`version_schema: none` transmet la version Debian complète à nFPM 2.49.2.
+Le champ de contrôle conserve la chaîne exacte. Conventions de release
+prévues sans epoch ni révision Debian, `v1.0.0-rc.1` devient
+`1.0.0~rc.1` et `v1.0.0` devient `1.0.0`. Sur Debian, les comparaisons
+ont établi `1.0.0~rc.1 < 1.0.0 < 1.0.1~rc.1 < 1.0.1`, ainsi que l’ordre
+des quatre versions `~p54` du tableau. Chacune de ces recettes affiche
+`0.0.0-snapshot.1f313182bcef60f8744b387d2271d1810e31e091` et le SHA
+source quand on lance le binaire avec `--version`.
+
+```sh
+deb=./clisati_1.0.0~p54.rc.1_arm64.deb
+dpkg-deb --info "$deb"
+dpkg-deb --contents "$deb"
+sudo apt install "$deb"
+# L’installation directe équivalente utilise sudo dpkg -i "$deb".
+/usr/bin/clisati --version
+sudo apt remove clisati
+sudo apt purge clisati
+```
+
+La recette utilise `apt-get` dans un espace réseau isolé. APT acquiert
+ainsi le fichier local et le relevé indique zéro octet à télécharger.
+Sous APT 3.0.4, `--no-download` a empêché la réinstallation d’un
+`.deb` local avec une erreur de chemin interne, même avec un argument
+absolu. Le confinement réseau permet de tester l’installation locale
+avec le comportement normal d’acquisition d’APT.
+
+Dans une base isolée, dpkg a remplacé un fichier étranger non enregistré
+et a protégé un chemin appartenant à un autre paquet. Le
+[`preinst`](../packaging/debian/preinst) couvre la première situation
+en refusant les destinations existantes absentes de la liste de fichiers
+de Clisati, ainsi que les liens symboliques, les types inattendus et les
+diversions dpkg déclarées sur ces destinations. Les montées de version,
+réinstallations et rétrogradations gardent la gestion native de dpkg.
+Ce contrôle lit les destinations du paquet et la base dpkg. Il n’installe
+ni service, ni configuration, ni donnée utilisateur. Le retrait suit les
+fichiers enregistrés par dpkg et préserve le stockage XDG.
+
+[Documentation nFPM](https://nfpm.goreleaser.com/docs/) ·
+[Configuration nFPM](https://nfpm.goreleaser.com/docs/configuration/) ·
+[Code Debian de nFPM 2.49.2](https://github.com/goreleaser/nfpm/blob/v2.49.2/deb/deb.go) ·
+[Debian Policy](https://www.debian.org/doc/debian-policy/) ·
+[Métadonnées et versions](https://www.debian.org/doc/debian-policy/ch-controlfields.html) ·
+[Documentation et copyright](https://www.debian.org/doc/debian-policy/ch-docs.html) ·
+[Manuel apt-get sur Trixie](https://manpages.debian.org/trixie/apt/apt-get.8.en.html).
+
+<a id="p54-activation-amd64"></a>
+
+### Activation ponctuelle AMD64 par le mainteneur
+
+La campagne `deb` du [workflow existant](../.github/workflows/installation-qualification.yml)
+reconstruit et inspecte les quatre recettes AMD64, puis exécute les
+collisions, le cycle dpkg/APT, les vérifications XDG et le test hors ligne
+sur Ubuntu 24.04 AMD64 natif. Elle cible le premier push autorisé de
+`build/p54-debian`, utilise les actions épinglées et le jeton éphémère
+GitHub à droits de lecture pour récupérer le snapshot et ses preuves.
+Le nFPM Linux téléchargé est épinglé par version et SHA-256. La
+coexistence des trois canaux a sa recette sur la VM Debian ARM64.
+
+Après revue et commit du lot sur la branche prévue, activer les deux
+variables avant le premier push du SHA exact. Le bloc est compatible Zsh.
+
+```zsh
+test "$(git branch --show-current)" = build/p54-debian &&
+  p54_sha=$(git rev-parse --verify HEAD) &&
+  gh variable set P54_QUALIFICATION_CAMPAIGN -R benabot/clisati --body deb &&
+  gh variable set P54_QUALIFICATION_SHA -R benabot/clisati --body "$p54_sha" &&
+  git push origin HEAD:refs/heads/build/p54-debian
+```
+
+Consulter le run associé au SHA et retirer les variables temporaires
+après la fin du job. Une relance Actions augmente le numéro de tentative
+et laisse ce job ignoré.
+Si le ZIP a expiré avant l’activation, une référence de campagne revue
+ou un transfert autorisé du ZIP épinglé et de la preuve est nécessaire.
+
+```zsh
+gh run list -R benabot/clisati --workflow installation-qualification.yml \
+  --branch build/p54-debian --commit "$p54_sha"
+gh variable delete P54_QUALIFICATION_SHA -R benabot/clisati
+gh variable delete P54_QUALIFICATION_CAMPAIGN -R benabot/clisati
+unset p54_sha
+```
+
+[Résultats natifs et limites](COMPATIBILITY.md#p54-debian-native).

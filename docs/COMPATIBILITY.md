@@ -742,3 +742,64 @@ des quatre cibles dans les taps publics et leur installation native
 restent à obtenir avec la candidate puis la stable. Les anciennes
 recettes natives et PKG demeurent décrites dans leurs sections.
 [Procédure et critères de publication](RELEASE.md#p53b5-tap).
+
+Le 14 décembre 2026, le tap stable public était initialisé et protégé sur
+`main`. Les preuves CI et Snapshot du SHA de clôture et le ruleset du tap
+sont consignés avec la [clôture de la préparation P5.3](RELEASE.md#p53-cloture-preparation).
+
+<a id="p54-debian-native"></a>
+
+## P5.4 — Paquets Debian directs, 14 décembre 2026
+
+| Cible | Construction et inspection | Qualification native du paquet |
+| --- | --- | --- |
+| Debian 13.8 Trixie ARM64 | nFPM 2.49.2 sur macOS ARM64. Les quatre `.deb` de recette ont été inspectés avec dpkg 1.22.22 sur Debian. ELF AArch64 statique et octets du binaire attesté vérifiés. | Réussie sur `clisati-linux-arm64`, noyau `6.12.121+deb13-arm64`, glibc 2.41, APT 3.0.4. |
+| Ubuntu 24.04 AMD64 | Même construction. Inspection croisée des quatre `.deb` sur Debian ARM64 avec dpkg, readelf et Go 1.27.5. ELF x86-64 statique et octets du binaire attesté vérifiés. | Campagne sur runner GitHub hébergé AMD64 préparée, en attente d’autorisation par SHA et d’exécution. |
+
+Pour les deux architectures, `dpkg-deb` a lu l’enveloppe et le contrôle
+et a extrait les fichiers. Les vérifications couvrent les membres exacts,
+les propriétaires, les modes, l’absence de relations de dépendance et
+l’égalité de chaque fichier avec sa référence. Les quatre versions ont
+été relues dans le champ `Version` et comparées par `dpkg --compare-versions`.
+Un second build macOS ARM64 à partir des mêmes entrées a reproduit les huit
+fichiers octet pour octet. Les cinq tests ciblés couvrent notamment les
+refus d’archives et d’attestations non conformes et le contrôle
+d’autorisation du workflow. `actionlint` et la vérification de syntaxe
+du `preinst` ont réussi.
+[Provenance, métadonnées et SHA-256](RELEASE.md#p54-debian).
+
+Sur Debian ARM64, installation directe avec `dpkg -i`, réinstallation
+identique avec APT, trois montées successives, refus APT en mode `-y`
+sans `--allow-downgrades`, rétrogradation APT avec accord explicite et
+rétrogradation directe dpkg avec avertissement. `apt-get remove`, la
+réinstallation avec APT et la purge ont réussi. APT a lu le fichier
+local sans transfert réseau ni installation de dépendance. Chaque
+version installée a été vérifiée contre le statut dpkg et le payload
+attesté. La recette de collision a préservé un fichier étranger et un
+lien symbolique après refus du `preinst`. Le conflit avec un autre paquet
+a été exercé avec une base dpkg privée.
+
+Le test hors ligne du binaire Debian installé a réussi sous un utilisateur
+non privilégié, avec témoins TCP IPv4 et IPv6 accessibles hors de l’espace
+réseau et inaccessibles dedans. L’aide et le corpus EN/FR, l’entraînement,
+la progression, les préférences, la TUI sous PTY et la restauration du
+terminal ont été vérifiés. La réponse incorrecte n’a créé aucun marqueur
+et la trace `execve` ne montre que Clisati. Les canaux Debian, Homebrew
+local et Go ont été lancés par chemin absolu et sélectionnés en permutant
+le `PATH`. Ils ont relu les mêmes fichiers de progression et de
+préférences synthétiques, qui ont gardé leurs empreintes. Le retrait
+Debian a préservé les deux autres exécutables. Le retrait Homebrew a
+laissé le binaire Go utilisable jusqu’à son propre retrait.
+
+Le contrôle final a relevé l’absence de Clisati dans dpkg et dans les
+emplacements Debian, Homebrew et Go testés, ainsi que l’absence du Cask
+et du tap temporaires. La VM reste disponible avec Homebrew 7.0.21, Go
+1.27.5 et les outils de recette. Les relevés P5.3b.1 sont toujours présents.
+P5.4 conserve ses journaux et ses données synthétiques dans
+`/home/tioneb/clisati-p54-debian.DRz3F6nG/final/`.
+
+Lintian était indisponible sur la VM. La recette vérifie les conventions
+retenues pour une distribution directe. La page de manuel, le changelog
+du paquet, la qualification AMD64 et la qualification des paquets
+construits depuis une release restent hors des preuves acquises.
+[Activation AMD64](RELEASE.md#p54-activation-amd64).

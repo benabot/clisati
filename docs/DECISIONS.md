@@ -1474,3 +1474,27 @@ Les préfixes Homebrew utilisent la confiance par Cask. Les pushs directs
 du mainteneur restent en fast-forward. Une éventuelle automatisation
 utilisera une identité restreinte au dépôt du tap concerné.
 [Procédure, politique de protection et reprise](RELEASE.md#p53b5-tap).
+
+<a id="decision-p54-debian"></a>
+
+## 2026-12-14 — Paquets Debian pour installation locale
+
+Distribuer directement des paquets binaires `clisati` pour ARM64 et AMD64.
+nFPM 2.49.2 encapsule le binaire déjà vérifié de l’archive GoReleaser de
+la même architecture. Les preuves lient le paquet aux octets du binaire,
+aux textes juridiques et à la provenance de l’archive. La publication
+automatique sera traitée dans la chaîne de release.
+
+Le paquet porte une version Debian indépendante de l’affichage du binaire.
+Convertir `vX.Y.Z-rc.N` en `X.Y.Z~rc.N` et `vX.Y.Z` en `X.Y.Z`, sans
+epoch ni révision Debian pour les premières publications. Fournir
+explicitement cette version à nFPM avec `version_schema: none`.
+Les versions `~p54` servent uniquement à la qualification du cycle,
+avec un même binaire snapshot par architecture.
+
+Conserver la gestion des fichiers et des versions par dpkg. Un seul
+`preinst` refuse les destinations étrangères avant déballage parce que
+dpkg accepte d’écraser un fichier non enregistré. Les versions
+antérieures du même paquet et les installations dans d’autres préfixes
+restent compatibles avec les opérations normales d’APT et de dpkg.
+[Procédure, preuves et limites](RELEASE.md#p54-debian).

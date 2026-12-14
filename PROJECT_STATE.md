@@ -473,7 +473,8 @@ Installer. La recette locale inspecte le PKG, exerce le garde sur des
 fixtures et exécute le binaire extrait. La [matrice](docs/COMPATIBILITY.md#p53-installation)
 distingue ces résultats des essais sur une machine propre.
 [Procédure et validations](docs/RELEASE.md#p53a-installation).
-P5.3 reste ouverte pour la qualification des canaux et de la candidate.
+Les qualifications réalisées après P5.3a et les validations de la
+candidate sont suivies dans la [clôture de préparation](#p53--préparation-intégrée-et-tap-homebrew-stable-créé).
 
 Sur la branche `build/p53-installation`, les neuf checks obligatoires
 ont réussi sur `14f54b456f9fd02c9d305bfcb07cda03607c6bc2`.
@@ -628,10 +629,18 @@ produit candidat signé et notarisé.
 [Décision de périmètre](docs/DECISIONS.md#decision-p53b4-apfs) ·
 [Couverture et limites](docs/COMPATIBILITY.md#p53b4-native).
 
-## P5.3b.5 — Préparation locale des taps Homebrew
+## P5.3 — Préparation intégrée et tap Homebrew stable créé
 
-Le [squelette stable](docs/homebrew-tap/) est prêt pour la revue du
-mainteneur. `benabot/tap/clisati` reçoit le Cask stable et
+La préparation P5.3 est intégrée à `1f313182bcef60f8744b387d2271d1810e31e091`
+sur `dev`. Le 14 décembre 2026, la CI a réussi (4/4 après relance du runner
+macOS ARM64) et Snapshot a réussi (6/6 avec attestation). Le workflow Apple
+a été ignoré conformément à sa politique. La branche de travail distante
+`build/p53-installation` a été supprimée.
+[Preuves d’intégration](docs/RELEASE.md#p53-cloture-preparation).
+
+Le [tap stable public](https://github.com/benabot/homebrew-tap) est initialisé
+et protégé sur `main`, au commit `d52ff4f12fbf54918de2b8d0a303d9564f831f9f`.
+Il attend son premier Cask. `benabot/tap/clisati` reçoit le Cask stable et
 `benabot/clisati-rc/clisati-rc` reçoit la candidate dans un dépôt
 distinct créé ultérieurement sur autorisation. `benabot/clisati-test`
 sert aux recettes locales versionnées. La procédure manuelle vérifie
@@ -645,6 +654,27 @@ avec ses quatre archives finales et attestations de tag. La publication
 stable relève de P6.6.
 [Procédure et reprise](docs/RELEASE.md#p53b5-tap) ·
 [Résultats et limites](docs/COMPATIBILITY.md#p53b5-checks).
+
+## P5.4 — Paquets Debian directs
+
+Sur `build/p54-debian`, nFPM 2.49.2 encapsule les binaires Linux attestés du
+snapshot `1f31318` en paquets `clisati` ARM64 et AMD64. L’inspection Debian
+compare tous les fichiers aux octets vérifiés du snapshot. Les versions
+`~p54` servent aux recettes dpkg et APT. Le binaire conserve son identité
+de snapshot complète. Le seul script mainteneur protège les destinations
+du paquet avant déballage.
+
+La recette Debian 13.8 ARM64 a réussi avec dpkg et APT. Le binaire installé
+a passé les contrôles hors ligne et PTY. La coexistence avec le Cask de
+test et `go install` a préservé les données synthétiques. Les trois
+installations de recette ont été retirées. La VM conserve ses outils et
+les relevés de P5.3b.1 et P5.4.
+
+La campagne ponctuelle `deb` sur Ubuntu 24.04 AMD64 attend le commit, son
+autorisation par SHA et le push du mainteneur. L’automatisation de publication
+et la qualification des paquets produits à partir d’une release restent à
+faire. [Procédure, empreintes et activation](docs/RELEASE.md#p54-debian) ·
+[Matrice et validation](docs/COMPATIBILITY.md#p54-debian-native).
 
 ## Historique des jalons P0 à P2
 

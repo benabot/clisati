@@ -1,0 +1,36 @@
+#!/bin/sh
+set -eu
+
+case "$1" in
+    install|upgrade) ;;
+    *) exit 0 ;;
+esac
+
+refuse() {
+    printf 'clisati preinst: refusing to replace %s (%s)\n' "$1" "$2" >&2
+    exit 1
+}
+
+# In a normal dpkg chroot these paths already refer to the target root.
+[ -z "${DPKG_ROOT:-}" ] || refuse "$DPKG_ROOT" 'chrootless installation'
+
+doc=/usr/share/doc/clisati
+for path in /usr/bin/clisati "$doc" "$doc/copyright" "$doc/LICENSE" \
+            "$doc/THIRD_PARTY_NOTICES.md" "$doc/README.md"; do
+    # dpkg otherwise installs a diverted path at a different location.
+    actual=$(/usr/bin/dpkg-divert --truename "$path")
+    [ "$path" = "$actual" ] || refuse "$path" 'dpkg diversion'
+    [ ! -L "$path" ] || refuse "$path" 'symbolic link'
+    [ -e "$path" ] || continue
+    if [ "$path" = "$doc" ]; then
+        [ -d "$path" ] || refuse "$path" 'expected a directory'
+    else
+        [ -f "$path" ] || refuse "$path" 'expected a regular file'
+    fi
+    # A previous Clisati package may own the path during upgrade/reinstall.
+    # In a clean install dpkg would silently overwrite an unowned regular file.
+    if ! paths=$(/usr/bin/dpkg-query --listfiles clisati) ||
+       ! printf '%s\n' "$paths" | /usr/bin/grep -Fxq -- "$path"; then
+        refuse "$path" 'path is not recorded for the Clisati Debian package'
+    fi
+done

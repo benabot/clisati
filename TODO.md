@@ -31,8 +31,9 @@ Linux AMD64 sur `5b065f5`, intégrée et publiée sur `dev` à `850aa08`.
 P5.3b.3 est acceptée sur `6fa8a5c`, intégrée et publiée sur `dev` à `c832a94`.
 [P5.3b.4](docs/RELEASE.md#p53b4-cloture-apfs) est qualifiée sur APFS isolé
 en ARM64 et Intel à `c91b309`, puis [intégrée dans `dev`](docs/RELEASE.md#p53b4-integration)
-à `8e379fc`. La [préparation des taps Homebrew](docs/RELEASE.md#p53b5-tap)
-est prête pour la revue du mainteneur.
+à `8e379fc`. Le périmètre de préparation P5.3 est définitivement intégré
+à `1f31318`. Le tap stable public est initialisé et protégé.
+[Clôture et preuves](docs/RELEASE.md#p53-cloture-preparation).
 [Intégration P5.3b.1](docs/RELEASE.md#p53b1-integration) ·
 [Qualification AMD64](docs/RELEASE.md#p53b2-linux-amd64).
 [Validation bilingue](docs/P34_BILINGUAL_VALIDATION.md) ·
@@ -372,7 +373,7 @@ de préparation déjà réalisées.
 | Moment | Travaux et conditions |
 | --- | --- |
 | Préparation commune | Mettre en œuvre la licence MIT choisie et qualifier les cibles de distribution, auditer les références V1, inventorier les textes et concevoir la localisation. |
-| Ordre des prochains lots | Mener P5.3, puis qualifier la candidate. P5.2.3b est acceptée. |
+| Ordre des prochains lots | Obtenir la qualification AMD64 de P5.4 et préparer la campagne candidate. P5.2.3b et la préparation P5.3 sont acceptées. |
 | Version candidate | Publier la prérelease obligatoire `v1.0.0-rc.1` à la convergence de P5.2 et P5.3. Qualifier les artefacts et canaux réels avant la stable. |
 | Lancement | La release publique bilingue exige traductions et recettes validées, binaires et installateurs vérifiés, validation de [P5.1.1](#p511-shell-independence), README fidèle, Pages et Wiki EN/FR, licence et contribution. Les annonces suivent un essai complet de découverte, d’installation et de première séance. La [publication officielle P6.6](#p66-publication-officielle) et la communication requièrent une autorisation explicite. P7 est optionnel après la première release. |
 
@@ -703,7 +704,7 @@ P5 prépare la distribution de Clisati après la clôture de P4.
         trois sujets attestés et nettoyage distant confirmé par le mainteneur.
         Clôture documentaire publiée sur `dev` à `37f5df9`. Dix jobs
         ordinaires réussis, workflow Apple ignoré au repos et branche supprimée.
-- [ ] **P5.3 — Installation.** [Procédure et état de qualification](docs/RELEASE.md#p53a-installation).
+- [x] **P5.3 — Préparation de l’installation.** [Clôture et preuves](docs/RELEASE.md#p53-cloture-preparation).
   - [x] **P5.3a — Implémentation et recette locale.** Cask à partir des
     artefacts attestés, canal de test distinct, installation Go depuis le
     SHA publié et correctif d’affichage, garde et versions du PKG
@@ -720,13 +721,9 @@ P5 prépare la distribution de Clisati après la clôture de P4.
       [CI](https://github.com/benabot/clisati/actions/runs/49120075956) ·
       [Snapshot](https://github.com/benabot/clisati/actions/runs/49120075933) ·
       [Attestation](https://github.com/benabot/clisati/attestations/80576169).
-  - [ ] **P5.3b — Canaux distants et environnements propres.** Exécuter
-    les [quatre scénarios](docs/RELEASE.md#p53b-recette) sur les cibles
-    annoncées. Couvrir les préfixes standard, le cycle Installer avec reçu,
-    les refus du PKG sur préfixe et reçu, les collisions, la quarantaine et
-    les minima macOS retenus. Synchroniser
-    la qualification des fichiers et des tags réels avec la campagne
-    candidate autorisée. Réserver le Cask stable à la publication stable.
+  - [x] **P5.3b — Préparation sur les cibles natives.** Les campagnes
+    convenues couvrent les préfixes standard et le cycle Installer sur APFS
+    isolé. Les validations des fichiers finaux relèvent de la candidate.
     - [x] **P5.3b.1 — Linux ARM64.** Homebrew au préfixe standard et
       `go install` par SHA qualifiés localement avec tests hors ligne sur
       Debian 13.8 ARM64. Retrait des installations de recette et du tap
@@ -755,28 +752,20 @@ P5 prépare la distribution de Clisati après la clôture de P4.
         [27/27 scénarios sur chaque architecture](docs/RELEASE.md#p53b4-cloture-apfs).
       - [x] Lot et clôture publiés dans `dev` à `8e379fc`.
         [CI, Snapshot et état Apple](docs/RELEASE.md#p53b4-integration).
-    - [x] **P5.3b.5 — Préparation locale du tap Homebrew.** Squelette stable,
-      canaux distincts, garde d’autorisation, provenance par tag et
-      [procédure manuelle](docs/RELEASE.md#p53b5-tap), prêts pour revue.
-    - [ ] **Qualification du tap candidat.** Sur autorisation du mainteneur,
-      créer le tap dédié, vérifier les quatre archives finales et leurs
-      attestations liées à `v1.0.0-rc.1`, puis qualifier le Cask depuis les
-      URL GitHub Releases sur les quatre cibles natives.
-      [Résultats locaux et limites](docs/COMPATIBILITY.md#p53b5-checks).
-    - [ ] **Qualification du canal PKG pour la candidate.** Valider sur
-      un volume de démarrage macOS récent et propre le véritable PKG
-      candidat signé et notarisé avec le garde définitif, avant toute
-      publication du canal. Le canal peut être reporté indépendamment
-      des autres canaux de distribution.
-    - [ ] **Essais complémentaires PKG reportés.** Coexistence Homebrew
-      ARM64, collisions Intel complémentaires, Rosetta, compatibilité
-      effective macOS 13 et premier lancement après téléchargement
-      utilisateur normal. Ces essais complémentaires peuvent suivre
-      P5.3b.5 et P5.4.
-      [Décision de périmètre](docs/DECISIONS.md#decision-p53b4-apfs).
-- [ ] **P5.4 — Paquets Debian, complément.** Définir la matrice `.deb`,
-  produire et tester les paquets de release installés depuis un fichier
-  local. La distribution par un dépôt APT reste différée.
+    - [x] **P5.3b.5 — Tap Homebrew stable.** Dépôt public initialisé et protégé,
+      garde d’autorisation et [procédure manuelle](docs/RELEASE.md#p53b5-tap).
+- [ ] **P5.4 — Paquets Debian directs.** [Procédure et preuves](docs/RELEASE.md#p54-debian).
+  - [x] Construire et inspecter les paquets de recette ARM64 et AMD64
+    à partir des archives Linux attestées, sans recompilation.
+  - [x] Qualifier les paquets sur Debian 13.8 ARM64, vérifier la
+    coexistence avec Homebrew et Go et retirer les trois installations
+    de recette. [Résultats](docs/COMPATIBILITY.md#p54-debian-native).
+  - [ ] Autoriser et exécuter la campagne AMD64 sur le SHA exact du lot,
+    puis consigner ses résultats avant de clôturer la qualification P5.4.
+    [Activation](docs/RELEASE.md#p54-activation-amd64).
+  - [ ] Dans la future chaîne de release, construire les `.deb` à partir
+    des binaires finaux, les vérifier et qualifier leur installation locale
+    avant diffusion. Ce canal distribue directement des fichiers.
 
 Le premier lancement exige une licence disponible, des artefacts et
 checksums vérifiés, des notes cohérentes et une installation native
@@ -813,7 +802,21 @@ Le tap stable est réservé à la stable.
 Qualifier les binaires, archives, checksums, installateurs et canaux
 effectivement publiés sur chaque cible annoncée. Consigner le SHA, les
 preuves natives et les résultats d’installation, de mise à jour et de
-désinstallation. Le passage de `dev` vers `main` et la publication de
+désinstallation.
+
+- [ ] Créer sur autorisation le tap candidat dédié, vérifier les quatre
+  archives finales et leurs attestations liées à `v1.0.0-rc.1`, puis
+  qualifier le Cask depuis les URL GitHub Releases sur les quatre cibles.
+  [Procédure Homebrew](docs/RELEASE.md#p53b5-tap).
+- [ ] Avant diffusion du canal PKG, qualifier le véritable paquet candidat
+  signé et notarisé sur un volume de démarrage macOS récent et propre.
+  Traiter les essais reportés de coexistence Homebrew ARM64, collisions
+  Intel complémentaires, Rosetta, macOS 13 et premier lancement depuis
+  un téléchargement utilisateur normal. Le canal PKG peut être reporté
+  indépendamment des autres canaux.
+  [Décision de périmètre](docs/DECISIONS.md#decision-p53b4-apfs).
+
+Le passage de `dev` vers `main` et la publication de
 `v1.0.0` interviennent en [P6.6](#p66-publication-officielle), après
 validation de la candidate et autorisation explicite.
 [Décision](docs/DECISIONS.md#cycle-v1).
