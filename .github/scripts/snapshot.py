@@ -109,6 +109,7 @@ def verify_binary(binary, target, sha, dirty, go_version, *, source_root=ROOT):
     require(actual == documented and all("Replace" not in item for item in metadata["Deps"]),
             f"{target} modules/notices differ: {actual ^ documented}")
     print(f"OK {target} architecture, Go {go_version} and settings, {len(actual)} module notices", flush=True)
+    return settings["vcs.revision"]
 
 
 def main():
@@ -117,14 +118,22 @@ def main():
     parser.add_argument("sha")
     parser.add_argument("--go", required=True, dest="go_version")
     parser.add_argument("--dirty", action="store_true")
+    parser.add_argument("--tag", help="validate a clean tagged build")
     args = parser.parse_args()
     version = snapshot_version(args.sha, args.dirty)
+    if args.tag:
+        from release_guard import release_version
+
+        require(not args.dirty, "tagged build must be clean")
+        version = release_version(args.tag)
     sums = checksums(args.directory, version)
     for target in TARGETS:
         with tempfile.TemporaryDirectory() as temp:
             name = archive_name(version, target)
             binary = extract(args.directory, name, sums[name], Path(temp))
-            verify_binary(binary, target, args.sha, args.dirty, args.go_version)
+            revision = verify_binary(binary, target, args.sha, args.dirty, args.go_version)
+    if args.tag:
+        print(f"revision={revision}")
 
 
 if __name__ == "__main__":

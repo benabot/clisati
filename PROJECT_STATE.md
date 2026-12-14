@@ -675,32 +675,46 @@ première tentative sur Ubuntu 24.04.5 LTS AMD64, au commit
 `8888829aa182f93ec88b09aa5e9a23d22d09727d`. Les preuves ARM64 et AMD64
 clôturent le périmètre de préparation. Le lot est publié dans `dev` à
 `6f40eb5`. Les paquets qualifiés servent à la recette
-à partir du snapshot. Le constructeur reste à intégrer à la chaîne de
-release, puis les paquets du tag candidat devront être construits,
+à partir du snapshot. L’étape de finalisation P5.2 intègre le
+constructeur. Les paquets du tag candidat devront être construits,
 attestés et qualifiés avant publication définitive.
 [Clôture et preuves](docs/RELEASE.md#p54-cloture-native) ·
 [Résultats par cible](docs/COMPATIBILITY.md#p54-debian-native).
 
-## Optimisation CI — qualification distante à faire
+## Optimisation CI — intégrée et qualifiée
 
-Sur `ci/qualification-optimization`, la CI contrôle le SHA avant
-promotion. Le push du même SHA dans `dev` déclenche le Snapshot complet
-et l’attestation de ses quatre archives. Les quatre jobs CI sont exécutés
-sur la branche temporaire avant la promotion. Les jobs Linux installent
-uniquement les outils de recette absents.
+Le 14 décembre 2026, les neuf contrôles obligatoires ont réussi
+sur `347843209c6314548ec59cd1e277addecf1e53dc` avant sa promotion
+fast-forward dans `dev`. Les six jobs Snapshot de `dev` ont réussi en
+2 min 08 s et les quatre archives ont été attestées. Le push de `dev`
+n’a pas relancé les quatre jobs CI. Apple a été ignoré conformément à
+sa politique. La suite Python locale du lot a réussi 83 tests sur 83.
+[Runs et attestation](docs/RELEASE.md#ci-qualification-optimization).
 
-Le 14 décembre 2026, actionlint, ShellCheck, les 30 tests des gardes
-release et Apple, six scénarios APT simulés, les contrôles Go et
-`goreleaser check` ont réussi. Les quatre archives du snapshot local
-`-dirty` ont passé les vérifications, ainsi que l’exécution native
-macOS ARM64 hors ligne et sous PTY. La suite complète des scripts Python
-passe 83 tests sur 83. Le test `test_workflow_boundaries` vérifie la
-branche, la campagne et le SHA autorisés avec les variables P5.3 pour
-les jobs d’installation et P5.4 pour le job Debian.
+## P5.2 — Chaîne de release implémentée localement
 
-Les neuf noms de contrôle correspondent aux rulesets actifs de `dev`
-et `main`. La [qualification GitHub](docs/RELEASE.md#ci-qualification-optimization)
-commence après revue et push du mainteneur.
+Sur `release/pipeline-finalization`, le workflow de tag protégé
+construit quatre archives, reprend la chaîne Apple pour les exécutables
+macOS et le PKG, puis construit les deux paquets Debian à partir des
+exécutables Linux déjà qualifiés. Les qualifications natives, les IDs
+d’artefacts et les SHA-256 sont vérifiés avant l’attestation. Le job
+GitHub Releases est protégé séparément. Il contrôle l’accord pour le
+tag, le SHA et le canal, la provenance du lot et l’inventaire complet
+du brouillon avant publication.
+
+Le lot public préparé comprend quatre archives, deux `.deb` directs
+et `checksums.txt`. Le PKG est produit pour sa qualification distincte
+sur macOS propre. Les taps restent sur la procédure manuelle et Go
+utilise le module public. Les vérifications locales ont réussi avec les
+tags de fixture candidat et stable, 92 tests Python des scripts GitHub et
+15 tests Cask, des paquets de fixture et des doublures sans identités Apple.
+
+Étape suivante après revue et commit du mainteneur, une qualification
+GitHub ordinaire du SHA exact. L’audit différentiel indépendant précède
+l’exercice du workflow privilégié et la qualification de
+`v1.0.0-rc.1`. Les preuves de recette historiques restent distinctes
+des résultats à obtenir sur les fichiers du tag candidat.
+[Procédure et validations](docs/RELEASE.md#release-pipeline).
 
 ## Historique des jalons P0 à P2
 

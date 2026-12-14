@@ -1526,13 +1526,41 @@ partagent pas entre branches sœurs et la durée de restauration reste
 [Portée des caches](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching) ·
 [Recette GitHub](RELEASE.md#ci-qualification-optimization).
 
+La qualification et la promotion de `347843209c6314548ec59cd1e277addecf1e53dc`
+dans `dev` sont clôturées le 14 décembre 2026. La recette liée consigne
+les neuf contrôles du SHA, les six jobs Snapshot et l’attestation des
+quatre archives.
+
+<a id="decision-release-pipeline"></a>
+
+## 2026-12-14 — Orchestration de la release
+
+Le workflow de tag protégé utilise le même GoReleaser et les mêmes
+qualifications natives que les chaînes existantes. Il encapsule les
+binaires Linux dans les paquets Debian directs et réutilise la chaîne
+Apple dans un job dédié soumis à `apple-signing`. Les qualifications
+et l’attestation portent sur les fichiers finaux, identifiés par leurs
+SHA-256 et les IDs de transfert du même run. La publication passe par
+`github-release` et un accord exact pour le canal `github`. Le job
+vérifie son brouillon complet avant de le rendre public. Le format
+de version, les permissions et l’accord des taps suivent les décisions
+existantes.
+
+Appliquer la possibilité de dissocier le canal Installer déjà prévue
+en [P5.3b.4](#decision-p53b4-apfs). Le PKG universel du tag est
+produit, vérifié et attesté pour la qualification. L’inventaire public
+initial comporte les quatre archives, les deux paquets Debian et le
+manifeste. Le premier exercice de la chaîne privilégiée est réservé à
+la candidate après l’audit différentiel.
+[Procédure de release](RELEASE.md#release-pipeline).
+
 <a id="roadmap-clisati-v1"></a>
 
 ## 2026-12-14 — Séquence de lancement de Clisati v1.0.0
 
-Après l’intégration de P5.4, qualifier l’optimisation CI et finaliser la
-chaîne de release. L’audit différentiel final indépendant précède
-`v1.0.0-rc.1` et sa qualification finale. En P6.1, préparer les
+P5.4 et l’optimisation CI sont intégrées dans `dev`. La qualification
+ordinaire du lot de finalisation de la chaîne précède l’audit différentiel
+final indépendant. Viennent ensuite `v1.0.0-rc.1` et sa qualification finale. En P6.1, préparer les
 démonstrations CleanShot X et les GIF sur la candidate qualifiée pour
 les intégrer au README bilingue en P6.2.
 

@@ -11,6 +11,7 @@ import tarfile
 import tempfile
 
 import qualify
+from release_guard import github_checkout, github_context, installer_version
 from snapshot import ROOT, archive_name, extract, require, snapshot_version, verify_binary
 
 
@@ -68,6 +69,16 @@ def authorize(env, event, head, tip, protected=False):
 
 
 def guard(protected):
+    if os.environ["GITHUB_REF"].startswith("refs/tags/"):
+        _, sha = github_checkout()
+        if protected:
+            require(os.environ.get("MODE") == "sign" and os.environ["GITHUB_JOB"] == "sign"
+                    and os.environ["GITHUB_RUN_ATTEMPT"] == "1"
+                    and os.environ.get("APPROVED") == os.environ.get("CONFIRMED") == sha,
+                    "missing exact release signing authorization")
+        else:
+            require(os.environ["GITHUB_JOB"] == "build", "unexpected release build job")
+        return
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     require(not subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=all"]),
             "dirty checkout")
@@ -109,9 +120,10 @@ def fingerprint(sums):
     return hashlib.sha256(json.dumps(sums, sort_keys=True).encode()).hexdigest()
 
 
-def check_transfer(directory, version, signed):
+def check_transfer(directory, version, signed, *, expected=None):
     sums = manifest(directory, version, signed)
-    require(fingerprint(sums) == os.environ["EXPECTED"], "artifact differs from producing job")
+    require(fingerprint(sums) == (expected if expected is not None else os.environ["EXPECTED"]),
+            "artifact differs from producing job")
     return sums
 
 
@@ -140,7 +152,7 @@ def prepare(temp, sha, version):
     subprocess.run(["/usr/bin/curl", "-qfsS", "--max-time", "30", "--output", cert,
                     "https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer"], check=True)
     require(digest(cert) == G2, "wrong Developer ID G2 intermediate")
-    guard(True)  # Refresh dev after network and archive checks, immediately before signing.
+    guard(True)  # Refresh the authorized remote ref immediately before signing.
 
 
 def verify_code(binary, cpus, tickets, *, identity=None):
@@ -158,8 +170,8 @@ def verify_code(binary, cpus, tickets, *, identity=None):
                 and "CDHash=" + tickets[cpu]["cdhash"] in info.splitlines(), "ticket mismatch")
 
 
-def verify_package(pkg, installer, team, root):
-    subprocess.run([*VERIFY, "package", pkg, installer, team, root], check=True)
+def verify_package(pkg, installer, team, root, version="0.0.0"):
+    subprocess.run([*VERIFY, "package", pkg, installer, team, root, version], check=True)
     subprocess.run(["xcrun", "stapler", "validate", pkg], check=True)
     assessment = subprocess.run(["spctl", "--assess", "--type", "install", "--ignore-cache",
                                  "--no-cache", "--verbose=4", pkg], capture_output=True, text=True, check=True)
@@ -180,7 +192,14 @@ def native(directory, sha, version, target, root):
     verify_code(binary, [ARCHS[target.split("_")[1]]], tickets["zip"])
     _, installer, team = identities()
     pkg = directory / names(version, True)[-1]
-    universal = verify_package(pkg, installer, team, root)
+    if version.startswith("v"):
+        universal = verify_package(pkg, installer, team, root, installer_version(version))
+        for arch, cpu in ARCHS.items():
+            thin = root / f"pkg-{arch}"
+            subprocess.run(["lipo", universal, "-thin", cpu, "-output", thin], check=True)
+            verify_binary(thin, "darwin_" + arch, sha, False, "1.27.5")
+    else:
+        universal = verify_package(pkg, installer, team, root)
     verify_code(universal, list(ARCHS.values()), tickets["pkg"])
     for program in (binary, universal):
         qualify.offline(program, version, sha)
@@ -192,6 +211,8 @@ def native(directory, sha, version, target, root):
 def main(action):
     sha = os.environ["GITHUB_SHA"]
     version = snapshot_version(sha)
+    if os.environ["GITHUB_REF"].startswith("refs/tags/"):
+        version, _ = github_context(os.environ, json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text()))
     temp = Path(os.environ["RUNNER_TEMP"])
     if action == "guard":
         guard(False)

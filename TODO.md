@@ -373,7 +373,7 @@ de préparation déjà réalisées.
 | Moment | Travaux et conditions |
 | --- | --- |
 | Préparation commune | Mettre en œuvre la licence MIT choisie et qualifier les cibles de distribution, auditer les références V1, inventorier les textes et concevoir la localisation. |
-| Avant la candidate | P5.4 est intégrée dans `dev`. Qualifier l’optimisation CI, finaliser la chaîne de release, puis réaliser l’[audit différentiel final indépendant](#audit-differentiel-final). |
+| Avant la candidate | P5.4 et l’optimisation CI sont intégrées dans `dev`. Qualifier la finalisation de la chaîne de release, puis réaliser l’[audit différentiel final indépendant](#audit-differentiel-final). |
 | Version candidate | Publier la [prérelease obligatoire `v1.0.0-rc.1`](#p51-premiere-candidate) après l’audit et qualifier les artefacts et canaux finaux. |
 | Lancement | Suivre P6.1 à P6.6 dans l’ordre. La release publique bilingue exige traductions et recettes validées, binaires et installateurs vérifiés, validation de [P5.1.1](#p511-shell-independence), README fidèle, Pages et Wiki EN/FR, licence et contribution. Les annonces suivent un essai complet de découverte, d’installation et de première séance. La [publication de `v1.0.0`](#p66-publication-officielle) et la communication requièrent une autorisation explicite. |
 | Après `v1.0.0` | Réaliser la [vitrine complémentaire P7](#p7-vitrine-clisati). |
@@ -766,14 +766,20 @@ P5 prépare la distribution de Clisati après la clôture de P4.
     tentative réussie sur `8888829`.
     [Job natif](https://github.com/benabot/clisati/actions/runs/49333216324/job/151807820869).
 - [x] **P5.4 — Intégration définitive.** Publiée dans `dev` à `6f40eb5`.
-- [ ] **Optimisation ciblée de la CI — Qualification en attente.** Après
-  revue, vérifier les neuf contrôles sur le SHA exact de la branche
-  temporaire. Après promotion du même SHA dans `dev`, vérifier les six jobs
-  Snapshot et l’attestation des quatre archives. Les quatre jobs CI sont
-  exécutés avant promotion.
-  [Recette GitHub](docs/RELEASE.md#ci-qualification-optimization).
-- [ ] **Finalisation de la chaîne de release.** Intégrer le constructeur
-  Debian avant l’[audit différentiel final indépendant](#audit-differentiel-final).
+- [x] **Optimisation ciblée de la CI — Intégrée et qualifiée.** Neuf
+  contrôles réussis sur `347843209c6314548ec59cd1e277addecf1e53dc`
+  avant promotion. Sur `dev`, six jobs Snapshot réussis et les quatre
+  archives attestées, sans second lancement des jobs CI.
+  [Preuves](docs/RELEASE.md#ci-qualification-optimization).
+- [x] **Finalisation de la chaîne de release — Implémentation locale.**
+  Workflow de tag protégé, construction et qualification native,
+  constructeur Debian intégré, lot attesté et publication via brouillon
+  sous autorisation exacte. PKG réservé à la qualification distincte.
+  [Procédure](docs/RELEASE.md#release-pipeline).
+- [ ] **Qualification GitHub ordinaire de la finalisation.** Après le
+  commit du mainteneur, contrôler les neuf checks sur son SHA, puis le
+  Snapshot attesté après promotion en `dev`. Poursuivre par l’[audit
+  différentiel final indépendant](#audit-differentiel-final).
 
 Le premier lancement exige une licence disponible, des artefacts et
 checksums vérifiés, des notes cohérentes et une installation native
@@ -802,10 +808,10 @@ et évaluer séparément l’accès aux révisions antérieures qui le contienne
 Après finalisation de la chaîne, convergence de P5.2 et P5.3 et
 [audit différentiel final indépendant](#audit-differentiel-final),
 identifier le SHA de la candidate sur `dev` ou sur une branche de
-stabilisation issue de `dev`. Après
-[qualification définitive de l’autonomie](docs/COMPATIBILITY.md#verdict-local-et-suite-pour-les-artefacts)
-des artefacts candidats et autorisation du mainteneur pour ce tag et ce SHA, publier
-`v1.0.0-rc.1` avec le statut **Pre-release** sur GitHub. Si un canal
+stabilisation issue de `dev`. Le mainteneur autorise le tag et le SHA, puis le workflow contrôle
+l’autonomie et la provenance des artefacts candidats avant la publication
+de `v1.0.0-rc.1` avec le statut **Pre-release** sur GitHub.
+[Procédure de publication](docs/RELEASE.md#release-pipeline). Si un canal
 Homebrew est nécessaire pour la recette, employer un canal de test distinct.
 Le tap stable est réservé à la stable.
 

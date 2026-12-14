@@ -25,7 +25,12 @@ if [[ $# == 4 ]]; then
     keychain="$work/signing.keychain-db"
     [[ $revision == "$GITHUB_SHA" && -f $keychain ]]
     version=$(cat "$work/version")
-    [[ $version == "0.0.0-snapshot.$revision" ]]
+    if [[ $GITHUB_REF == refs/tags/* ]]; then
+        [[ $GITHUB_REF == "refs/tags/$version" && $(git rev-parse --verify "$GITHUB_REF^{commit}") == "$revision" ]]
+        /usr/bin/python3 -I -B .github/scripts/release_guard.py --installer-version "$version" >/dev/null
+    else
+        [[ $version == "0.0.0-snapshot.$revision" ]]
+    fi
     exec 3>&1 1>&2
 else
     export GOTOOLCHAIN=local GOWORK=off GOENV=off GOFLAGS=-mod=readonly

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Notarize one prepared snapshot, without re-signing or resubmitting its inputs.
+# Notarize one prepared build, without re-signing or resubmitting its inputs.
 set -euo pipefail
 export LC_ALL=C
 umask 077
@@ -19,7 +19,12 @@ trap 'rmdir .notary-lock' EXIT
 shasum -a 256 -c inputs.sha256
 shasum -a 256 submission.zip submission.pkg
 version=$(cat version)
-[[ $version =~ ^0\.0\.0-snapshot\.[0-9a-f]{40}(-dirty)?$ ]]
+if [[ $profile == --ci && ${GITHUB_REF:-} == refs/tags/* ]]; then
+    [[ $GITHUB_REF == "refs/tags/$version" ]]
+    /usr/bin/python3 -I -B "${GITHUB_WORKSPACE:?}/.github/scripts/release_guard.py" --installer-version "$version" >/dev/null
+else
+    [[ $version =~ ^0\.0\.0-snapshot\.[0-9a-f]{40}(-dirty)?$ ]]
+fi
 
 mkdir -p notary
 notarytool() {

@@ -16,8 +16,10 @@ import tempfile
 
 from debian_package import ARCHES, CONFIG, DOCUMENTS, GO_VERSION, RECIPES, SHA, VERSION, copyright_bytes, package_name
 from installation_reference import digest
-from qualify import fixture, run, smoke, verify_native
-from snapshot import ROOT, require, verify_binary
+from qualify import run, smoke, verify_native
+from release_ci import check_manifest, deb_name
+from release_guard import debian_version
+from snapshot import ROOT, archive_name, checksums, extract, require, verify_binary
 
 
 BINARY = Path("/usr/bin/clisati")
@@ -124,7 +126,7 @@ def absent(*, after_remove=False):
     require(all(not os.path.lexists(path) for path in (BINARY, DOC)), "Debian destination is occupied")
 
 
-def installed(version, arch, expected, env):
+def installed(version, arch, expected, env, *, label=VERSION, sha=SHA):
     require(package_status() == f"install ok installed\t{version}\t{arch}", "dpkg status differs")
     listed = command("dpkg-query", "--listfiles", "clisati").splitlines()
     require(set(listed) - {"/."} == {str(path) for path in PAYLOAD.keys() | DIRECTORIES},
@@ -137,8 +139,8 @@ def installed(version, arch, expected, env):
                 f"installed type, owner or mode differs: {path}")
         if path != DOC:
             require(path.read_bytes() == expected[path], f"installed bytes differ: {path}")
-    require(run([BINARY, "--version"], env=env).strip() == f"clisati version {VERSION} (SHA {SHA})",
-            "binary does not report the attested snapshot")
+    require(run([BINARY, "--version"], env=env).strip() == f"clisati version {label} (SHA {sha})",
+            "installed binary version or SHA differs")
 
 
 def check_native_conflict(work):
@@ -243,12 +245,13 @@ def qualify(packages, work, arch, expected, channels):
         qualify_lifecycle(work, arch, expected, channels, channel_hashes, first, upgrades)
 
 
-def qualify_lifecycle(work, arch, expected, channels, channel_hashes, first, upgrades):
+def qualify_lifecycle(work, arch, expected, channels, channel_hashes, first, upgrades, *,
+                      versions=RECIPES, label=VERSION, sha=SHA):
     shared = work / "synthetic-home"
     shared.mkdir()
     try:
         command(*DPKG, "-i", first)
-        smoke(BINARY, VERSION, SHA, shared)
+        smoke(BINARY, label, sha, shared)
         data = shared / "data" / "clisati"
         env = {"HOME": str(shared), "XDG_DATA_HOME": str(data.parent), "PATH": "", "NO_COLOR": "1", "TERM": "dumb"}
         json_hashes = {path: digest(path) for path in data.iterdir()}
@@ -261,34 +264,35 @@ def qualify_lifecycle(work, arch, expected, channels, channel_hashes, first, upg
                 read_shared(binary, env)
 
         def check_installed(version):
-            installed(version, arch, expected, env)
+            installed(version, arch, expected, env, label=label, sha=sha)
             read_shared(BINARY, env)
             verify_data()
 
-        check_installed(RECIPES[0])
+        check_installed(versions[0])
         if channels:
             check_path((BINARY, *channels), env)
-        subprocess.run([sys.executable, "-B", ROOT / "testdata" / "install_smoke.py", BINARY, VERSION, SHA,
+        subprocess.run([sys.executable, "-B", ROOT / "testdata" / "install_smoke.py", BINARY, label, sha,
                         "--linux-offline"], check=True, timeout=120)
         command(*APT, "--reinstall", *INSTALL, first)
-        check_installed(RECIPES[0])
-        for version, deb in zip(RECIPES[1:], upgrades, strict=True):
-            command(*APT, *INSTALL, deb)
-            check_installed(version)
-        command(*APT, *INSTALL, first, expected_error="--allow-downgrades")
-        check_installed(RECIPES[-1])
-        command(*APT, "--allow-downgrades", *INSTALL, first)
-        check_installed(RECIPES[0])
-        command(*DPKG, "-i", upgrades[-1])
-        command(*DPKG, "-i", first)
-        check_installed(RECIPES[0])
+        check_installed(versions[0])
+        if upgrades:
+            for version, deb in zip(versions[1:], upgrades, strict=True):
+                command(*APT, *INSTALL, deb)
+                check_installed(version)
+            command(*APT, *INSTALL, first, expected_error="--allow-downgrades")
+            check_installed(versions[-1])
+            command(*APT, "--allow-downgrades", *INSTALL, first)
+            check_installed(versions[0])
+            command(*DPKG, "-i", upgrades[-1])
+            command(*DPKG, "-i", first)
+            check_installed(versions[0])
         command(*APT, "remove", "clisati")
         absent(after_remove=True)
         verify_data()
         if channels:
             check_path(channels, env)
         command(*APT, *INSTALL, first)
-        check_installed(RECIPES[0])
+        check_installed(versions[0])
         command(*APT, "purge", "clisati")
         absent()
         verify_data()
@@ -299,22 +303,68 @@ def qualify_lifecycle(work, arch, expected, channels, channel_hashes, first, upg
         if status and not status.startswith("unknown ok not-installed\t\t"):
             fields = status.split("\t")
             require(len(fields) == 3 and fields[2] == arch and
-                    (fields[1] in RECIPES or (not fields[1] and fields[0].endswith(" ok not-installed"))),
-                    "refusing to purge a package outside this P5.4 recipe")
+                    (fields[1] in versions or (not fields[1] and fields[0].endswith(" ok not-installed"))),
+                    "refusing to purge a package outside this qualification")
             command(*DPKG, "--purge", "clisati")
     absent()
     print("OK native dpkg/APT lifecycle, offline smoke, and preserved synthetic data", flush=True)
 
 
+def qualify_release(packages, work, arch, archives, tag, sha, build_manifest, deb_manifest):
+    require(os.getenv("RUNNER_ENVIRONMENT") == "github-hosted" and os.geteuid() != 0,
+            "tagged dpkg qualification requires a disposable GitHub-hosted runner")
+    verify_native(f"linux_{arch}")
+    require(command("dpkg", "--print-architecture") == arch and not command("dpkg", "--audit"),
+            "qualification requires clean native dpkg state")
+    command("sudo", "-n", "true")
+    absent()
+    require(digest(archives / "checksums.txt") == build_manifest, "qualified GoReleaser manifest differs")
+    sums = checksums(archives, tag)
+    deb_sums = check_manifest(packages, {deb_name(tag, target) for target in ARCHES}, deb_manifest)
+    archive = archive_name(tag, f"linux_{arch}")
+    binary = extract(archives, archive, sums[archive], work)
+    verify_binary(binary, f"linux_{arch}", sha, False, GO_VERSION)
+    expected = {BINARY: binary.read_bytes(), DOC / "copyright": copyright_bytes(ROOT, sha)}
+    expected.update({DOC / name: (ROOT / name).read_bytes() for name in DOCUMENTS[1:]})
+    version = debian_version(tag)
+    stable_tag = tag.split("-rc.", 1)[0]
+    rc_tag = tag if tag != stable_tag else f"{stable_tag}-rc.998"
+    command("dpkg", "--compare-versions", debian_version(rc_tag), "lt", debian_version(stable_tag))
+    print(f"OK dpkg version order: {debian_version(rc_tag)} < {debian_version(stable_tag)}", flush=True)
+    name = deb_name(tag, arch)
+    inspect(packages / name, expected, version, arch)
+    with tempfile.TemporaryDirectory(prefix="clisati-release-deb-", dir="/tmp") as directory:
+        local = Path(directory)
+        local.chmod(0o755)
+        package = local / name
+        shutil.copyfile(packages / name, package)
+        package.chmod(0o644)
+        require(digest(package) == deb_sums[name], "local dpkg input changed")
+        check_unmanaged(package, arch)
+        qualify_lifecycle(work, arch, expected, (), {}, package, (), versions=(version,), label=tag, sha=sha)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=("inspect", "qualify"))
+    parser.add_argument("phase", choices=("inspect", "qualify", "release"))
     parser.add_argument("packages", type=Path)
     parser.add_argument("--arch", choices=ARCHES, required=True)
     parser.add_argument("--work", type=Path, help="existing work directory for the native logs and synthetic data")
     parser.add_argument("--other-channel", type=Path, action="append", default=[], help="absolute Clisati command path")
+    parser.add_argument("--archives", type=Path)
+    parser.add_argument("--tag")
+    parser.add_argument("--sha")
+    parser.add_argument("--build-manifest")
+    parser.add_argument("--deb-manifest")
     args = parser.parse_args()
     packages = args.packages.resolve(strict=True)
+    if args.phase == "release":
+        require(not args.other_channel and all((args.work, args.archives, args.tag, args.sha,
+                                                args.build_manifest, args.deb_manifest)),
+                "tagged qualification requires the exact package and build identities")
+        qualify_release(packages, args.work.resolve(strict=True), args.arch, args.archives, args.tag, args.sha,
+                        args.build_manifest, args.deb_manifest)
+        return
     expected = inspect_all(packages, args.arch)
     if args.phase == "qualify":
         require(args.work and all(path.is_absolute() for path in args.other_channel), "native qualification needs --work")

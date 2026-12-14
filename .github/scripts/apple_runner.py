@@ -108,22 +108,34 @@ def main(action):
     os.umask(0o077)
     temp = Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
     work = temp / "apple"
+    ref = os.getenv("GITHUB_REF", "")
+    release = ref.startswith("refs/tags/")
+    workflow = "release.yml" if release else "apple-distribution.yml"
     if (sys.platform != "darwin" or os.getenv("RUNNER_ENVIRONMENT") != "github-hosted"
-            or os.getenv("GITHUB_REPOSITORY") != "benabot/clisati" or os.getenv("GITHUB_REF") != "refs/heads/dev"
-            or os.getenv("GITHUB_EVENT_NAME") != "push" or os.getenv("GITHUB_RUN_ATTEMPT") != "1"
+            or os.getenv("GITHUB_REPOSITORY") != "benabot/clisati"
+            or (not release and (ref != "refs/heads/dev" or os.getenv("GITHUB_EVENT_NAME") != "push"))
+            or os.getenv("GITHUB_RUN_ATTEMPT") != "1"
             or work.is_symlink() or Path.cwd() in work.parents):
         raise ValueError("invalid runner")
     if action == "cleanup":
         cleanup(work)
         return
     if (os.getenv("MODE") != "sign" or os.getenv("GITHUB_JOB") != "sign"
-            or os.getenv("GITHUB_WORKFLOW_REF") != "benabot/clisati/.github/workflows/apple-distribution.yml@refs/heads/dev"
+            or os.getenv("GITHUB_WORKFLOW_REF") != f"benabot/clisati/.github/workflows/{workflow}@{ref}"
             or not re.fullmatch("[a-f0-9]{40}", os.getenv("GITHUB_SHA", ""))
             or os.getenv("GITHUB_WORKFLOW_SHA") != os.environ["GITHUB_SHA"]):
         raise ValueError("invalid signing context")
     if not work.is_dir() or work.stat().st_mode & 0o077:
         raise ValueError("unsafe directory")
     try:
+        if release:
+            # -I excludes the script directory. Import the reviewed checkout next to this file.
+            import json
+
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            from release_guard import github_context
+
+            github_context(os.environ, json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text()))
         {"sign": sign, "notarize": notarize}[action](work)
     finally:
         cleanup(work)

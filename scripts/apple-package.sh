@@ -32,18 +32,11 @@ fi
 
 pkg_id=io.github.benabot.clisati
 guarded=true
-number='(0|[1-9][0-9]{0,5})'
 if [[ $label =~ ^0\.0\.0-snapshot\.[0-9a-f]{40}(-dirty)?$ ]]; then
     pkg_version=0.0.0
     guarded=$recipe
-elif [[ $label =~ ^v$number\.$number\.$number(-rc\.([1-9][0-9]{0,2}))?$ ]]; then
-    major=${BASH_REMATCH[1]} minor=${BASH_REMATCH[2]} patch=${BASH_REMATCH[3]}
-    phase=${BASH_REMATCH[5]:-999}
-    [[ ${BASH_REMATCH[4]} != -rc.999 ]] || { echo 'RC number must be 1–998.' >&2; exit 2; }
-    pkg_version="$major.$minor.$((patch * 1000 + phase))"
 else
-    echo 'Expected a snapshot label, stable tag or release candidate tag.' >&2
-    exit 2
+    pkg_version=$(/usr/bin/python3 -I -B "$scripts/../.github/scripts/release_guard.py" --installer-version "$label")
 fi
 
 build=$(mktemp -d ./package.XXXXXXXX)

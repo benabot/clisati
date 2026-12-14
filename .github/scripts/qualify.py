@@ -16,7 +16,8 @@ import sys
 import tempfile
 
 from ssh_smoke import check_ssh
-from snapshot import ROOT, TARGETS, archive_name, checksums, extract, require, snapshot_version
+from release_guard import release_version
+from snapshot import ROOT, TARGETS, archive_name, checksums, extract, require, snapshot_version, verify_binary
 
 sys.path.insert(0, str(ROOT / "testdata"))
 import capture_pty
@@ -202,8 +203,13 @@ def main():
     parser.add_argument("sha")
     parser.add_argument("--dirty", action="store_true")
     parser.add_argument("--ssh", action="store_true", help="run the Linux loopback SSH scenario")
+    parser.add_argument("--tag", help="qualify an exact tagged build")
+    parser.add_argument("--go", dest="go_version", help="expected Go version for a tagged build")
     args = parser.parse_args()
     version = snapshot_version(args.sha, args.dirty)
+    if args.tag:
+        require(not args.dirty and args.go_version, "tagged qualification requires a clean build and Go version")
+        version = release_version(args.tag)
     verify_native(args.target)
     sums = checksums(args.directory, version)
     with tempfile.TemporaryDirectory(prefix="clisati-qualify-") as temp:
@@ -211,6 +217,8 @@ def main():
         subprocess.run(["df", "-P", root], check=True)
         name = archive_name(version, args.target)
         binary = extract(args.directory, name, sums[name], root)
+        if args.tag:
+            verify_binary(binary, args.target, args.sha, False, args.go_version)
         offline(binary, version, args.sha)
         shells = root / "shells"
         shells.mkdir()

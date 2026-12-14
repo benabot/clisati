@@ -625,6 +625,12 @@ esac''',
         self.assertEqual(self.invoke().returncode, 23)
         self.assertEqual((self.work / "calls").read_text().count("stapler staple"), 1)
 
+    def test_candidate_uses_the_same_notary_and_stapling_path(self):
+        self.version = "v1.0.0-rc.1"
+        (self.work / "version").write_text(self.version)
+        self.env.update(GITHUB_REF="refs/tags/" + self.version, GITHUB_WORKSPACE=str(ci.ROOT))
+        self.test_success_and_final_checksums()
+
     def test_success_and_final_checksums(self):
         self.invoke(success=True)
         calls = (self.work / "calls").read_text().splitlines()

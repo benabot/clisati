@@ -178,44 +178,15 @@ P5.2.2 reprend aussi les emplacements présents à `c018b74` qui dépassent
 le relevé S3, sans changer le code de stockage ni élargir l’exception à
 une famille de règles.
 
-### Garde-fou de publication préparatoire
-
-`python3 -B .github/scripts/test_release_guard.py` vérifie les catégories
-SemVer, y compris les identifiants de prérelease et les métadonnées, ainsi
-que la résolution d’un tag léger et d’un tag annoté dans des dépôts
-synthétiques. Les refus couvrent un tag invalide, un snapshot, un SHA
-différent, des autorisations absentes ou divergentes, un push de branche,
-une stable hors du commit de `main` et les tentatives de réutiliser une
-autorisation d’un autre canal Homebrew.
+### Garde-fou de publication
 
 [Le garde-fou](../.github/scripts/release_guard.py) vérifie séparément le
 ref d’événement, le SHA attendu, le SHA compilé, le tag résolu et le
-checkout. Pour une stable, il exige la concordance avec
-`refs/remotes/origin/main`. Le futur appelant devra rafraîchir cette ref
-depuis le dépôt officiel, refuser une construction modifiée et tirer le
-SHA compilé des métadonnées vérifiées de l’artefact qualifié.
-
-Le mécanisme automatisé prévu utilise des environnements protégés distincts
-pour GitHub Releases et l’écriture dans les taps, limités aux tags autorisés. Le
-mainteneur configurera pour le canal concerné le secret d’environnement
-`CLISATI_RELEASE_AUTHORIZATION` sous la forme
-`<tag> <SHA complet> <github|homebrew-rc|homebrew-stable>`, puis le retirera
-après le run autorisé. La [procédure manuelle](#p53b5-tap) transmet cette
-autorisation à la seule commande locale du garde. Le workflow de confiance
-transmettra les valeurs
-d’événement GitHub et les métadonnées qualifiées sans les interpoler dans
-un script. Sur ce dépôt public, GitHub permet aussi des approbateurs
-d’environnement. Avec un seul mainteneur, l’exigence anti-auto-approbation
-supposerait un deuxième approbateur. Le couple exact approuvé et le canal
-sont contrôlés même en présence d’une approbation d’environnement.
-
-La construction garde `contents: read`. Le futur job GitHub Releases
-recevra `contents: write` seulement dans son propre périmètre. Une future
-écriture dans le tap utilisera une identité distincte limitée à ce dépôt,
-après autorisation pour le canal stable. Aucun job de publication
-n’appelle le garde-fou dans cette livraison. La candidate
-`v1.0.0-rc.1` doit être publiée et acceptée avant `v1.0.0`.
-[Environnements et secrets GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments).
+checkout. Pour une stable, il exige la concordance avec le sommet de
+`origin/main` fraîchement récupéré. Les tests utilisent des dépôts
+synthétiques et couvrent les refus de publication ainsi que la séparation
+des canaux GitHub, Homebrew candidat et Homebrew stable.
+[Chaîne de release et autorisations](#release-pipeline).
 
 ### Attestation sur dev
 
@@ -382,6 +353,18 @@ de `dev`. Les quatre résultats CI sont ceux du push préalable sur la
 branche de travail.
 [Procédure d’intégration](../AGENTS.md#integration-protegee) ·
 [Décision et limites](DECISIONS.md#decision-ci-qualification-optimization).
+
+Le 14 décembre 2026, les neuf contrôles ont réussi sur
+`347843209c6314548ec59cd1e277addecf1e53dc`. Le mainteneur a promu le
+même SHA en fast-forward sur `dev`. Les six jobs Snapshot ont réussi
+en 2 min 08 s et les quatre archives ont été attestées. Les quatre jobs
+CI n’ont pas été relancés. Apple a été ignoré conformément à sa politique.
+La suite Python locale de ce lot comptait 83 tests réussis sur 83.
+[CI de la branche temporaire](https://github.com/benabot/clisati/actions/runs/49357165337) ·
+[Snapshot de la branche temporaire](https://github.com/benabot/clisati/actions/runs/49357165251) ·
+[Snapshot de dev](https://github.com/benabot/clisati/actions/runs/49372900832) ·
+[Attestation des quatre archives](https://github.com/benabot/clisati/attestations/81198006).
+
 
 <a id="p523a-apple"></a>
 
@@ -1150,14 +1133,12 @@ avant export ou création. Aucune clé API de production réutilisée.
 
 ### Passage à la candidate
 
-Le workflow actuel ne sait qualifier que `0.0.0-snapshot.<SHA>`, avec le
-reçu numérique `0.0.0`. Pour `v1.0.0-rc.1` depuis `dev`, puis `v1.0.0`
-depuis `main`, adapter sous revue le garde de canal, la source immuable,
-la version injectée, les noms et la suite croissante des versions numériques
-Installer. Reprendre le découpage et qualifier les fichiers réellement
-distribués, y compris P5.3. Les tags restent immuables. Chaque publication
-requiert une autorisation explicite distincte. La candidate n’alimente
-jamais le tap stable. [Cycle décidé](DECISIONS.md#cycle-v1).
+Le workflow Apple Snapshot conserve sa qualification depuis `dev`.
+Le [workflow de release](#release-pipeline) utilise les mêmes scripts
+de vérification, de signature et de notarisation avec le tag exact.
+Le paquet universel contient le garde Installer définitif. Sa mise à
+disposition pour la recette précède toute diffusion comme canal public.
+[Cycle décidé](DECISIONS.md#cycle-v1).
 
 <a id="p53a-installation"></a>
 
@@ -2560,16 +2541,14 @@ et les workflows ayant attesté les deux archives macOS définitives,
 reconstituées après signature et notarisation, et les deux archives Linux
 qualifiées pour le même tag et SHA. Comparer les digests et l’invocation
 aux preuves de qualification finale, avec `clisati --version` relevé
-sur chaque cible. La chaîne de release devra fournir les attestations du
-tag, produites par les workflows de ce commit dans le dépôt Clisati, avec
+sur chaque cible. La chaîne fournit les attestations du tag via `release.yml`, avec
 les sujets nommés tels que publiés. Le
 manifeste public `checksums.txt` doit contenir les SHA-256 des quatre
 archives finales.
 
 Dans Bash, renseigner `channel`, `tag`, `sha` approuvé, `built_sha` issu des
-artefacts qualifiés, `go_version` sans préfixe `go`, `apple_workflow` et
-`linux_workflow` avec les noms de fichier sous `.github/workflows/`, et
-`approval` avec l’accord enregistré `<tag> <SHA complet> <canal>`.
+artefacts qualifiés, `go_version` sans préfixe `go`, `apple_workflow=release.yml`,
+`linux_workflow=release.yml`, et `approval` avec l’accord enregistré `<tag> <SHA complet> <canal>`.
 Le téléchargement utilise les URL publiques sans identifiants GitHub.
 
 ```bash
@@ -2692,13 +2671,8 @@ qualification. Si `main` du tap a avancé, préparer et faire valider un
 nouveau commit en fast-forward. Un Cask défectueux peut être corrigé ou
 retiré par un nouveau commit du tap, avec une trace de l’incident.
 
-Si une release existante est incomplète, seuls les fichiers manquants
-identiques aux sorties déjà qualifiées peuvent être ajoutés, sous réserve
-d’autorisation et des règles d’immutabilité GitHub. Si un fichier déjà
-publié est incorrect ou que GitHub verrouille la release incomplète,
-préparer une candidate suivante ou un correctif stable. Ne jamais
-écraser un asset ni déplacer un tag.
-[Releases immuables](https://docs.github.com/en/repositories/releasing-projects-on-github/about-immutable-releases).
+Appliquer la [reprise de la chaîne de release](#release-pipeline-recovery)
+si l’échec concerne les fichiers GitHub Releases.
 
 <a id="p54-debian"></a>
 
@@ -2890,8 +2864,194 @@ La recette Debian 13.8 Trixie ARM64 dans la VM UTM et la recette Ubuntu
 sur GitHub Actions clôturent le périmètre de préparation. Le lot est
 intégré dans `dev` à `6f40eb5`. Les paquets qualifiés portent des versions
 de recette et contiennent les binaires du snapshot. La distribution
-prévue se fait par fichiers directs, sans dépôt APT. L’intégration du
-constructeur à la chaîne de release, puis la construction, l’attestation
-et la qualification des paquets issus du tag candidat restent à faire
-avant publication définitive.
+prévue se fait par fichiers directs, sans dépôt APT. Le
+[workflow de release](#release-pipeline) intègre le constructeur.
+La construction, l’attestation et la qualification des véritables paquets
+du tag candidat restent à exécuter.
 [Scénarios et limites par cible](COMPATIBILITY.md#p54-debian-native).
+
+<a id="release-pipeline"></a>
+
+## Chaîne de release P5.2
+
+[Le workflow Release](../.github/workflows/release.yml) s’exécute sur un
+tag `v*` protégé dans `benabot/clisati`. Le premier lancement se fait
+au push du tag autorisé. Le lancement manuel sur le même tag est
+disponible lorsque le workflow existe aussi sur la branche par défaut.
+Le garde contrôle le nom et l’identifiant du dépôt, l’événement, la ref,
+le workflow et son SHA. Il récupère le tag depuis le dépôt officiel, le
+compare à l’objet Git local et exige que les deux désignent le checkout
+propre. La stable exige aussi le sommet courant de `main`.
+[Événements GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch).
+
+| Étape | Entrées et contrôles |
+| --- | --- |
+| Construction | Go 1.27.5 et GoReleaser 2.20.6 vérifié par SHA-256. Quatre archives du tag. Le SHA compilé provient de `vcs.revision`, vérifié sur les quatre binaires avec `vcs.modified=false`, l’architecture et les notices. |
+| Linux | Exécution native, version et SHA, autonomie, shells et contrôles PTY sur ARM64 et AMD64. nFPM 2.49.2 encapsule ensuite ces binaires. Une seconde matrice vérifie octets et métadonnées des `.deb`, ordre des versions avec dpkg, refus de collision, installation, réinstallation et retrait sur runners Ubuntu 24.04 jetables. |
+| macOS | Le job `sign` reprend le trousseau temporaire, la signature Developer ID et les deux soumissions Apple. Les jobs macOS ARM64 et Intel vérifient les signatures et tickets, le bordereau et la version du PKG, les métadonnées Go et l’exécution native hors ligne. Le ticket est agrafé au PKG. |
+| Assemblage | Les jobs natifs doivent tous réussir. L’assemblage contrôle les SHA-256, l’identité des artefacts Actions et les empreintes des producteurs. Il contrôle aussi les deux exports sources servis par GitHub au tag, dont les notices, le module Go et l’exclusion de l’ancienne bannière WebP. |
+| Attestation | Un job sans checkout télécharge le lot par ID, vérifie les SHA-256 puis atteste les octets finaux. Ses permissions supplémentaires sont `id-token: write` et `attestations: write`. |
+| Publication | Le seul job doté de `contents: write` passe par l’environnement `github-release`. Il vérifie l’autorisation puis les attestations du run pour le tag, le SHA exact, le workflow, l’identifiant du dépôt, les noms et empreintes. Il crée ou reprend un brouillon et vérifie l’inventaire et les digests rapportés par GitHub avant de le rendre public. |
+
+Les transferts Actions utilisent les IDs d’artefacts du même run et le
+contrôle de digest du téléchargement. L’artefact `qualified-release-<tentative>`
+est conservé sept jours. `release-assets/` contient les quatre archives,
+les deux `.deb` directs et `checksums.txt`. `qualification-only/`
+contient le PKG signé et notarisé. `subjects.txt` lie les huit sujets
+attestés, dont le PKG et le manifeste public. L’inventaire public initial
+comprend six artefacts binaires et le manifeste. Le canal PKG est différé et son
+ouverture exige le résultat de la recette sur un macOS propre et une
+décision explicite avant d’inclure le paquet dans un futur inventaire.
+Les artefacts Actions d’un dépôt public peuvent être téléchargés selon
+les droits GitHub. L’artefact de qualification doit rester identifié comme tel.
+[Décision PKG](DECISIONS.md#decision-p53b4-apfs).
+
+| Identité | Candidate | Stable |
+| --- | --- | --- |
+| Tag, version affichée et noms des archives | `v1.0.0-rc.1` | `v1.0.0` |
+| Champ `Version` du paquet Debian | `1.0.0~rc.1` | `1.0.0` |
+| Fichier Debian ARM64, également décliné en `amd64` | `clisati_1.0.0-rc.1_arm64.deb` | `clisati_1.0.0_arm64.deb` |
+| Version Installer du reçu `io.github.benabot.clisati` | `1.0.1` | `1.0.999` |
+| Version du Cask | `1.0.0-rc.1` dans `benabot/clisati-rc` | `1.0.0` dans `benabot/tap` |
+
+La phase Installer `1…998` précède la stable `999` et la première
+candidate du correctif suivant `1001`. Le nom de fichier Debian conserve
+la graphie SemVer pour garantir le nom d’asset soumis à GitHub. Le tri de
+dpkg s’applique au champ de contrôle `Version`.
+[Nommage des assets GitHub](https://docs.github.com/en/rest/releases/assets#upload-a-release-asset).
+
+### Campagne ordinaire et préparation par le mainteneur
+
+1. Après revue et commit, pousser une fois `release/pipeline-finalization`.
+   Attendre les neuf contrôles CI et Snapshot sur ce SHA. Le workflow
+   Release n’est pas déclenché. Pour l’intégration ordinaire dans `dev`,
+   appliquer la [procédure protégée](../AGENTS.md#integration-protegee)
+   et vérifier le Snapshot et son attestation sur le même SHA.
+2. Après l’audit différentiel indépendant et l’autorisation de la
+   candidate, confirmer le SHA de `dev` ou de la branche de stabilisation
+   autorisée. Traiter le [suivi des droits WebP](../TODO.md#p51-banniere-webp)
+   avant diffusion.
+3. Dans **Settings → Environments**, préparer `github-release` avec
+   les approbateurs prévus et une règle **Selected branches and tags**
+   limitée au **tag exact** de la campagne. Désactiver le contournement
+   des approbations par les administrateurs. Conserver une approbation
+   distincte de celle d’Apple. Avec un seul mainteneur, une règle
+   anti-auto-approbation nécessite un deuxième approbateur.
+4. Dans `apple-signing`, conserver la protection et la règle pour
+   `dev`. Ajouter temporairement une règle **Tag** pour le tag exact,
+   sur autorisation. Après l’intégration et ses contrôles, reprendre
+   la [préparation et le nettoyage des cinq secrets Apple](#p523b-mainteneur).
+   Pour ce run de tag, établir `APPLE_SIGNING_MODE=sign` et
+   `APPLE_SIGNING_APPROVED_SHA` au niveau dépôt, puis
+   `APPLE_SIGNING_CONFIRMED_SHA` dans l’environnement, tous deux liés
+   au SHA validé. La protection de `apple-signing` reste obligatoire.
+5. Le mainteneur crée puis pousse le tag autorisé sur le SHA exact.
+   Il approuve le job Apple du bon run et retire ses secrets et
+   autorisations dès la fin du job protégé, même en cas d’échec.
+   La qualification macOS et l’attestation utilisent ensuite le même
+   artefact signé. Vérifier les résultats des deux matrices natives,
+   le récapitulatif des SHA-256 et l’attestation avant d’approuver la
+   publication.
+6. Pour la candidate, configurer dans `github-release` le secret
+   `CLISATI_RELEASE_AUTHORIZATION` sous la forme
+   `v1.0.0-rc.1 <SHA complet> github`. Garder ce secret uniquement dans
+   l’environnement `github-release`. Approuver ensuite le job
+   `publish` du run exact. Le résultat attendu est une GitHub
+   **Pre-release** avec les sept fichiers annoncés et les deux exports sources de GitHub. Retirer le secret et
+   les autorisations temporaires après le job, puis vérifier la release
+   et sa provenance depuis son URL publique.
+   [Environnements GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments).
+
+Pour le push initial d’un tag autorisé, renseigner `tag` et le `sha`
+complet de la décision. Vérifier `origin` et pousser cette seule ref.
+La commande de création échoue si le tag existe déjà.
+
+```bash
+git remote get-url origin
+git cat-file -e "${sha:?}^{commit}"
+git tag -a "${tag:?}" "$sha" -m "Clisati $tag" &&
+  git push origin "refs/tags/$tag:refs/tags/$tag"
+```
+
+Pour la stable, appliquer le [cycle v1](DECISIONS.md#cycle-v1) après
+acceptation de la candidate et autorisation explicite. Le mainteneur
+promeut le commit accepté dans `main` en P6.6, puis utilise le tag
+`v1.0.0` et l’accord `v1.0.0 <SHA complet> github`. Le workflow
+vérifie à nouveau le sommet distant de `main` avant la publication
+et publie une GitHub Release stable marquée **Latest**.
+
+### Qualification des canaux publics
+
+Sur chacune des quatre cibles, télécharger les fichiers depuis le tag
+publié, vérifier `checksums.txt` et les attestations de `release.yml`,
+puis contrôler l’installation, la version, le SHA et un premier usage
+hors ligne. Sur macOS, consigner le premier lancement avec Gatekeeper et
+la quarantaine normale, ainsi que l’OS. Sur Linux, vérifier les deux
+paquets publics, l’installation et la désinstallation et, lorsqu’une
+version précédente existe, la montée de version. Compléter la preuve
+sur Debian ARM64 en plus des runners Ubuntu.
+
+Le module Go reste `github.com/benabot/clisati`. Dans un environnement
+isolé, résoudre puis installer
+`github.com/benabot/clisati/cmd/clisati@v1.0.0-rc.1` avec le proxy et
+les sommes Go publics. Comparer le module, sa version, son origine
+au SHA attendu et les métadonnées du binaire via `go version -m`.
+Le binaire obtenu par le proxy peut afficher `SHA unknown` si Go ne
+dispose pas de `vcs.revision`. Le tag Git public devient accessible
+au canal Go dès son push. Réserver ce push à la campagne autorisée.
+[Installation Go par version](https://go.dev/ref/mod#go-install).
+
+Produire le [Cask à partir des quatre archives attestées](#p53b5-tap)
+avec `release.yml` pour les deux OS. Le canal candidat utilise
+`benabot/clisati-rc` et une autorisation `homebrew-rc` distincte.
+Le Cask stable utilise `benabot/tap` et une autorisation
+`homebrew-stable` après publication stable. La création du tap
+candidat et l’écriture dans les taps restent des opérations du
+mainteneur. Avant d’ouvrir le canal PKG, qualifier le véritable paquet
+signé sur un volume de démarrage macOS propre et documenter les
+[réserves P5.3b](#p53b-recette).
+
+<a id="release-pipeline-recovery"></a>
+
+### Reprise
+
+- Avant publication, une divergence ou une qualification incomplète
+  bloque le job. Pour un échec aval, relancer uniquement les jobs
+  nécessaires dans le même run tant que les artefacts correspondants
+  existent. Comparer les IDs et empreintes. Le job de signature refuse
+  les relances d’un run. Si une nouvelle signature devient nécessaire,
+  appliquer la procédure Apple de nettoyage et demander une nouvelle
+  autorisation. Quand le lancement manuel est disponible sur GitHub,
+  lancer un nouveau run sur le même tag immuable. Pour la toute
+  première RC, tant que la branche par défaut ne contient pas le
+  workflow, prévoir une candidate suivante si le run signé ne peut
+  être repris.
+- Un brouillon existant doit porter le même run, le même SHA et le même
+  manifeste. La reprise charge uniquement les assets manquants. Un
+  asset absent, divergent ou en état incomplet bloque la publication.
+  Si GitHub a renvoyé un résultat ambigu, inspecter d’abord le brouillon
+  et la release. Le mainteneur peut retirer un asset incomplet du
+  brouillon après diagnostic, avant relance. Éviter les modifications
+  manuelles concurrentes.
+- Si la release est publique, vérifier son inventaire et ses digests.
+  En cas d’écart, consigner l’incident et préparer une nouvelle
+  candidate ou un correctif stable. Conserver le tag et les assets
+  publiés.
+  [Releases immuables](https://docs.github.com/en/repositories/releasing-projects-on-github/about-immutable-releases).
+
+### Vérifications locales du 14 décembre 2026
+
+Actionlint, ShellCheck, `goreleaser check`, `git diff --check`,
+92 tests Python des scripts GitHub et 15 tests du générateur de Cask
+ont réussi. Un clone temporaire du SHA de départ a produit les quatre
+archives pour chacun des tags de fixture `v1.0.0-rc.1` et `v1.0.0`.
+Les binaires macOS ARM64 extraits ont affiché le tag et le SHA attendus.
+Les quatre archives d’un snapshot ordinaire ont également été vérifiées.
+nFPM a produit les quatre `.deb` de fixture. L’inspection a comparé
+les champs de version et d’architecture, le garde `preinst` et les
+octets des binaires incorporés. Deux PKG non signés de fixture ont
+passé l’inspection du payload universel, du bordereau et de la
+version du garde. La notarisation et la publication ont été exercées
+via des doublures locales. Les runs privilégiés, le dpkg natif du
+tag, les téléchargements publics et le test Installer sur macOS
+propre restent à qualifier.
