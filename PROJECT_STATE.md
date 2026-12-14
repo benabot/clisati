@@ -655,7 +655,7 @@ stable relève de P6.6.
 [Procédure et reprise](docs/RELEASE.md#p53b5-tap) ·
 [Résultats et limites](docs/COMPATIBILITY.md#p53b5-checks).
 
-## P5.4 — Paquets Debian directs
+## P5.4 — Préparation qualifiée en natif, intégration dans dev en attente
 
 Sur `build/p54-debian`, nFPM 2.49.2 encapsule les binaires Linux attestés du
 snapshot `1f31318` en paquets `clisati` ARM64 et AMD64. L’inspection Debian
@@ -670,11 +670,16 @@ test et `go install` a préservé les données synthétiques. Les trois
 installations de recette ont été retirées. La VM conserve ses outils et
 les relevés de P5.3b.1 et P5.4.
 
-La campagne ponctuelle `deb` sur Ubuntu 24.04 AMD64 attend le commit, son
-autorisation par SHA et le push du mainteneur. L’automatisation de publication
-et la qualification des paquets produits à partir d’une release restent à
-faire. [Procédure, empreintes et activation](docs/RELEASE.md#p54-debian) ·
-[Matrice et validation](docs/COMPATIBILITY.md#p54-debian-native).
+Le 14 décembre 2026, la campagne ponctuelle `deb` a réussi dès sa
+première tentative sur Ubuntu 24.04.5 LTS AMD64, au commit
+`8888829aa182f93ec88b09aa5e9a23d22d09727d`. Les preuves ARM64 et AMD64
+clôturent le périmètre de préparation. L’intégration du lot dans `dev`
+reste à faire par le mainteneur. Les paquets qualifiés servent à la recette
+à partir du snapshot. Le constructeur reste à intégrer à la chaîne de
+release, puis les paquets du tag candidat devront être construits,
+attestés et qualifiés avant publication définitive.
+[Clôture et preuves](docs/RELEASE.md#p54-cloture-native) ·
+[Résultats par cible](docs/COMPATIBILITY.md#p54-debian-native).
 
 ## Historique des jalons P0 à P2
 

@@ -2804,7 +2804,7 @@ fichiers enregistrés par dpkg et préserve le stockage XDG.
 
 <a id="p54-activation-amd64"></a>
 
-### Activation ponctuelle AMD64 par le mainteneur
+### Procédure utilisée pour l’activation ponctuelle AMD64
 
 La campagne `deb` du [workflow existant](../.github/workflows/installation-qualification.yml)
 reconstruit et inspecte les quatre recettes AMD64, puis exécute les
@@ -2841,3 +2841,34 @@ unset p54_sha
 ```
 
 [Résultats natifs et limites](COMPATIBILITY.md#p54-debian-native).
+
+<a id="p54-cloture-native"></a>
+
+### Clôture technique de la préparation
+
+Le 14 décembre 2026, le premier push autorisé de `build/p54-debian`
+à `8888829aa182f93ec88b09aa5e9a23d22d09727d` a donné les résultats
+suivants sur ce SHA exact.
+
+| Vérification | Résultat |
+| --- | --- |
+| [CI 49333215922](https://github.com/benabot/clisati/actions/runs/49333215922) | 4/4 jobs réussis. |
+| [Snapshot 49333216026](https://github.com/benabot/clisati/actions/runs/49333216026) | 5/5 jobs obligatoires réussis. L’attestation du snapshot de ce run a été ignorée sur la branche de travail. |
+| [Installation qualification 49333216324](https://github.com/benabot/clisati/actions/runs/49333216324) | Première tentative réussie. [Job Debian AMD64 151807820869](https://github.com/benabot/clisati/actions/runs/49333216324/job/151807820869) réussi. Les campagnes Homebrew et PKG ont été ignorées conformément à la politique. |
+
+Le runner Ubuntu 24.04.5 LTS AMD64 a vérifié par SHA-256 l’archive
+de nFPM 2.49.2 (`494554fc9105c0bcea5c5e8e6cb9b4ac155ff5b22f27501c9e9e8d8803ca1c15`),
+puis a vérifié l’archive Linux AMD64 de l’artefact source `16759987785`
+contre l’attestation `81022119` de `1f313182bcef60f8744b387d2271d1810e31e091`.
+Les quatre `.deb` reconstruits sur le runner ont les mêmes SHA-256
+que leurs équivalents AMD64 du tableau ci-dessus.
+
+La recette Debian 13.8 Trixie ARM64 dans la VM UTM et la recette Ubuntu
+sur GitHub Actions clôturent le périmètre de préparation. L’intégration
+dans `dev` reste en attente. Les paquets qualifiés portent des versions
+de recette et contiennent les binaires du snapshot. La distribution
+prévue se fait par fichiers directs, sans dépôt APT. L’intégration du
+constructeur à la chaîne de release, puis la construction, l’attestation
+et la qualification des paquets issus du tag candidat restent à faire
+avant publication définitive.
+[Scénarios et limites par cible](COMPATIBILITY.md#p54-debian-native).

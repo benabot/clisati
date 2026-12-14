@@ -753,8 +753,8 @@ sont consignés avec la [clôture de la préparation P5.3](RELEASE.md#p53-clotur
 
 | Cible | Construction et inspection | Qualification native du paquet |
 | --- | --- | --- |
-| Debian 13.8 Trixie ARM64 | nFPM 2.49.2 sur macOS ARM64. Les quatre `.deb` de recette ont été inspectés avec dpkg 1.22.22 sur Debian. ELF AArch64 statique et octets du binaire attesté vérifiés. | Réussie sur `clisati-linux-arm64`, noyau `6.12.121+deb13-arm64`, glibc 2.41, APT 3.0.4. |
-| Ubuntu 24.04 AMD64 | Même construction. Inspection croisée des quatre `.deb` sur Debian ARM64 avec dpkg, readelf et Go 1.27.5. ELF x86-64 statique et octets du binaire attesté vérifiés. | Campagne sur runner GitHub hébergé AMD64 préparée, en attente d’autorisation par SHA et d’exécution. |
+| Debian 13.8 Trixie ARM64 | nFPM 2.49.2 sur macOS ARM64. Les quatre `.deb` de recette ont été inspectés avec dpkg 1.22.22 sur Debian. ELF AArch64 statique et octets du binaire attesté vérifiés. | Réussie dans la VM UTM `clisati-linux-arm64`, noyau `6.12.121+deb13-arm64`, glibc 2.41, APT 3.0.4. |
+| Ubuntu 24.04.5 LTS AMD64 | Les quatre `.deb` inspectés en croisé sur Debian ARM64 ont ensuite été reconstruits à l’identique et inspectés nativement avec dpkg 1.22.6, readelf et Go 1.27.5. ELF x86-64 statique vérifié. | Réussie dès la première tentative sur runner GitHub hébergé, noyau `7.0.0-1018-aws`, glibc 2.39. |
 
 Pour les deux architectures, `dpkg-deb` a lu l’enveloppe et le contrôle
 et a extrait les fichiers. Les vérifications couvrent les membres exacts,
@@ -798,8 +798,33 @@ et du tap temporaires. La VM reste disponible avec Homebrew 7.0.21, Go
 P5.4 conserve ses journaux et ses données synthétiques dans
 `/home/tioneb/clisati-p54-debian.DRz3F6nG/final/`.
 
-Lintian était indisponible sur la VM. La recette vérifie les conventions
-retenues pour une distribution directe. La page de manuel, le changelog
-du paquet, la qualification AMD64 et la qualification des paquets
-construits depuis une release restent hors des preuves acquises.
-[Activation AMD64](RELEASE.md#p54-activation-amd64).
+Sur Ubuntu AMD64, le runner a vérifié nFPM 2.49.2 par SHA-256, puis
+l’archive du snapshot attesté de `1f31318`. Le SHA-256 du binaire est
+`2831dc5c8f77b9a5c262cec951f51f92633ca652810cf8054910b319668c1e25`.
+Les journaux confirment les métadonnées Go et les notices des 23 modules,
+ainsi que l’ordre des versions Debian de recette et des exemples de
+release. Dans une base privée, dpkg a remplacé un fichier non géré
+et refusé un fichier appartenant à un autre paquet. Le `preinst` a
+refusé sans les modifier un fichier non géré et un lien symbolique
+occupant tour à tour `/usr/bin/clisati`.
+
+Le cycle AMD64 a couvert l’installation avec `dpkg -i`, la
+réinstallation identique avec APT, les trois mises à niveau, le refus
+de rétrograder en mode APT `-y` sans `--allow-downgrades`, puis le
+succès avec cet accord explicite et le succès direct avec dpkg,
+avec avertissement. Le retrait, l’installation à nouveau depuis
+le fichier local avec APT et la purge ont réussi. APT a indiqué zéro
+octet à télécharger. Sous réseau isolé, le binaire installé a passé
+l’aide et le corpus EN/FR, l’entraînement, la progression, les
+préférences, la TUI sous PTY et la restauration du terminal. Les
+témoins TCP IPv4 et IPv6 confirmaient l’isolement. La réponse
+incorrecte n’a créé aucun marqueur et la trace `execve` ne montre
+que Clisati. Les empreintes des deux JSON synthétiques ont été
+préservées. Les essais de coexistence avec Homebrew et Go relèvent
+de la recette ARM64. [Journaux du job AMD64](https://github.com/benabot/clisati/actions/runs/49333216324/job/151807820869).
+
+Lintian était indisponible sur la VM ARM64. La page de manuel et le
+changelog du paquet restent hors des preuves acquises. La validation
+native couvre Debian 13.8 sur ARM64 et Ubuntu 24.04.5 LTS sur AMD64.
+Les paquets issus du tag candidat restent à construire, attester et
+qualifier. [Clôture technique](RELEASE.md#p54-cloture-native).

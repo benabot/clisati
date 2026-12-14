@@ -373,7 +373,7 @@ de préparation déjà réalisées.
 | Moment | Travaux et conditions |
 | --- | --- |
 | Préparation commune | Mettre en œuvre la licence MIT choisie et qualifier les cibles de distribution, auditer les références V1, inventorier les textes et concevoir la localisation. |
-| Ordre des prochains lots | Obtenir la qualification AMD64 de P5.4 et préparer la campagne candidate. P5.2.3b et la préparation P5.3 sont acceptées. |
+| Ordre des prochains lots | Intégrer la préparation P5.4 qualifiée en natif dans `dev`, puis préparer la campagne candidate. P5.2.3b et la préparation P5.3 sont acceptées. |
 | Version candidate | Publier la prérelease obligatoire `v1.0.0-rc.1` à la convergence de P5.2 et P5.3. Qualifier les artefacts et canaux réels avant la stable. |
 | Lancement | La release publique bilingue exige traductions et recettes validées, binaires et installateurs vérifiés, validation de [P5.1.1](#p511-shell-independence), README fidèle, Pages et Wiki EN/FR, licence et contribution. Les annonces suivent un essai complet de découverte, d’installation et de première séance. La [publication officielle P6.6](#p66-publication-officielle) et la communication requièrent une autorisation explicite. P7 est optionnel après la première release. |
 
@@ -754,18 +754,23 @@ P5 prépare la distribution de Clisati après la clôture de P4.
         [CI, Snapshot et état Apple](docs/RELEASE.md#p53b4-integration).
     - [x] **P5.3b.5 — Tap Homebrew stable.** Dépôt public initialisé et protégé,
       garde d’autorisation et [procédure manuelle](docs/RELEASE.md#p53b5-tap).
-- [ ] **P5.4 — Paquets Debian directs.** [Procédure et preuves](docs/RELEASE.md#p54-debian).
+- [x] **P5.4 — Préparation des paquets Debian directs, qualifiée en natif.**
+  [Clôture et preuves](docs/RELEASE.md#p54-cloture-native).
   - [x] Construire et inspecter les paquets de recette ARM64 et AMD64
     à partir des archives Linux attestées, sans recompilation.
   - [x] Qualifier les paquets sur Debian 13.8 ARM64, vérifier la
     coexistence avec Homebrew et Go et retirer les trois installations
     de recette. [Résultats](docs/COMPATIBILITY.md#p54-debian-native).
-  - [ ] Autoriser et exécuter la campagne AMD64 sur le SHA exact du lot,
-    puis consigner ses résultats avant de clôturer la qualification P5.4.
-    [Activation](docs/RELEASE.md#p54-activation-amd64).
-  - [ ] Dans la future chaîne de release, construire les `.deb` à partir
-    des binaires finaux, les vérifier et qualifier leur installation locale
-    avant diffusion. Ce canal distribue directement des fichiers.
+  - [x] Qualifier les paquets sur Ubuntu 24.04.5 LTS AMD64. Première
+    tentative réussie sur `8888829`.
+    [Job natif](https://github.com/benabot/clisati/actions/runs/49333216324/job/151807820869).
+- [ ] **Intégrer la préparation P5.4 dans `dev`.** Appliquer la
+  [procédure sous protections](AGENTS.md#integration-protegee) au SHA
+  exact du lot à intégrer.
+- [ ] **Paquets Debian de la candidate.** Intégrer le constructeur à la
+  chaîne de release, puis construire, attester et qualifier les `.deb`
+  issus du tag candidat avant publication définitive. La distribution
+  prévue se fait par fichiers directs, sans dépôt APT.
 
 Le premier lancement exige une licence disponible, des artefacts et
 checksums vérifiés, des notes cohérentes et une installation native
@@ -1025,7 +1030,7 @@ réel, les commandes et liens sont vérifiés, et Pages et le Wiki correspondent
 
 ### Compléments de distribution et de documentation différés
 
-RPM, dépôt APT signé, soumission à `homebrew/core`, autres canaux
+RPM, soumission à `homebrew/core`, autres canaux
 et automatisation des captures.
 Les réexaminer selon les besoins observés. Les paquets `.deb` sont suivis
 en P5.4.
