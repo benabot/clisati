@@ -582,11 +582,22 @@ embarquent le garde courant et le même universel issu des deux archives
 Darwin de `c832a94`. Sur macOS 27.2.1 ARM64, les deux universels extraits
 ont passé la recette hors ligne et les cinq gardes ont passé les fixtures.
 
-Aucune installation privilégiée effectuée. Le mainteneur peut
-[autoriser le premier push du SHA revu](docs/RELEASE.md#p53b4-activation).
-Relever par architecture les préfixes, les installations, les refus et les
-reçus réels. Un préfixe non fiable bloque le cycle positif. La qualification
-de la candidate signée avec garde reste distincte.
+### Premier run et préparation APFS du 14 décembre 2026
+
+Sur `cf1873d`, les deux jobs du [run 49257576546](https://github.com/benabot/clisati/actions/runs/49257576546)
+ont échoué après un refus vérifié du vrai Installer sur le volume de
+démarrage. Le garde refuse `/usr/local/bin` en mode 0775 sur les deux
+runners macOS 15.8.3. Le Cask Intel installé en premier a été préservé.
+Les installations positives n’ont pas été atteintes.
+
+La prochaine [campagne ponctuelle](docs/RELEASE.md#p53b4-apfs) cible
+exclusivement une image APFS distincte créée sur chaque runner. Le garde
+de production et la destination du composant restent inchangés. Inspection
+des six distributions et 68 tests Python réussis localement, sans montage.
+Le mainteneur peut [autoriser le premier push du nouveau SHA](docs/RELEASE.md#p53b4-activation).
+L’admission de l’image, les reçus, les retraits et le nettoyage réels
+restent à vérifier. L’installation sur système propre, la coexistence
+réelle et la candidate signée avec garde restent des preuves distinctes.
 [Matrice et limites](docs/COMPATIBILITY.md#p53b4-native).
 
 ## Historique des jalons P0 à P2

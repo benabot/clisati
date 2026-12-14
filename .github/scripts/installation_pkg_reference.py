@@ -82,9 +82,19 @@ def bom_rows(path):
     return tuple(sorted(subprocess.check_output(["/usr/bin/lsbom", "-p", "fmugsc", path], text=True).splitlines()))
 
 
-def product(path, root, version, sha, expected):
-    options = ET.parse(root / "Distribution").find("options")
+def check_distribution(distribution):
+    # The documented default without <domains> enables non-system volumes.
+    options = distribution.find("options")
+    domains = distribution.findall("domains")
+    require(options is not None and options.get("rootVolumeOnly", "false") == "false"
+            and (not domains or (len(domains) == 1 and domains[0].get("enable_anywhere") == "true")),
+            "Distribution does not authorize an arbitrary volume")
     require(set(options.attrib["hostArchitectures"].split(",")) == {"arm64", "x86_64"}, "wrong Installer targets")
+    print("OK Distribution permits non-system volumes, subject to Installer -volinfo", flush=True)
+
+
+def product(path, root, version, sha, expected):
+    check_distribution(ET.parse(root / "Distribution").getroot())
     component = root / "component.pkg"
     contents = tuple((component / "Payload" / name).read_bytes() for name in FILES)
     require(contents == tuple(item.read_bytes() for item in expected), "payload bytes differ from reference")

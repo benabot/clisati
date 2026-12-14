@@ -2086,7 +2086,74 @@ et `git diff --check` ont réussi. L’installation et les reçus restent à
 tester sur les runners. Pour rejouer les contrôles unitaires sans activer
 la campagne, utiliser `python3 -B -m unittest discover -s .github/scripts -p 'test_*.py'`.
 
-#### Preuves attendues sur chaque runner jetable
+#### Première campagne sur le volume de démarrage, 14 décembre 2026
+
+Le commit `cf1873dbb66693e4b0531bf413a2755e634bab2c` a passé
+[CI 4/4](https://github.com/benabot/clisati/actions/runs/49257576558)
+et [Snapshot 5/5 obligatoires](https://github.com/benabot/clisati/actions/runs/49257576723).
+Les deux jobs Installer du [run 49257576546](https://github.com/benabot/clisati/actions/runs/49257576546)
+ont échoué. Les autres campagnes ont été ignorées. Sur macOS 15.8.3,
+les deux runners ont validé les artefacts, la signature, les tickets et la
+construction des cinq recettes. System et Data appartenaient au même groupe
+APFS avec gestion des propriétaires active et même `st_dev` par machine.
+
+| Job | `st_dev` | Résultat sur `/` |
+| --- | --- | --- |
+| [ARM64](https://github.com/benabot/clisati/actions/runs/49257576546/job/151543037497) | `16777231` | Refus réel de la recette, code 1. |
+| [Intel](https://github.com/benabot/clisati/actions/runs/49257576546/job/151543037966) | `16777221` | Même refus avant et après pose du Cask, lien et binaire Homebrew préservés. |
+
+Sur les deux machines, `/usr/local/bin` appartenait à 501:80 en mode
+0775. Le garde a signalé `Clisati Installer: Path is writable by group or others: /usr/local/bin`.
+Le script a ensuite déclaré `no trusted prefix for positive Installer qualification`.
+Ce résultat démontre le refus lié au préfixe. Il ne prouve ni une collision
+au niveau du fichier ni une installation positive. Le PKG historique sans
+garde n’a pas été présenté à Installer sur ce préfixe.
+
+<a id="p53b4-apfs"></a>
+
+#### Campagne suivante sur image APFS isolée
+
+**Faisabilité documentaire.** Les six fichiers `Distribution` extraits
+du PKG historique et des cinq recettes omettent `domains`, `rootVolumeOnly`
+et les scripts de sélection de volume. La [référence XML Apple](https://developer.apple.com/library/archive/documentation/DeveloperTools/Reference/DistributionDefinitionRef/Chapters/Distribution_XML_Ref.html)
+définit alors `enable_anywhere=true`, y compris pour un volume non système.
+`productbuild --synthesize` fournit la distribution intégrée par
+`productbuild --distribution`. La destination du composant reste
+`/usr/local`. Le PKG historique conserve sa signature et son empreinte.
+
+Le 14 décembre, les références ont été téléchargées et revérifiées, les
+cinq recettes reconstruites et les six produits inspectés sans installation.
+Sur macOS 27.2.1 ARM64, `installer -dominfo -plist` renvoyait une liste
+vide et `-volinfo -plist` proposait `/`. Aucun montage local. L’admission
+d’une image vierge sur macOS 15 reste à démontrer. La documentation
+[Utilitaire de disque](https://support.apple.com/guide/disk-utility/create-a-disk-image-dskutl11888/mac)
+décrit les images vierges. Aucune copie de conteneur système n’est requise.
+
+**Isolation.** [installation_apfs.py](../.github/scripts/installation_apfs.py)
+vérifie l’autorisation du runner avant création. Selon les manuels système
+`hdiutil(1)` et `diskutil(8)`, la recette crée dans l’espace privé du job
+une image APFS UDRW de 512 Mio, à nom aléatoire et table GUID.
+`hdiutil attach -owners on` demande la gestion des propriétaires pour ce
+montage. Aucune modification de la base système par `enableOwnership`.
+Le point de montage unique sous `/Volumes`, le disque associé au fichier
+par `hdiutil info`, la partition physique du conteneur, le volume APFS,
+son UUID, les droits et la frontière de périphérique doivent concorder.
+Un disque préexistant est exclu. L’identité est revérifiée avant chaque
+commande privilégiée. Le nettoyage en sortie, y compris sur erreur,
+réessaie le détachement du seul disque associé. Si son identité ou sa
+disparition reste incertaine, le job échoue sans démontage forcé ni
+effacement de disque. Une interruption brutale peut empêcher le nettoyage
+local au job, d’où la restriction aux runners jetables.
+
+**Sélection et preuves.** Les manuels `installer(8)` et `pkgutil(1)`
+documentent la sélection par point de montage et les requêtes de reçu
+par volume. Les emplacements physiques peuvent changer. Le job exige
+sur l’image l’alias relatif contrôlé `var -> private/var` et les deux
+fichiers du reçu dans `private/var/db/receipts`, conformément au garde.
+Il confronte le volume et l’emplacement retournés par `pkgutil --volume`
+au périphérique des fichiers et du BOM. Toute divergence arrête le job.
+La [convention de l’argument 3](https://bpb-us-e1.wpmucdn.com/sites.psu.edu/dist/4/24696/files/2024/07/psumac2024-macOS-application-packaging-101.pdf#page=119)
+est vérifiée en pratique par un refus devant citer le chemin du volume.
 
 [installation_pkg.py](../.github/scripts/installation_pkg.py) réserve les
 commandes privilégiées au job `pkg`. Le premier contrôle précède le
@@ -2099,7 +2166,11 @@ modification des protections. Les opérations Installer se suivent en série.
    volumes APFS. Exiger l’absence de reçu, de BOM, des trois destinations
    et du répertoire réservé aux notices. Exécuter le garde courant en
    précontrôle avant toute pose de l’historique. Arrêter en cas de doute.
-2. Installer le PKG signé sur `/`, vérifier puis effectuer le
+   Exiger dans `installer -volinfo -plist` la présence unique du point de
+   montage pour les six PKG. Avant le produit historique, présenter à la
+   recette un fichier tiers sans reçu et contrôler le chemin absolu dans
+   le refus réel. Ne jamais retenter sur `/`.
+2. Installer le PKG signé avec `-target` sur l’image, vérifier puis effectuer le
    [retrait ciblé](#retrait-ciblé-du-pkg). Pour chaque installation,
    vérifier `io.github.benabot.clisati`, version, volume, emplacement,
    fichiers déclarés, BOM et trois fichiers ordinaires à lien unique
@@ -2125,22 +2196,20 @@ modification des protections. Les opérations Installer se suivent en série.
    Un diagnostic système générique, un motif absent ou un précontrôle
    isolé ne suffisent pas. Voir les manuels Apple locaux `installer(8)`,
    `pkgutil(1)` et `lsbom(8)`.
-6. Exercer seulement les interactions avec le Cask de recette. Sur ARM64,
-   vérifier les deux chemins absolus, `type -a clisati` et les retraits
-   indépendants. Sur Intel, essayer les deux ordres lorsque le préfixe le
-   permet. En cas de préfixe accessible à un compte non-root, vérifier le
-   refus du PKG de recette avant puis après pose du Cask si possible.
-   Consigner le motif de permissions séparément de tout conflit de
-   fichier. Le job reste en échec si le cycle positif est bloqué. Ne
-   changer ni les permissions Homebrew ni le garde pour le débloquer.
+6. Contrôler avant la campagne, après chaque opération privilégiée et en
+   sortie que les trois destinations, le dossier des notices et les reçus
+   Clisati restent absents du volume de démarrage. La campagne ne rejoue
+   aucun scénario Homebrew. Un succès sur image ne couvre pas le volume
+   de démarrage, la coexistence ARM64 ni les deux ordres sur préfixe partagé.
 
-Sur le Mac local, `/`, `/usr/local`, `/private/var` et `/System/Volumes/Data`
-exposaient le même `st_dev`. Aucun défaut System/Data reproduit.
-En cas de divergence, conserver les relevés des points de montage et du
-groupe APFS, vérifier la transition exacte et reproduire sur un système
-propre avant toute correction. Conserver les refus des montages étrangers.
+Les 68 tests Python, dont 24 tests Installer et APFS, ont réussi localement
+avec des résultats système simulés pour l’image et le nettoyage. Le garde
+extrait a passé les fixtures sans privilèges. Le contrôle de syntaxe, Ruff
+sur les scripts concernés, ShellCheck, actionlint et `git diff --check`
+complètent cette préparation. Aucune création d’image locale.
 
-Si le préfixe est incompatible, prévoir après autorisation une VM macOS
+Si Installer exclut le volume ou si le cycle exige un système amorçable,
+abandonner la piste pour le cas concerné et prévoir après autorisation une VM macOS
 jetable de l’architecture manquante, avec snapshot initial propre,
 propriétaires activés, sans Homebrew sur `/usr/local`. Pour Intel, utiliser
 un hôte Intel. L’exécution privilégiée en VM nécessitera une autorisation
@@ -2164,7 +2233,7 @@ vérifier que les deux variables temporaires sont libres. Les deux jobs
 (
   set -e
   p53_sha=$(git rev-parse --verify 'refs/heads/build/p53-installation^{commit}')
-  git cat-file -e "${p53_sha}:.github/scripts/installation_pkg.py"
+  git cat-file -e "${p53_sha}:.github/scripts/installation_apfs.py"
   git show "${p53_sha}:.github/workflows/installation-qualification.yml" | grep -q '^  pkg:$'
   p53_active=$(gh variable list --repo benabot/clisati --json name \
     --jq '.[] | select(.name == "P53_QUALIFICATION_SHA" or .name == "P53_QUALIFICATION_CAMPAIGN") | .name')
