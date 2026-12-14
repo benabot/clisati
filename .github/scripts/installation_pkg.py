@@ -452,7 +452,7 @@ def main():
     topology()
     boot_unchanged()
     try:
-        with isolated_volume() as volume:
+        with isolated_volume(boot_unchanged) as volume:
             Campaign(work, target, packages, signed, volume).qualify(signed)
     finally:
         boot_unchanged()

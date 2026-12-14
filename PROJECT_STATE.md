@@ -590,10 +590,17 @@ démarrage. Le garde refuse `/usr/local/bin` en mode 0775 sur les deux
 runners macOS 15.8.3. Le Cask Intel installé en premier a été préservé.
 Les installations positives n’ont pas été atteintes.
 
-La prochaine [campagne ponctuelle](docs/RELEASE.md#p53b4-apfs) cible
-exclusivement une image APFS distincte créée sur chaque runner. Le garde
-de production et la destination du composant restent inchangés. Inspection
-des six distributions et 68 tests Python réussis localement, sans montage.
+### Deuxième campagne et correctif local du 14 décembre 2026
+
+Sur `e576c27`, les deux jobs du [run 49264081312](https://github.com/benabot/clisati/actions/runs/49264081312)
+ont vérifié les références et construit les cinq recettes. La commande
+`hdiutil create` a rejeté `-format UDRW` pour une image vierge. Aucun
+montage, aucune interrogation d’Installer sur l’admissibilité de l’image.
+
+La [troisième campagne](docs/RELEASE.md#p53b4-apfs) utilisera `-type UDIF`
+et vérifiera les droits réels de la racine APFS. Garde et destination de
+production inchangés. Les 72 tests Python, dont 28 pour Installer et APFS,
+ont réussi localement sans création ni montage d’image.
 Le mainteneur peut [autoriser le premier push du nouveau SHA](docs/RELEASE.md#p53b4-activation).
 L’admission de l’image, les reçus, les retraits et le nettoyage réels
 restent à vérifier. L’installation sur système propre, la coexistence

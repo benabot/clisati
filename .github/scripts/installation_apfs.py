@@ -90,6 +90,7 @@ def validate_apfs(info, containers, mount, disk, existing):
     require(re.fullmatch(r"disk[0-9]+s[0-9]+", device) and f"/dev/{device}" not in existing
             and info["DeviceNode"] == f"/dev/{device}", "wrong APFS volume device")
     container = device.rsplit("s", 1)[0]
+    require(info.get("APFSContainerReference", container) == container, "conflicting APFS container reference")
     require(f"/dev/{container}" not in existing, "pre-existing APFS container")
     matches = [item for item in containers if item["ContainerReference"] == container]
     require(len(matches) == 1, "missing or ambiguous APFS container")
@@ -138,7 +139,7 @@ class Volume:
     dev: int
     original: os.stat_result
 
-    def check(self):
+    def verified_root(self):
         check_image(self.image, self.original)
         require(backing(attached(self.image), self.existing) == self.disk
                 and identity(self.mount, self.disk, self.existing) == (self.device, self.volume_uuid),
@@ -146,8 +147,13 @@ class Volume:
         item = self.mount.lstat()
         require(stat.S_ISDIR(item.st_mode) and self.mount.resolve(strict=True) == self.mount
                 and item.st_dev == self.dev != self.mount.parent.stat().st_dev
-                and self.dev != Path("/").stat().st_dev and item.st_uid == item.st_gid == 0
-                and stat.S_IMODE(item.st_mode) == 0o755, "unsafe APFS root or missing device boundary")
+                and self.dev != Path("/").stat().st_dev, "missing APFS device boundary")
+        return item
+
+    def check(self):
+        item = self.verified_root()
+        require(item.st_uid == item.st_gid == 0 and stat.S_IMODE(item.st_mode) == 0o755,
+                "expected root:wheel 0755 on the APFS image")
 
     def contains(self, path, **options):
         check_path(self.mount, self.dev, path, **options)
@@ -157,6 +163,39 @@ def check_image(image, original):
     current = image.lstat()
     require(stat.S_ISREG(current.st_mode) and current.st_uid == os.getuid() and current.st_nlink == 1
             and os.path.samestat(current, original), "image file replaced")
+
+
+def initialize_root(volume, check_startup):
+    # Check the effective metadata at first attach, even when create accepted all options.
+    item = volume.verified_root()
+    mode = stat.S_IMODE(item.st_mode)
+    print(f"APFS initial root uid={item.st_uid} gid={item.st_gid} mode={mode:04o}", flush=True)
+    if (item.st_uid, item.st_gid, mode) == (0, 0, 0o755):
+        return
+    work, _ = runner()
+    mount = volume.mount
+    require(volume.image == work.resolve(strict=True) / f"{mount.name}.dmg"
+            and not os.getenv("GH_TOKEN") and not os.getenv("GITHUB_TOKEN")
+            and item.st_uid in (0, os.getuid()), "unexpected APFS initialization context")
+    # Pin the new mount during initialization. Never repair an ACL or change its parent.
+    fd = os.open(mount, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        for path in (mount.parent, mount):
+            listing = subprocess.check_output(["/bin/ls", "-ldebn", path], env=SYSTEM).splitlines()
+            require(len(listing) == 1 and listing[0].startswith(b"d") and listing[0][10:11] in (b" ", b"@"),
+                    f"unexpected ACL at {path}")
+        parent = mount.parent.lstat()
+        require(parent.st_uid == 0 and not parent.st_mode & 0o022, "unsafe mount parent")
+        for needed, tool, value in ((item.st_uid != 0 or item.st_gid != 0, "/usr/sbin/chown", "0:0"),
+                                    (mode != 0o755, "/bin/chmod", "0755")):
+            if needed:
+                require(os.path.samestat(os.fstat(fd), volume.verified_root()), "APFS mount changed")
+                try:
+                    subprocess.run(["/usr/bin/sudo", "-n", tool, value, mount], env=SYSTEM, check=True, timeout=15)
+                finally:
+                    check_startup()
+    finally:
+        os.close(fd)
 
 
 def cleanup(image, original, existing, disk):
@@ -180,19 +219,19 @@ def cleanup(image, original, existing, disk):
 
 
 @contextmanager
-def isolated_volume():
+def isolated_volume(check_startup):
     work, _ = runner()
     require(not os.getenv("GH_TOKEN") and not os.getenv("GITHUB_TOKEN"), "unexpected token")
     name = "Clisati-" + uuid.uuid4().hex[:24]
     image = work.resolve(strict=True) / f"{name}.dmg"
     mount = Path("/Volumes") / name
     require(not os.path.lexists(image) and not os.path.lexists(mount), "occupied image or mount point")
-    # Use a blank writable image. Never operate on a source device or change volinfo.database.
+    # -type UDIF creates a blank writable image. -format requires a source.
     existing = frozenset(str(item) for item in Path("/dev").glob("disk*"))
     disk = original = None
     try:
         subprocess.run([HDI, "create", "-size", "512m", "-layout", "GPTSPUD", "-fs", "APFS",
-                        "-volname", name, "-uid", "0", "-gid", "0", "-mode", "0755", "-format", "UDRW", image],
+                        "-volname", name, "-uid", "0", "-gid", "0", "-mode", "0755", "-type", "UDIF", image],
                        check=True, env=SYSTEM, timeout=90)
         original = image.lstat()
         check_image(image, original)
@@ -204,9 +243,10 @@ def isolated_volume():
         device, volume_uuid = identity(mount, disk, existing)
         require(mounts[0]["dev-entry"] == "/dev/" + device, "attachment and diskutil disagree")
         volume = Volume(mount, image, existing, disk, device, volume_uuid, mount.lstat().st_dev, original)
+        initialize_root(volume, check_startup)
         volume.check()
         print(f"OK private APFS {mount}, backing {disk}, {device}, UUID {volume_uuid}, "
-              f"st_dev={volume.dev}, owners enabled", flush=True)
+              f"st_dev={volume.dev}, owners enabled, root:wheel 0755", flush=True)
         yield volume
     finally:
         if original is not None or os.path.lexists(image):

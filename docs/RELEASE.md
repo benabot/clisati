@@ -2111,7 +2111,20 @@ garde n’a pas été présenté à Installer sur ce préfixe.
 
 <a id="p53b4-apfs"></a>
 
-#### Campagne suivante sur image APFS isolée
+#### Deuxième campagne du 14 décembre 2026 et reprise sur image APFS isolée
+
+Sur `e576c276081800f9dfa531bcecdc29c58b437975`, la [CI](https://github.com/benabot/clisati/actions/runs/49264081266)
+a réussi 4/4 jobs. Pour [Snapshot](https://github.com/benabot/clisati/actions/runs/49264081298),
+quatre jobs ont réussi. L’[annulation Darwin ARM64](https://github.com/benabot/clisati/actions/runs/49264081298/job/151565683637)
+reste inexpliquée, sans étape enregistrée ni journal disponible.
+
+Les jobs [ARM64](https://github.com/benabot/clisati/actions/runs/49264081312/job/151565176119)
+et [Intel](https://github.com/benabot/clisati/actions/runs/49264081312/job/151565175800)
+du [run 49264081312](https://github.com/benabot/clisati/actions/runs/49264081312)
+ont vérifié les artefacts, attestations et signatures, puis construit les
+cinq recettes. Sur macOS 15.8.3, `hdiutil` a quitté avec le code 1 et le
+diagnostic `create: -format requires -srcfolder or -srcdevice`. L’échec
+précède le montage et la consultation d’Installer pour cette cible.
 
 **Faisabilité documentaire.** Les six fichiers `Distribution` extraits
 du PKG historique et des cinq recettes omettent `domains`, `rootVolumeOnly`
@@ -2129,17 +2142,33 @@ d’une image vierge sur macOS 15 reste à démontrer. La documentation
 [Utilitaire de disque](https://support.apple.com/guide/disk-utility/create-a-disk-image-dskutl11888/mac)
 décrit les images vierges. Aucune copie de conteneur système n’est requise.
 
-**Isolation.** [installation_apfs.py](../.github/scripts/installation_apfs.py)
-vérifie l’autorisation du runner avant création. Selon les manuels système
-`hdiutil(1)` et `diskutil(8)`, la recette crée dans l’espace privé du job
-une image APFS UDRW de 512 Mio, à nom aléatoire et table GUID.
-`hdiutil attach -owners on` demande la gestion des propriétaires pour ce
-montage. Aucune modification de la base système par `enableOwnership`.
+**Création pour la troisième campagne.** [installation_apfs.py](../.github/scripts/installation_apfs.py)
+vérifie l’autorisation du runner avant création dans l’espace privé du job.
+Selon [hdiutil(1) de macOS 15.8](https://man.freebsd.org/cgi/man.cgi?apropos=0&manpath=macOS+15.8&query=hdiutil&sektion=1),
+`-type UDIF` produit une image vierge inscriptible UDRW sans source.
+`-size 512m` fixe la taille de l’image à 512 Mio, dont une partie sert
+à la table de partitions et au système de fichiers. `-layout GPTSPUD -fs APFS`
+demande une table GUID et un volume APFS à nom aléatoire.
+
+**Droits et isolation.** `-uid 0 -gid 0 -mode 0755` vise la racine du volume.
+[newfs_apfs(8)](https://man.freebsd.org/cgi/man.cgi?apropos=0&manpath=macOS+15.8&query=newfs_apfs&sektion=8)
+documente les identifiants de propriétaire et de groupe, sans garantir
+le mode obtenu via `hdiutil`. Après `attach -owners on`, le job exige
+`GlobalPermissionsEnabled=true` dans [diskutil(8)](https://man.freebsd.org/cgi/man.cgi?apropos=0&manpath=macOS+15.8&query=diskutil&sektion=8)
+et relève UID, GID et mode par `lstat`. Aucune modification de la base
+système par `enableOwnership`.
 Le point de montage unique sous `/Volumes`, le disque associé au fichier
 par `hdiutil info`, la partition physique du conteneur, le volume APFS,
 son UUID, les droits et la frontière de périphérique doivent concorder.
-Un disque préexistant est exclu. L’identité est revérifiée avant chaque
-commande privilégiée. Le nettoyage en sortie, y compris sur erreur,
+Un disque préexistant est exclu. Si les droits diffèrent au premier
+montage, le job revérifie son autorisation et initialise uniquement la
+racine de l’image neuve par `chown` ou `chmod` sans récursion. Il conserve
+un descripteur ouvert, refuse les ACL et vérifie l’identité avant chaque
+commande. Il contrôle le volume de démarrage après chacune, même en cas
+d’échec, et exige `root:wheel` et le mode 0755 sur l’image avant de
+poursuivre. Aucun changement sur le répertoire parent ou les préfixes partagés.
+
+Le nettoyage en sortie, y compris sur erreur,
 réessaie le détachement du seul disque associé. Si son identité ou sa
 disparition reste incertaine, le job échoue sans démontage forcé ni
 effacement de disque. Une interruption brutale peut empêcher le nettoyage
@@ -2202,11 +2231,13 @@ modification des protections. Les opérations Installer se suivent en série.
    aucun scénario Homebrew. Un succès sur image ne couvre pas le volume
    de démarrage, la coexistence ARM64 ni les deux ordres sur préfixe partagé.
 
-Les 68 tests Python, dont 24 tests Installer et APFS, ont réussi localement
-avec des résultats système simulés pour l’image et le nettoyage. Le garde
-extrait a passé les fixtures sans privilèges. Le contrôle de syntaxe, Ruff
-sur les scripts concernés, ShellCheck, actionlint et `git diff --check`
-complètent cette préparation. Aucune création d’image locale.
+Après correction, les 72 tests Python, dont 28 tests Installer et APFS,
+ont réussi localement. Le test de création a échoué sur l’ancienne
+commande puis réussi avec `-type UDIF`. Les fixtures reprennent les champs
+des plist observés en lecture seule sur macOS 27.2.1. Le montage, les
+droits effectifs et le détachement restent à confirmer sur macOS 15.
+Syntaxe Bash et Python, Ruff sur les scripts concernés, ShellCheck,
+actionlint et `git diff --check` réussis. Aucune image créée localement.
 
 Si Installer exclut le volume ou si le cycle exige un système amorçable,
 abandonner la piste pour le cas concerné et prévoir après autorisation une VM macOS
@@ -2259,8 +2290,11 @@ gh variable list --repo benabot/clisati --json name \
   --jq '.[] | select(.name == "P53_QUALIFICATION_SHA" or .name == "P53_QUALIFICATION_CAMPAIGN") | .name'
 ```
 
-Le ZIP Apple expire le **15 décembre 2026 à 17:56:13 UTC** et celui du
-Snapshot le **20 décembre à 19:52:30 UTC**. Après expiration, la campagne
+Le 14 décembre, les deux ZIP ont été relus en flux depuis GitHub. Les SHA
+sources des runs et les SHA-256 recalculés correspondent au tableau.
+Le ZIP Apple expire le **15 décembre 2026 à 17:56:13 UTC**
+(18 h 56 min 13 s à Paris) et celui du Snapshot le
+**20 décembre à 19:52:30 UTC**. Après expiration, la campagne
 s’arrête. Avec autorisation distincte, transférer depuis la copie de
 qualification les cinq fichiers Apple inchangés par un canal privé
 temporaire à accès limité aux runners, avec suppression après la campagne.

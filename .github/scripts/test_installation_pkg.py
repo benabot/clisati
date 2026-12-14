@@ -2,6 +2,8 @@
 
 import json
 import os
+import plistlib
+import stat
 import subprocess
 import tempfile
 import unittest
@@ -51,7 +53,7 @@ class AuthorizationTests(unittest.TestCase):
                 apfs.runner()
             with self.assertRaises(ValueError):
                 pkg.Campaign.root(Mock(), "synthetic")
-            with self.assertRaises(ValueError), apfs.isolated_volume():
+            with self.assertRaises(ValueError), apfs.isolated_volume(Mock()):
                 self.fail("unexpected local image")
             tool.assert_not_called()
 
@@ -261,10 +263,53 @@ class VolumeTests(unittest.TestCase):
         self.mount = Path("/Volumes/Clisati-" + "b"*24)
         self.info = {"MountPoint": str(self.mount), "VolumeName": self.mount.name, "FilesystemType": "apfs",
                      "GlobalPermissionsEnabled": True, "Writable": True, "WritableVolume": True,
-                     "DeviceIdentifier": "disk8s1", "DeviceNode": "/dev/disk8s1", "VolumeUUID": str(uuid.uuid4())}
-        self.container = {"ContainerReference": "disk8", "PhysicalStores": [{"DeviceIdentifier": "disk7s2"}],
+                     "APFSContainerReference": "disk8", "DeviceIdentifier": "disk8s1",
+                     "DeviceNode": "/dev/disk8s1", "VolumeUUID": str(uuid.uuid4()).upper()}
+        self.container = {"ContainerReference": "disk8", "PhysicalStores": [{"DeviceIdentifier": "disk7s1"}],
                           "Volumes": [{"DeviceIdentifier": "disk8s1", "APFSVolumeUUID": self.info["VolumeUUID"]}]}
-        self.entities = [{"content-hint": "GUID_partition_scheme", "dev-entry": "/dev/disk7"}]
+        # Reduced hdiutil plist. The store, synthesized container and mounted volume are distinct.
+        self.entities = [
+            {"content-hint": "GUID_partition_scheme", "dev-entry": "/dev/disk7"},
+            {"content-hint": "7C3457EF-0000-11AA-AA11-00306543ECAC", "dev-entry": "/dev/disk7s1"},
+            {"content-hint": "EF57347C-0000-11AA-AA11-00306543ECAC", "dev-entry": "/dev/disk8"},
+            {"content-hint": "41504653-0000-11AA-AA11-00306543ECAC", "dev-entry": "/dev/disk8s1",
+             "mount-point": str(self.mount)},
+        ]
+
+    def test_create_blank_image_in_private_workspace(self):
+        with tempfile.TemporaryDirectory() as work, patch.object(apfs.os, "getenv", return_value=None), \
+                patch.object(apfs, "runner", return_value=(Path(work), "darwin_arm64")) as runner, \
+                patch.object(subprocess, "run", side_effect=subprocess.CalledProcessError(1, "create")) as tool:
+            with self.assertRaises(subprocess.CalledProcessError), apfs.isolated_volume(Mock()):
+                self.fail("unexpected attachment")
+            runner.assert_called_once_with()
+            tool.assert_called_once()
+            args = tool.call_args.args[0]
+            image = args[-1]
+            self.assertEqual(image.parent, Path(work).resolve())
+            self.assertRegex(image.name, r"^Clisati-[0-9a-f]{24}\.dmg$")
+            self.assertEqual(args, [apfs.HDI, "create", "-size", "512m", "-layout", "GPTSPUD", "-fs", "APFS",
+                                    "-volname", image.stem, "-uid", "0", "-gid", "0", "-mode", "0755",
+                                    "-type", "UDIF", image])
+
+    def test_attachment_metadata_and_cleanup_reject_existing_backing_disk(self):
+        with tempfile.TemporaryDirectory() as work, patch.object(subprocess, "check_output") as output, \
+                patch.object(subprocess, "run") as tool:
+            image = Path(work) / f"{self.mount.name}.dmg"
+            image.touch()
+            output.side_effect = [
+                plistlib.dumps(self.info), plistlib.dumps({"Containers": [self.container]}),
+                plistlib.dumps({"images": [{"image-path": str(image), "system-entities": self.entities}]}),
+            ]
+            self.assertEqual(apfs.identity(self.mount, "/dev/disk7", ()),
+                             ("disk8s1", uuid.UUID(self.info["VolumeUUID"])))
+            with self.assertRaisesRegex(ValueError, "pre-existing"):
+                apfs.cleanup(image, image.lstat(), {"/dev/disk7"}, None)
+            self.assertEqual([c.args[0] for c in output.call_args_list], [
+                (apfs.DISK, "info", "-plist", self.mount), (apfs.DISK, "apfs", "list", "-plist"),
+                (apfs.HDI, "info", "-plist")])
+            self.assertTrue(image.exists())
+            tool.assert_not_called()
 
     def test_ownership_filesystem_and_device_identity(self):
         def validate(info, container, existing=()):
@@ -272,7 +317,8 @@ class VolumeTests(unittest.TestCase):
         self.assertEqual(validate(self.info, self.container)[0], "disk8s1")
         for key, wrong in (("MountPoint", "/"), ("FilesystemType", "hfs"), ("GlobalPermissionsEnabled", False),
                            ("Writable", False), ("WritableVolume", False), ("DeviceNode", "/dev/disk1"),
-                           ("VolumeName", "other"), ("VolumeUUID", str(uuid.uuid4()))):
+                           ("APFSContainerReference", "disk6"), ("VolumeName", "other"),
+                           ("VolumeUUID", str(uuid.uuid4()))):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 validate(self.info | {key: wrong}, self.container)
         for change in ({"PhysicalStores": [{"DeviceIdentifier": "disk71s2"}]},
@@ -284,6 +330,65 @@ class VolumeTests(unittest.TestCase):
                 validate(self.info, self.container, [dev])
         with self.assertRaises(ValueError):
             apfs.backing(self.entities, ["/dev/disk7"])
+
+    def test_initialization_changes_only_missing_root_metadata_on_the_verified_mount(self):
+        work = Path.cwd()
+        volume = Mock(mount=self.mount, image=work / f"{self.mount.name}.dmg")
+        for uid, gid, mode, commands in (
+                (0, 0, 0o755, []),
+                (501, 20, 0o755, [("/usr/sbin/chown", "0:0")]),
+                (0, 0, 0o775, [("/bin/chmod", "0755")]),
+                (501, 20, 0o700, [("/usr/sbin/chown", "0:0"), ("/bin/chmod", "0755")])):
+            item = Mock(st_dev=123, st_ino=2, st_uid=uid, st_gid=gid, st_mode=stat.S_IFDIR | mode)
+            volume.verified_root = Mock(return_value=item)
+            with self.subTest(uid=uid, mode=mode), patch.object(apfs, "runner", return_value=(work, "test")), \
+                    patch.object(os, "getenv", return_value=None), patch.object(os, "getuid", return_value=501), \
+                    patch.object(os, "open", return_value=42), patch.object(os, "close") as close, \
+                    patch.object(os, "fstat", return_value=item), patch.object(Path, "lstat",
+                        return_value=Mock(st_uid=0, st_mode=stat.S_IFDIR | 0o755)), \
+                    patch.object(subprocess, "check_output", return_value=b"drwxr-xr-x  1 0 0 ...\n"), \
+                    patch.object(subprocess, "run") as tool:
+                check_startup = Mock()
+                apfs.initialize_root(volume, check_startup)
+                self.assertEqual(check_startup.call_count, len(commands))
+                self.assertEqual(volume.verified_root.call_count, 1 + len(commands))
+                self.assertEqual([c.args[0] for c in tool.call_args_list],
+                                 [["/usr/bin/sudo", "-n", *cmd, self.mount] for cmd in commands])
+                self.assertEqual(close.call_count, bool(commands))
+                if commands:
+                    with self.assertRaisesRegex(ValueError, "root:wheel"):
+                        apfs.Volume.check(volume)  # A tool exit code alone is insufficient.
+                    check_startup.reset_mock()
+                    tool.side_effect = subprocess.CalledProcessError(1, commands[0][0])
+                    with self.assertRaises(subprocess.CalledProcessError):
+                        apfs.initialize_root(volume, check_startup)
+                    check_startup.assert_called_once_with()
+                    self.assertEqual(close.call_count, 2)
+
+    def test_initialization_refuses_unauthorized_or_changed_mount_and_acl(self):
+        work = Path.cwd()
+        volume = Mock(mount=self.mount, image=work / f"{self.mount.name}.dmg")
+        item = Mock(st_dev=123, st_ino=2, st_uid=0, st_gid=0, st_mode=stat.S_IFDIR | 0o775)
+        volume.verified_root.return_value = item
+        with patch.object(subprocess, "run") as tool, patch.object(os, "getenv", return_value=None), \
+                patch.object(os, "open", return_value=42) as opened, patch.object(os, "close"), \
+                patch.object(os, "fstat", return_value=Mock(st_dev=124, st_ino=2)), \
+                patch.object(Path, "lstat", return_value=Mock(st_uid=0, st_mode=stat.S_IFDIR | 0o755)), \
+                patch.object(subprocess, "check_output") as listing:
+            with self.assertRaisesRegex(ValueError, "disposable"):
+                apfs.initialize_root(volume, Mock())
+            with patch.object(apfs, "runner", return_value=(work.parent, "test")), \
+                    self.assertRaisesRegex(ValueError, "initialization context"):
+                apfs.initialize_root(volume, Mock())
+            opened.assert_not_called()
+            with patch.object(apfs, "runner", return_value=(work, "test")):
+                listing.return_value = b"drwxr-xr-x@ 1 0 0 ...\n 0: everyone allow add_file\n"
+                with self.assertRaisesRegex(ValueError, "ACL"):
+                    apfs.initialize_root(volume, Mock())
+                listing.return_value = b"drwxr-xr-x  1 0 0 ...\n"
+                with self.assertRaisesRegex(ValueError, "mount changed"):
+                    apfs.initialize_root(volume, Mock())
+            tool.assert_not_called()
 
     def test_no_escape_or_foreign_device(self):
         with tempfile.TemporaryDirectory() as work:
@@ -329,7 +434,8 @@ class VolumeTests(unittest.TestCase):
                 patch.dict(os.environ, {}, clear=True), patch.object(apfs, "plist") as plist, \
                 patch.object(apfs, "attached", side_effect=[self.entities, None]), patch.object(subprocess, "run") as tool, \
                 patch.object(apfs, "identity", return_value=("disk8s1", uuid.uuid4())), \
-                patch.object(apfs.Volume, "check"), patch.object(Path, "lstat", autospec=True, side_effect=Path.lstat) as lstat:
+                patch.object(apfs.Volume, "verified_root", return_value=Mock(st_uid=0, st_gid=0, st_mode=0o755)), \
+                patch.object(Path, "lstat", autospec=True, side_effect=Path.lstat) as lstat:
             original = lstat.side_effect
 
             def fake_stat(path):
@@ -342,15 +448,15 @@ class VolumeTests(unittest.TestCase):
                     image = args[-1]
                     self.assertEqual(image.parent, Path(work).resolve())
                     image.touch()
-                    plist.return_value = {"system-entities": self.entities + [
-                        {"mount-point": "/Volumes/" + image.stem, "dev-entry": "/dev/disk8s1"}]}
+                    plist.return_value = {"system-entities": self.entities[:-1] + [
+                        self.entities[-1] | {"mount-point": "/Volumes/" + image.stem}]}
                 return Mock(returncode=0)
             lstat.side_effect = fake_stat
             tool.side_effect = command
             with patch.object(Path, "glob", return_value=[]), self.assertRaisesRegex(RuntimeError, "Installer failed"), \
-                    apfs.isolated_volume() as volume:
+                    apfs.isolated_volume(Mock()) as volume:
                 self.assertEqual(volume.device, "disk8s1")
-                self.assertIn("on", plist.call_args.args)
+                plist.assert_called_once_with(apfs.HDI, "attach", "-plist", "-owners", "on", "-noautoopen", volume.image)
                 raise RuntimeError("Installer failed")
             self.assertEqual(tool.call_args.args[0], [apfs.HDI, "detach", "/dev/disk7"])
             self.assertFalse(list(Path(work).iterdir()))
@@ -375,7 +481,7 @@ class VolumeTests(unittest.TestCase):
                 return Mock(returncode=0)
             tool.side_effect = command
             with patch.object(Path, "glob", return_value=[]), self.assertRaisesRegex(ValueError, "attach"), \
-                    apfs.isolated_volume():
+                    apfs.isolated_volume(Mock()):
                 self.fail("unexpected attachment")
             self.assertEqual(tool.call_args.args[0], [apfs.HDI, "detach", "/dev/disk7"])
             self.assertFalse(list(Path(work).iterdir()))

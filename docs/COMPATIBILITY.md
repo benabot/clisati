@@ -701,10 +701,11 @@ release candidate. [Procédure et références](RELEASE.md#p53b3-macos).
 | Même hôte, recettes de `c832a94` | Deux archives Darwin attestées, Go 1.27.5, tranches comparées après assemblage. Cinq produits non signés inspectés, cinq gardes sur fixtures. Universel extrait exécuté en ARM64 hors ligne. | Exécution privilégiée du garde, versions, collisions, BOM et reçus réels. |
 | [macOS 15.8.3 ARM64](https://github.com/benabot/clisati/actions/runs/49257576546/job/151543037497) | Sur `cf1873d`, Installer a refusé la recette sur `/` à cause de `/usr/local/bin` en mode 0775. Job en échec. | Cycle sur préfixe fiable, coexistence réelle avec `/opt/homebrew` et retraits indépendants. |
 | [macOS 15.8.3 Intel](https://github.com/benabot/clisati/actions/runs/49257576546/job/151543037966) | Même refus sur `/` avant et après installation du Cask. Cask préservé. Job en échec. | Cycle positif, collision au niveau du fichier et ordre PKG puis Homebrew si le préfixe le permet. |
-| Image APFS temporaire ARM64 et Intel | Les six distributions inspectées permettent les volumes non système par défaut. Tests locaux sur fixtures uniquement. | Admission de l’image par Installer, contrôle de la cible reçue par le garde, reçus et BOM réels, retrait et détachement. |
+| macOS 15.8.3, image APFS [ARM64](https://github.com/benabot/clisati/actions/runs/49264081312/job/151565176119) et [Intel](https://github.com/benabot/clisati/actions/runs/49264081312/job/151565175800) | Sur `e576c27`, les deux jobs échouent sur `hdiutil create -format UDRW` avant montage. Installer n’a pas examiné la cible. Correctif `-type UDIF` testé sur fixtures. | Création, montage, propriétaires, admission par Installer, cible reçue par le garde, reçus et BOM réels, retrait et détachement. |
 
-Les deux runners ont validé les références et construit les cinq recettes.
-Leurs volumes System et Data avaient un `st_dev` cohérent et la gestion
+Les deux campagnes ont validé les références et construit les cinq recettes
+sur chaque architecture. Lors de la première, les volumes de démarrage
+System et Data avaient un `st_dev` cohérent et la gestion
 des propriétaires active. Aucun PKG n’a été installé avec succès.
 La [recette sur image APFS](RELEASE.md#p53b4-apfs) ne qualifie ni
 l’installation sur le volume de démarrage ni la coexistence Homebrew.
