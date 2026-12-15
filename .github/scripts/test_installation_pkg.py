@@ -1,5 +1,6 @@
 """Non-privileged tests of the Installer job and its evidence requirements."""
 
+import errno
 import io
 import json
 import os
@@ -490,14 +491,66 @@ class VolumeTests(unittest.TestCase):
                 apfs.check_path(root, device + 1, root / "inside")
 
     def test_cleanup_retries_only_the_image_disk(self):
+        busy = Mock(returncode=1, stderr="hdiutil: couldn't eject disk7 - Resource busy\n")
+        localized = Mock(returncode=errno.EBUSY, stderr="hdiutil: Ressource occupée\n")
         with tempfile.TemporaryDirectory() as work, patch.object(apfs, "attached",
-                side_effect=[self.entities, self.entities, None]), patch.object(apfs.time, "sleep"), \
-                patch.object(subprocess, "run", side_effect=[Mock(returncode=1), Mock(returncode=0)]) as tool:
+                side_effect=[self.entities] * 4 + [None, None]), patch.object(apfs.time, "sleep") as sleep, \
+                patch.object(subprocess, "run", side_effect=[busy, localized, busy, Mock(returncode=0)]) as tool:
             image = Path(work) / "fixture"
             image.touch()
             apfs.cleanup(image, image.lstat(), (), "/dev/disk7")
             self.assertFalse(image.exists())
-            self.assertEqual([item.args[0] for item in tool.call_args_list], [[apfs.HDI, "detach", "/dev/disk7"]] * 2)
+            self.assertEqual(sleep.call_args_list, [call(1), call(2), call(4)])
+            self.assertEqual([item.args[0] for item in tool.call_args_list], [[apfs.HDI, "detach", "/dev/disk7"]] * 4)
+
+    def test_cleanup_waits_for_detach_and_mount_disappearance_without_resending(self):
+        with tempfile.TemporaryDirectory() as work, patch.object(apfs, "attached",
+                side_effect=[self.entities, self.entities, None, None, None]), \
+                patch.object(os.path, "lexists", side_effect=[True, False, False]), \
+                patch.object(apfs.time, "sleep") as sleep, \
+                patch.object(subprocess, "run", return_value=Mock(returncode=0)) as tool:
+            image = Path(work) / self.mount.name
+            image.touch()
+            apfs.cleanup(image, image.lstat(), (), "/dev/disk7")
+            self.assertFalse(image.exists())
+            self.assertEqual(sleep.call_args_list, [call(1), call(2)])
+            self.assertEqual(tool.call_args.args[0], [apfs.HDI, "detach", "/dev/disk7"])
+            tool.assert_called_once()
+
+    def test_cleanup_preserves_image_when_mount_disappearance_is_uncertain(self):
+        with tempfile.TemporaryDirectory() as work, patch.object(apfs, "attached", return_value=None), \
+                patch.object(os.path, "lexists", return_value=True), patch.object(apfs.time, "sleep"), \
+                patch.object(subprocess, "run") as tool:
+            image = Path(work) / self.mount.name
+            image.touch()
+            with self.assertRaisesRegex(ValueError, "mount point survived detach"):
+                apfs.cleanup(image, image.lstat(), (), "/dev/disk7")
+            self.assertTrue(image.exists())
+            tool.assert_not_called()
+
+    def test_cleanup_rejects_replaced_backing_disk_during_retry_after_partial_attach(self):
+        changed = [self.entities[0] | {"dev-entry": "/dev/disk9"}, *self.entities[1:]]
+        with tempfile.TemporaryDirectory() as work, patch.object(apfs, "attached",
+                side_effect=[self.entities, changed]), patch.object(apfs.time, "sleep"), \
+                patch.object(subprocess, "run", return_value=Mock(returncode=errno.EBUSY, stderr="")) as tool:
+            image = Path(work) / "fixture"
+            image.touch()
+            with self.assertRaisesRegex(ValueError, "refusing to detach a different disk"):
+                apfs.cleanup(image, image.lstat(), (), None)
+            self.assertTrue(image.exists())
+            tool.assert_called_once()
+
+    def test_cleanup_stops_on_a_permanent_detach_error(self):
+        with tempfile.TemporaryDirectory() as work, patch.object(apfs, "attached", return_value=self.entities), \
+                patch.object(apfs.time, "sleep") as sleep, patch.object(subprocess, "run",
+                return_value=Mock(returncode=1, stderr="unexpected detach failure")) as tool:
+            image = Path(work) / "fixture"
+            image.touch()
+            with self.assertRaisesRegex(ValueError, "unexpected detach failure"):
+                apfs.cleanup(image, image.lstat(), (), "/dev/disk7")
+            self.assertTrue(image.exists())
+            tool.assert_called_once()
+            sleep.assert_not_called()
 
     def test_cleanup_refuses_wrong_disk_or_replaced_image(self):
         with tempfile.TemporaryDirectory() as work, patch.object(apfs, "attached", return_value=self.entities), \
@@ -517,7 +570,7 @@ class VolumeTests(unittest.TestCase):
     def test_cleanup_after_installer_failure(self):
         with tempfile.TemporaryDirectory() as work, patch.object(apfs, "runner", return_value=(Path(work), "test")), \
                 patch.dict(os.environ, {}, clear=True), patch.object(apfs, "plist") as plist, \
-                patch.object(apfs, "attached", side_effect=[self.entities, None]), patch.object(subprocess, "run") as tool, \
+                patch.object(apfs, "attached", side_effect=[self.entities, None, None]), patch.object(subprocess, "run") as tool, \
                 patch.object(apfs, "identity", return_value=("disk8s1", uuid.uuid4())), \
                 patch.object(apfs.Volume, "verified_root", return_value=Mock(st_uid=0, st_gid=0, st_mode=0o755)), \
                 patch.object(Path, "lstat", autospec=True, side_effect=Path.lstat) as lstat:
@@ -546,20 +599,23 @@ class VolumeTests(unittest.TestCase):
             self.assertEqual(tool.call_args.args[0], [apfs.HDI, "detach", "/dev/disk7"])
             self.assertFalse(list(Path(work).iterdir()))
 
-    def test_busy_or_unidentified_image_is_preserved(self):
+    def test_persistently_busy_image_is_preserved(self):
         with tempfile.TemporaryDirectory() as work, patch.object(apfs, "attached", return_value=self.entities), \
-                patch.object(apfs.time, "sleep"), patch.object(subprocess, "run", return_value=Mock(returncode=1)) as tool:
+                patch.object(apfs.time, "sleep") as sleep, patch.object(subprocess, "run",
+                return_value=Mock(returncode=errno.EBUSY, stderr="Resource busy")) as tool:
             image = Path(work) / "fixture"
             image.touch()
             with self.assertRaisesRegex(ValueError, "still attached"):
                 apfs.cleanup(image, image.lstat(), (), "/dev/disk7")
-            self.assertEqual(tool.call_count, 3)
+            self.assertEqual(sleep.call_args_list, [call(delay) for delay in (1, 2, 4, 8, 15, 30)])
+            self.assertEqual(tool.call_count, 7)
+            self.assertTrue(all(item.args[0] == [apfs.HDI, "detach", "/dev/disk7"] for item in tool.call_args_list))
             self.assertTrue(image.exists())
 
     def test_partial_attachment_is_cleaned_after_error(self):
         with tempfile.TemporaryDirectory() as work, patch.object(apfs, "runner", return_value=(Path(work), "test")), \
                 patch.dict(os.environ, {}, clear=True), patch.object(apfs, "plist", side_effect=ValueError("attach")), \
-                patch.object(apfs, "attached", side_effect=[self.entities, None]), patch.object(subprocess, "run") as tool:
+                patch.object(apfs, "attached", side_effect=[self.entities, None, None]), patch.object(subprocess, "run") as tool:
             def command(args, **kwargs):
                 if args[1] == "create":
                     args[-1].touch()

@@ -31,12 +31,20 @@ Sur `codex/p5-finalisation-pkg`, le XML généré reçoit le titre
 `Clisati` pour les stables et les jobs natifs le contrôlent. Une fixture
 non signée a conservé le garde, le BOM et les fichiers attendus.
 Le lot stable comprend huit fichiers publics et les attestations
-doivent correspondre à la tentative du job d’attestation. Le job Intel ciblé est
-préparé sur APFS isolé et attend le push du mainteneur.
+doivent correspondre à la tentative du job d’attestation.
 Les 93 tests Python, actionlint, ShellCheck, le contrôle du diff et
 le transfert local du ZIP RC2 avec son attestation ont réussi.
 [Qualification du lot](docs/RELEASE.md#p5-final-intel) ·
 [Approbation du véritable PKG stable](docs/RELEASE.md#verification-pkg-stable).
+
+Le run Intel `49609962281` a validé provenance, installation, reçu,
+lancement natif et retrait du RC2 sur APFS isolé. Le seul échec de ce
+job est le détachement, avec `Resource busy`. Le correctif prolonge la
+reprise du détachement normal et conserve les contrôles d’identité.
+Le nettoyage a réussi sur une image APFS jetable réellement occupée
+sur le Mac ARM64 sans privilèges. Les 97 tests Python ont réussi.
+Le nouveau SHA doit passer Installation qualification, CI et Snapshot.
+[Preuves Intel et reprise](docs/RELEASE.md#p5-rc2-intel-49609962281).
 
 Les limites Rosetta et Ventura sont consignées en vue de l’acceptation
 du périmètre P5. Après la qualification du SHA exact, son intégration

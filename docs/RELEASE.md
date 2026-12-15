@@ -3006,6 +3006,53 @@ le ticket et Gatekeeper sont contrôlés avant l’installation.
 Les opérations privilégiées se limitent à l’image APFS privée.
 Si Installer ne propose pas cette image, arrêter et consigner le motif.
 
+<a id="p5-rc2-intel-49609962281"></a>
+
+#### Résultat Intel du 15 décembre 2026
+
+La [tentative 1 du run 49609962281](https://github.com/benabot/clisati/actions/runs/49609962281/attempts/1)
+portait sur `e9726512c367d953639a35cc6a7cba0b7a41d241`. Le
+[job Intel](https://github.com/benabot/clisati/actions/runs/49609962281/job/152776234200)
+a exécuté le véritable RC2 sous macOS 15.8.3 (24H241) sur APFS isolé.
+Les trois scénarios ont réussi. L’attestation du run Release d’origine,
+le SHA-256, la signature, le ticket et Gatekeeper ont été vérifiés.
+Installer a posé le reçu `io.github.benabot.clisati` version `1.0.2`
+et les trois fichiers attendus, avec comparaison du BOM. La tranche
+`x86_64` installée a affiché `v1.0.0-rc.2` et le SHA
+`6139de00920f6e5a03ba39ddb8b5d50b281993c3`. Le retrait ciblé s’est
+terminé avec un inventaire de reçus vide sur l’image.
+
+Le job global a échoué au nettoyage. Les trois appels non forcés à
+`hdiutil detach` ont renvoyé `Resource busy` en quelques secondes.
+Le code a préservé le DMG. Le journal n’identifie pas la cause de
+l’occupation. Le [Snapshot du même SHA](https://github.com/benabot/clisati/actions/runs/49609962139)
+a réussi. La [CI du même SHA](https://github.com/benabot/clisati/actions/runs/49609961864)
+a échoué sur un incident indépendant. Le
+[job Go macOS ARM64](https://github.com/benabot/clisati/actions/runs/49609961864/job/152776234792)
+a été annulé avant toute étape car GitHub n’a pas attribué de runner
+hébergé.
+
+Le correctif APFS borne la reprise à sept essais non forcés et 60 secondes
+d’attente cumulée. Avant chaque nouvel essai, il revérifie le fichier image
+et l’identité du disque associé. Si `hdiutil` accepte le détachement, le
+nettoyage attend la disparition de l’enregistrement et du point de montage,
+puis vérifie l’identité du DMG avant de le supprimer. Un changement
+d’identité, une erreur autre que l’occupation ou une occupation persistante
+laisse le DMG en place et fait échouer le job.
+[Manuel hdiutil(1)](https://man.freebsd.org/cgi/man.cgi?apropos=0&manpath=macOS+26.7&query=hdiutil&sektion=1).
+
+Un essai local sans privilèges sur macOS 27.2.1 ARM64 a reproduit
+l’occupation avec un processus de test dont le répertoire courant était
+sur une image APFS jetable pendant dix secondes. Après quatre retours
+`EBUSY` (code 16), le détachement normal et la suppression du DMG ont
+réussi. Les 97 tests Python passent, dont les cas de persistance du
+blocage ou du montage, de changement d’identité et d’erreur de
+détachement hors occupation.
+
+Relancer les trois workflows par un push du nouveau SHA correctif
+sur la même branche. Mettre à jour `P53_QUALIFICATION_SHA` avant le push.
+Le job Intel exige la première tentative de ce nouveau push.
+
 Après indexation et commit par le mainteneur, depuis cette branche :
 
 ```bash

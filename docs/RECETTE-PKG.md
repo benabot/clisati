@@ -351,7 +351,10 @@ a déjà qualifié le paquet et le binaire extrait sous macOS 15.
 Le workflow historique P5.3b.4 fabrique ses produits de recette. Le
 complément final reprend le même confinement avec le seul PKG signé
 RC2. Le transfert du ZIP et la vérification d’attestation ont réussi
-localement. Le cycle Intel attend le run du mainteneur. Pour P5,
+localement. Le [cycle Intel 49609962281](RELEASE.md#p5-rc2-intel-49609962281)
+a validé l’artefact, l’installation, le reçu, le lancement et le retrait.
+Le job reste en échec au détachement APFS. Le succès du nettoyage
+reste à établir sur le SHA correctif. Pour P5,
 faire accepter explicitement les réserves de démarrage propre et
 coexistence Intel, de Rosetta et de Ventura. Le plancher `minos 13.0`
 reste une métadonnée tant qu’Installer et le binaire n’ont pas été
@@ -372,7 +375,8 @@ graphique du mainteneur sont acquis. Le titre natif `Clisati` figure
 dans la Distribution d’une fixture stable non signée, avec garde et
 payload vérifiés. Le rendu du titre et le résumé d’Installer seront
 contrôlés sur le véritable paquet stable avant publication. Le
-complément Intel sur le RC2 précède l’acceptation P5 et P6.1.
+complément Intel sur le RC2 attend le succès du nettoyage APFS avant
+l’acceptation P5 et P6.1.
 L’[assemblage](../.github/scripts/release_ci.py) inclut désormais le PKG
 stable dans les huit fichiers publics et le manifeste.
 [Décision de distribution](DECISIONS.md#decision-p5-pkg-stable) ·

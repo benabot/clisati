@@ -849,10 +849,12 @@ désinstallation.
 - [x] Ajouter le titre XML `Clisati` au PKG stable et adapter l’inventaire
   stable à huit fichiers. Valider localement le XML, le garde, le
   manifeste, les contrôles d’attestation et l’inventaire.
-- [ ] Lancer l’unique [complément RC2 Intel](docs/RELEASE.md#p5-final-intel)
-  sur le SHA du lot. Relever le résultat Installer, le reçu, le lancement
-  natif, le retrait et le détachement APFS. Terminer l’intégration
-  protégée du même SHA dans `dev`.
+- [x] Consigner la provenance, l’installation, le reçu, le lancement
+  Intel et le retrait du vrai RC2 sur APFS isolé.
+  [Run 49609962281](docs/RELEASE.md#p5-rc2-intel-49609962281).
+- [ ] Vérifier le détachement APFS sur le nouveau SHA du correctif.
+  Obtenir Installation qualification, CI et Snapshot au vert sur ce
+  SHA, puis terminer son intégration protégée dans `dev`.
 - [ ] Faire accepter par le mainteneur les limites du démarrage propre
   Intel, de la coexistence sur préfixe Intel/Rosetta, de Rosetta et
   de Ventura, puis clôturer P5 et passer à P6.1.

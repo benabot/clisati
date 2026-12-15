@@ -1,5 +1,6 @@
 """Create one disposable APFS disk image for the authorized macOS Installer job."""
 
+import errno
 import json
 import os
 import plistlib
@@ -24,6 +25,7 @@ ARCH = {"darwin_arm64": "ARM64", "darwin_amd64": "X64"}
 SYSTEM = {"PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "LC_ALL": "C"}
 HDI = "/usr/bin/hdiutil"
 DISK = "/usr/sbin/diskutil"
+DETACH_RETRY_DELAYS = (1, 2, 4, 8, 15, 30)
 
 
 def authorize(env, event, target):
@@ -205,19 +207,35 @@ def initialize_root(volume, check_startup):
 
 def cleanup(image, original, existing, disk):
     # Also recover an attach that failed after registering the image.
-    for attempt in range(3):
+    mount = Path("/Volumes") / image.stem
+    delays = iter(DETACH_RETRY_DELAYS)
+    detach_accepted = False
+    while True:
         check_image(image, original)
         entities = attached(image)
-        if entities is None:
+        if entities is None and not os.path.lexists(mount):
             break
-        current = backing(entities, existing)
-        require(disk is None or disk == current, "refusing to detach a different disk")
-        result = subprocess.run([HDI, "detach", current], env=SYSTEM, timeout=45, check=False)
-        if result.returncode == 0:
+        if entities is not None:
+            current = backing(entities, existing)
+            require(disk is None or disk == current, "refusing to detach a different disk")
+            disk = current
+            if not detach_accepted:
+                result = subprocess.run([HDI, "detach", disk], env=SYSTEM, timeout=45, check=False,
+                                        capture_output=True, text=True, errors="replace")
+                if result.returncode == 0:
+                    # Check for disappearance immediately, then wait for Disk Arbitration if needed.
+                    detach_accepted = True
+                    continue
+                detail = result.stderr.strip()
+                require(result.returncode == errno.EBUSY or "Resource busy" in detail,
+                        f"detach {disk} failed ({result.returncode}): {detail}; preserving the image")
+                print(f"APFS detach busy for {disk} (exit {result.returncode}): {detail}", flush=True)
+        delay = next(delays, None)
+        if delay is None:
             break
-        time.sleep(attempt + 1)
+        time.sleep(delay)
     require(attached(image) is None, "image still attached, preserving its file")
-    require(not os.path.lexists(Path("/Volumes") / image.stem), "image mount point survived detach")
+    require(not os.path.lexists(mount), "image mount point survived detach")
     check_image(image, original)
     image.unlink()
     print("OK detached and removed the private APFS image", flush=True)
