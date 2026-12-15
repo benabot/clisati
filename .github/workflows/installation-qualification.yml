@@ -2,7 +2,7 @@ name: Installation qualification
 
 on:
   push:
-    branches: [build/p53-installation, build/p54-debian]
+    branches: [build/p53-installation, build/p54-debian, codex/p5-finalisation-pkg]
 
 permissions:
   contents: read
@@ -14,6 +14,44 @@ defaults:
     shell: bash
 
 jobs:
+  pkg_rc2_intel:
+    name: RC2 Installer PKG (macOS Intel, isolated APFS)
+    if: >-
+      github.repository == 'benabot/clisati' && github.repository_id == '1261857314' &&
+      github.event_name == 'push' && github.event.forced == false && github.event.repository.fork == false &&
+      github.ref == 'refs/heads/codex/p5-finalisation-pkg' && github.event.deleted == false &&
+      vars.P53_QUALIFICATION_CAMPAIGN == 'pkg_rc2_intel' &&
+      github.run_attempt == '1' && vars.P53_QUALIFICATION_SHA != '' &&
+      vars.P53_QUALIFICATION_SHA == github.sha
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    env:
+      P53_TARGET: darwin_amd64
+      APPROVED_SHA: ${{ vars.P53_QUALIFICATION_SHA }}
+      CAMPAIGN: ${{ vars.P53_QUALIFICATION_CAMPAIGN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: qualification
+          persist-credentials: false
+      - name: Prepare the private workspace
+        run: |
+          work="$RUNNER_TEMP/clisati-p53b4"
+          umask 077
+          mkdir -- "$work"
+          printf 'P53_WORK=%s\n' "$work" >> "$GITHUB_ENV"
+          printf 'Runner image: %s %s\n' "${ImageOS:-unknown}" "${ImageVersion:-unknown}"
+          sw_vers
+      - name: Fetch only the pinned RC2 PKG and public attestation
+        working-directory: qualification
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B .github/scripts/installation_pkg.py fetch
+      - name: Verify, install, run and remove the RC2 on private APFS
+        working-directory: qualification
+        run: python3 -B .github/scripts/installation_pkg.py qualify
+
   deb:
     name: Debian package (Linux AMD64)
     if: >-

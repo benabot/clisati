@@ -11,7 +11,7 @@ import tarfile
 import tempfile
 import zipfile
 
-from release_guard import SOURCE, github_checkout, release_version
+from release_guard import SOURCE, category, github_checkout, release_version
 from snapshot import ROOT, TARGETS, archive_name, checksums, require
 
 
@@ -70,8 +70,15 @@ def deb_name(tag, arch):
     return package_name(release_version(tag)[1:], arch)
 
 
+def pkg_name(tag):
+    return f"clisati_{release_version(tag)}_darwin_universal.pkg"
+
+
 def asset_names(tag):
-    return {archive_name(tag, target) for target in TARGETS} | {deb_name(tag, arch) for arch in ARCHES}
+    names = {archive_name(tag, target) for target in TARGETS} | {deb_name(tag, arch) for arch in ARCHES}
+    if category(tag) == "stable":
+        names.add(pkg_name(tag))
+    return names
 
 
 def checksum_text(sums):
@@ -110,15 +117,18 @@ def assemble(temp, tag, build_manifest, apple_fingerprint, debian_manifest):
     for name in deb_sums:
         shutil.copyfile(debs / name, public / name)
         sums[name] = deb_sums[name]
+    pkg = pkg_name(tag)
+    if category(tag) == "stable":
+        destination = public
+        sums[pkg] = apple_sums[pkg]
+    else:
+        destination = temp / "qualification-only"
+        destination.mkdir()
+    shutil.copyfile(apple / pkg, destination / pkg)
+    require(digest(destination / pkg) == apple_sums[pkg], "PKG differs from qualified job")
     manifest = public / "checksums.txt"
     manifest.write_text(checksum_text(sums))
     check_manifest(public, asset_names(tag))
-    # Preserve the signed PKG as a qualification subject, outside the public asset set.
-    pkg = f"clisati_{tag}_darwin_universal.pkg"
-    pending = temp / "qualification-only"
-    pending.mkdir()
-    shutil.copyfile(apple / pkg, pending / pkg)
-    require(digest(pending / pkg) == apple_sums[pkg], "PKG differs from qualified job")
     subjects = sums | {"checksums.txt": digest(manifest), pkg: apple_sums[pkg]}
     (temp / "subjects.txt").write_text(checksum_text(subjects))
     with open(os.environ["GITHUB_OUTPUT"], "a") as out:

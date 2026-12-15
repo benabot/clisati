@@ -1,5 +1,50 @@
 # État du projet — Clisati
 
+## Distribution de v1.0.0-rc.2 — 15 décembre 2026
+
+La première candidate publiée est `v1.0.0-rc.2`, au SHA
+`6139de00920f6e5a03ba39ddb8b5d50b281993c3`. Les sept fichiers publics
+sont identiques au lot qualifié du run Release (12/12 jobs) et couverts
+par une attestation commune. Les recettes publiques reprises sur
+macOS et Debian ARM64 complètent les preuves natives du run. Le Cask RC
+est publié sur autorisation `homebrew-rc`. Les quatre téléchargements
+et les cycles d’installation et de retrait depuis le tap public sont
+validés sur les quatre cibles. Le mainteneur a aussi lancé l’archive
+macOS ARM64 téléchargée puis extraite avec Keka, avec la quarantaine
+présente et la version et le SHA attendus. La mise à niveau du Cask
+attend une nouvelle version du canal.
+Le véritable PKG RC2 a passé le cycle Installer CLI sur le démarrage
+propre de la VM UTM macOS 27.3 ARM64 du Mac M2. Safari a posé la
+quarantaine et Installer graphique a ouvert le paquet. Le reçu
+`1.0.2`, le lancement hors réseau, la réinstallation, la coexistence
+Homebrew, les deux refus ciblés et les retraits avec préservation des
+données ont été vérifiés. Le mainteneur a confirmé l’installation
+graphique du véritable RC2 dans cette VM et transmis une capture du
+lancement dans Terminal.app.
+[Résultats et procédure PKG](docs/RECETTE-PKG.md#resultats-utm-rc2).
+[Résultats et limites](docs/RELEASE.md#qualification-publique-rc2) ·
+[Suites](TODO.md#p51-premiere-candidate).
+
+## Dernier lot P5 — PKG stable et complément Intel
+
+Sur `codex/p5-finalisation-pkg`, le XML généré reçoit le titre
+`Clisati` pour les stables et les jobs natifs le contrôlent. Une fixture
+non signée a conservé le garde, le BOM et les fichiers attendus.
+Le lot stable comprend huit fichiers publics et les attestations
+doivent correspondre à la tentative du job d’attestation. Le job Intel ciblé est
+préparé sur APFS isolé et attend le push du mainteneur.
+Les 93 tests Python, actionlint, ShellCheck, le contrôle du diff et
+le transfert local du ZIP RC2 avec son attestation ont réussi.
+[Qualification du lot](docs/RELEASE.md#p5-final-intel) ·
+[Approbation du véritable PKG stable](docs/RELEASE.md#verification-pkg-stable).
+
+Les limites Rosetta et Ventura sont consignées en vue de l’acceptation
+du périmètre P5. Après la qualification du SHA exact, son intégration
+protégée et la décision du mainteneur, la suite prévue est P6.1.
+La vérification des octets de `v1.0.0` intervient à son propre run en P6.6.
+
+## P3 — Clôture fonctionnelle
+
 **État constaté le 12 décembre 2026. P3 est clôturée.** Le mainteneur a
 accepté le corpus bilingue P3.3, la validation automatisée P3.4 et leurs
 limites. Il a intégré P3.4 par fast-forward dans `dev` et l’a publié à
@@ -639,18 +684,17 @@ a été ignoré conformément à sa politique. La branche de travail distante
 
 Le [tap stable public](https://github.com/benabot/homebrew-tap) est initialisé
 et protégé sur `main`, au commit `d52ff4f12fbf54918de2b8d0a303d9564f831f9f`.
-Il attend son premier Cask. `benabot/tap/clisati` reçoit le Cask stable et
-`benabot/clisati-rc/clisati-rc` reçoit la candidate dans un dépôt
-distinct créé ultérieurement sur autorisation. `benabot/clisati-test`
+Il attend son premier Cask. `benabot/tap/clisati` reçoit le Cask stable.
+La candidate RC2 est distribuée par le tap distinct
+`benabot/clisati-rc/clisati-rc`. `benabot/clisati-test`
 sert aux recettes locales versionnées. La procédure manuelle vérifie
 le canal autorisé, puis génère le Cask à partir des quatre fichiers
 publics aux SHA-256 et provenances liés au tag et au commit.
 
 Les contrôles locaux couvrent le générateur, le garde, la syntaxe Ruby
 et les quatre URL par canal public sur données synthétiques.
-La qualification depuis le tap candidat attend une GitHub Pre-release
-avec ses quatre archives finales et attestations de tag. La publication
-stable relève de P6.6.
+La [qualification du tap public RC2](docs/RELEASE.md#publication-homebrew-rc2)
+couvre macOS et Linux sur ARM64 et AMD64. La publication stable relève de P6.6.
 [Procédure et reprise](docs/RELEASE.md#p53b5-tap) ·
 [Résultats et limites](docs/COMPATIBILITY.md#p53b5-checks).
 

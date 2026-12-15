@@ -49,13 +49,13 @@ def check_run(run, artifact):
             "Snapshot artifact")
 
 
-def check_artifact_source(run, artifact, run_id, artifact_id, source_sha):
+def check_artifact_source(run, artifact, run_id, artifact_id, source_sha, *, head_ref="dev"):
     for repo in ("repository", "head_repository"):
         matches(run[repo], {"id": REPOSITORY_ID, "full_name": REPOSITORY}, f"Workflow {repo}")
     require(artifact.get("expired") is False,
             f"Artifact {artifact_id} has expired or its expiration could not be verified")
     matches(artifact["workflow_run"], {"id": run_id, "repository_id": REPOSITORY_ID,
-            "head_repository_id": REPOSITORY_ID, "head_branch": "dev", "head_sha": source_sha}, "Artifact source")
+            "head_repository_id": REPOSITORY_ID, "head_branch": head_ref, "head_sha": source_sha}, "Artifact source")
 
 
 def unpack(work):
@@ -129,11 +129,11 @@ def verify(work, source_root, go_version):
     render_recipes(work, archives, bundle, TARGET, SOURCE_SHA, source_root, go_version)
 
 
-def verify_attestation(archive, archive_digest, bundle, workflow, source_sha, invocation):
+def verify_attestation(archive, archive_digest, bundle, workflow, source_sha, invocation, *, ref="refs/heads/dev"):
     proof = json.loads(subprocess.check_output([
         "gh", "attestation", "verify", archive, "--bundle", bundle, "--repo", REPOSITORY,
         "--deny-self-hosted-runners", "--signer-workflow", f"{REPOSITORY}/{workflow}", "--signer-digest", source_sha,
-        "--source-digest", source_sha, "--source-ref", "refs/heads/dev", "--format", "json",
+        "--source-digest", source_sha, "--source-ref", ref, "--format", "json",
     ], timeout=90))
     check_attestation(proof, archive_digest, invocation=invocation, archive=archive.name)
     print(f"OK attestation: {invocation}, {archive.name}, sha256:{archive_digest}", flush=True)

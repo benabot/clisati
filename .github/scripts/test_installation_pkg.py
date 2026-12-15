@@ -96,13 +96,19 @@ id() { echo "$TEST_UID"; }
     def test_workflow_boundaries(self):
         jobs = self.jobs()
         for name, job in jobs.items():
-            prefix, ref = ("P54", "refs/heads/build/p54-debian") if name == "deb" else ("P53", apfs.REF)
+            prefix, ref = (("P54", "refs/heads/build/p54-debian") if name == "deb"
+                           else ("P53", apfs.JOB_REFS.get(name, apfs.REF)))
             conditions = job["if"].split(" && ")
             with self.subTest(job=name):
                 self.assertIn(f"github.ref == '{ref}'", conditions)
                 self.assertIn(f"vars.{prefix}_QUALIFICATION_CAMPAIGN == '{name}'", conditions)
                 self.assertIn(f"vars.{prefix}_QUALIFICATION_SHA != ''", conditions)
                 self.assertIn(f"vars.{prefix}_QUALIFICATION_SHA == github.sha", conditions)
+        intel = jobs["pkg_rc2_intel"]
+        self.assertEqual(intel["runs-on"], "macos-15-intel")
+        self.assertNotIn("strategy", intel)
+        self.assertIn("github.run_attempt == '1'", intel["if"])
+        self.assertIs(intel["steps"][0]["with"]["persist-credentials"], False)
         job = jobs["pkg"]
         for condition in ("github.run_attempt == '1'", "github.event_name == 'push'", str(apfs.REPOSITORY_ID)):
             self.assertIn(condition, job["if"])

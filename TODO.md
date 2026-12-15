@@ -374,7 +374,7 @@ de préparation déjà réalisées.
 | --- | --- |
 | Préparation commune | Mettre en œuvre la licence MIT choisie et qualifier les cibles de distribution, auditer les références V1, inventorier les textes et concevoir la localisation. |
 | Avant la candidate | P5.4, l’optimisation CI et la chaîne de release sont intégrées dans `dev`. Faire la [revue ciblée de la remédiation](#audit-differentiel-final) et valider le SHA retenu. |
-| Version candidate | Publier la [prérelease obligatoire `v1.0.0-rc.1`](#p51-premiere-candidate) après l’audit et qualifier les artefacts et canaux finaux. |
+| Version candidate | Terminer la [qualification publique de `v1.0.0-rc.2`](#p51-premiere-candidate) et accepter la candidate. |
 | Lancement | Suivre P6.1 à P6.6 dans l’ordre. La release publique bilingue exige traductions et recettes validées, binaires et installateurs vérifiés, validation de [P5.1.1](#p511-shell-independence), README fidèle, Pages et Wiki EN/FR, licence et contribution. Les annonces suivent un essai complet de découverte, d’installation et de première séance. La [publication de `v1.0.0`](#p66-publication-officielle) et la communication requièrent une autorisation explicite. |
 | Après `v1.0.0` | Réaliser la [vitrine complémentaire P7](#p7-vitrine-clisati). |
 
@@ -805,37 +805,59 @@ l’historique Git.
 
 <a id="p51-premiere-candidate"></a>
 
-### Release candidate v1.0.0-rc.1 et qualification finale
+### Release candidate v1.0.0-rc.2 et qualification finale
 
-Après finalisation de la chaîne, convergence de P5.2 et P5.3 et
-[audit différentiel final indépendant](#audit-differentiel-final),
-identifier le SHA de la candidate sur `dev` ou sur une branche de
-stabilisation issue de `dev`. Le mainteneur autorise le tag et le SHA, puis le workflow contrôle
-l’autonomie et la provenance des artefacts candidats avant la publication
-de `v1.0.0-rc.1` avec le statut **Pre-release** sur GitHub.
-[Procédure de publication](docs/RELEASE.md#release-pipeline). Si un canal
-Homebrew est nécessaire pour la recette, employer un canal de test distinct.
-Le tap stable est réservé à la stable.
+La première **Pre-release** publiée est
+[`v1.0.0-rc.2`](https://github.com/benabot/clisati/releases/tag/v1.0.0-rc.2).
+Les quatre archives, les deux paquets Debian et le manifeste publics
+concordent avec le lot Release qualifié. Les résultats d’installation
+et limites par canal sont consignés dans la
+[qualification publique](docs/RELEASE.md#qualification-publique-rc2).
 
 Qualifier les binaires, archives, checksums, installateurs et canaux
 effectivement publiés sur chaque cible annoncée. Consigner le SHA, les
 preuves natives et les résultats d’installation, de mise à jour et de
 désinstallation.
 
-- [ ] Construire, attester et qualifier les paquets `.deb` du tag
-  candidat avant publication définitive. La distribution se fait
-  par fichiers directs, sans dépôt APT.
-- [ ] Créer sur autorisation le tap candidat dédié, vérifier les quatre
-  archives finales et leurs attestations liées à `v1.0.0-rc.1`, puis
-  qualifier le Cask depuis les URL GitHub Releases sur les quatre cibles.
-  [Procédure Homebrew](docs/RELEASE.md#p53b5-tap).
-- [ ] Avant diffusion du canal PKG, qualifier le véritable paquet candidat
-  signé et notarisé sur un volume de démarrage macOS récent et propre.
-  Traiter les essais reportés de coexistence Homebrew ARM64, collisions
-  Intel complémentaires, Rosetta, macOS 13 et premier lancement depuis
-  un téléchargement utilisateur normal. Le canal PKG peut être reporté
-  indépendamment des autres canaux.
-  [Décision de périmètre](docs/DECISIONS.md#decision-p53b4-apfs).
+- [x] Vérifier les paquets `.deb` publics AMD64 et ARM64 contre les
+  octets qualifiés sur Ubuntu et compléter la recette APT sur Debian ARM64.
+  La distribution se fait par fichiers directs.
+- [x] Préparer localement le Cask RC2 avec les quatre archives et le
+  manifeste de la même invocation. Vérifier les quatre téléchargements
+  Homebrew et le cycle local sur macOS ARM64 et Debian ARM64.
+- [ ] Retirer la règle de déploiement temporaire du tag `v1.0.0-rc.2`
+  dans `apple-signing` et vérifier de nouveau les paramètres.
+- [x] Consigner le lancement de l’archive Darwin ARM64 téléchargée,
+  extraite avec Keka et encore en quarantaine, rapporté par le mainteneur.
+  La propreté de l’environnement est à relever si un essai d’archive
+  sur système vierge est exigé.
+- [x] Publier et protéger le tap candidat après autorisation
+  `homebrew-rc`. Vérifier les quatre téléchargements depuis le tap public et
+  le cycle natif sur macOS ARM64 et Debian ARM64.
+  [Publication et preuves Homebrew](docs/RELEASE.md#publication-homebrew-rc2).
+- [x] Terminer les cycles natifs du tap public RC2 sur macOS Intel et
+  Ubuntu AMD64. [Run 49543462147, tentative 1](https://github.com/benabot/homebrew-clisati-rc/actions/runs/49543462147/attempts/1).
+- [ ] Vérifier la montée de version du Cask à la première mise à jour du canal.
+- [x] Qualifier le véritable PKG RC2 sur le volume de démarrage macOS
+  27.3 ARM64 propre dans UTM. Téléchargement Safari avec quarantaine,
+  ouverture dans Installer graphique, installation via Installer CLI,
+  reçu, lancement hors réseau, réinstallation, coexistence Homebrew,
+  refus ciblés et retraits préservant les données.
+  [Résultats du 15 décembre](docs/RECETTE-PKG.md#resultats-utm-rc2).
+- [x] Consigner l’installation graphique RC2 confirmée par le mainteneur
+  dans UTM et sa capture du lancement dans Terminal.app.
+- [x] Ajouter le titre XML `Clisati` au PKG stable et adapter l’inventaire
+  stable à huit fichiers. Valider localement le XML, le garde, le
+  manifeste, les contrôles d’attestation et l’inventaire.
+- [ ] Lancer l’unique [complément RC2 Intel](docs/RELEASE.md#p5-final-intel)
+  sur le SHA du lot. Relever le résultat Installer, le reçu, le lancement
+  natif, le retrait et le détachement APFS. Terminer l’intégration
+  protégée du même SHA dans `dev`.
+- [ ] Faire accepter par le mainteneur les limites du démarrage propre
+  Intel, de la coexistence sur préfixe Intel/Rosetta, de Rosetta et
+  de Ventura, puis clôturer P5 et passer à P6.1.
+- [ ] En P6.6, [vérifier le vrai PKG stable](docs/RELEASE.md#verification-pkg-stable)
+  et son manifeste de la même tentative, puis approuver la publication.
 
 Le passage de `dev` vers `main` et la publication de
 `v1.0.0` interviennent en [P6.6](#p66-publication-officielle), après
@@ -851,7 +873,7 @@ validation de la candidate et autorisation explicite.
   de test, sans publication stable.
 - **Release candidate.** Identifier et tester le commit candidat.
   Suivre le [cycle de la première candidate](#p51-premiere-candidate)
-  pour `v1.0.0-rc.1`.
+  et les critères de qualification de la version effectivement publiée.
 - **Release stable.** Suivre [P6.6](#p66-publication-officielle) après
   validation du candidat et autorisation explicite. Seul un tag stable
   SemVer validé sur le commit autorisé de `main` peut déclencher cette

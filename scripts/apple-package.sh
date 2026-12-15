@@ -73,6 +73,22 @@ COPYFILE_DISABLE=1 pkgbuild --root "$payload" --install-location /usr/local --ow
 plutil -create xml1 "$build/requirements.plist"
 plutil -insert arch -json '["arm64", "x86_64"]' "$build/requirements.plist"
 productbuild --synthesize --product "$build/requirements.plist" --package "$build/component.pkg" "$build/Distribution" >&2
+if [[ $label == v* && $label != *-rc.* ]]; then
+    /usr/bin/python3 -I -B - "$build/Distribution" <<'PY'
+import sys
+import xml.etree.ElementTree as ET
+
+path = sys.argv[1]
+tree = ET.parse(path, parser=ET.XMLParser(target=ET.TreeBuilder(insert_comments=True, insert_pis=True)))
+root = tree.getroot()
+if root.tag != "installer-gui-script" or root.findall("title"):
+    sys.exit("Unexpected synthesized distribution")
+title = ET.Element("title")
+title.text = "Clisati"
+root.insert(0, title)
+tree.write(path, encoding="utf-8", xml_declaration=True)
+PY
+fi
 productbuild --distribution "$build/Distribution" --package-path "$build" --identifier "$pkg_id" \
     --version "$pkg_version" "$build/unsigned.pkg" >&2
 if $recipe; then

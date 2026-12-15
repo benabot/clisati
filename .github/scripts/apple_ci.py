@@ -9,9 +9,10 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import xml.etree.ElementTree as ET
 
 import qualify
-from release_guard import github_checkout, github_context, installer_version
+from release_guard import category, github_checkout, github_context, installer_version
 from snapshot import ROOT, archive_name, extract, require, snapshot_version, verify_binary
 
 
@@ -194,6 +195,10 @@ def native(directory, sha, version, target, root):
     pkg = directory / names(version, True)[-1]
     if version.startswith("v"):
         universal = verify_package(pkg, installer, team, root, installer_version(version))
+        if category(version) == "stable":
+            distribution = ET.parse(root / "inspection/Distribution")
+            require([node.text for node in distribution.findall("title")] == ["Clisati"],
+                    "unexpected stable Installer title")
         for arch, cpu in ARCHS.items():
             thin = root / f"pkg-{arch}"
             subprocess.run(["lipo", universal, "-thin", cpu, "-output", thin], check=True)

@@ -18,6 +18,8 @@ from qualify import verify_native
 from snapshot import ROOT, require, snapshot_version
 
 REF = "refs/heads/build/p53-installation"
+RC2_REF = "refs/heads/codex/p5-finalisation-pkg"
+JOB_REFS = {"pkg": REF, "pkg_rc2_intel": RC2_REF}
 ARCH = {"darwin_arm64": "ARM64", "darwin_amd64": "X64"}
 SYSTEM = {"PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "LC_ALL": "C"}
 HDI = "/usr/bin/hdiutil"
@@ -27,16 +29,19 @@ DISK = "/usr/sbin/diskutil"
 def authorize(env, event, target):
     sha = env.get("GITHUB_SHA")
     snapshot_version(sha or "")
+    job = env.get("GITHUB_JOB")
+    ref = JOB_REFS.get(job)
     require(target in ARCH and env.get("P53_TARGET") == target
+            and ref is not None and (job != "pkg_rc2_intel" or target == "darwin_amd64")
             and env.get("RUNNER_ENVIRONMENT") == "github-hosted" and env.get("RUNNER_OS") == "macOS"
             and env.get("RUNNER_ARCH") == ARCH[target] and env.get("GITHUB_ACTIONS") == "true"
-            and env.get("GITHUB_JOB") == env.get("CAMPAIGN") == "pkg"
+            and job == env.get("CAMPAIGN")
             and env.get("GITHUB_EVENT_NAME") == "push" and env.get("GITHUB_RUN_ATTEMPT") == "1"
-            and env.get("GITHUB_REF") == event["ref"] == REF
+            and env.get("GITHUB_REF") == event["ref"] == ref
             and env.get("GITHUB_REPOSITORY") == event["repository"]["full_name"] == REPOSITORY
             and env.get("GITHUB_REPOSITORY_ID") == str(event["repository"]["id"]) == str(REPOSITORY_ID)
             and event["repository"]["fork"] is False and event["deleted"] is False and event["forced"] is False
-            and env.get("GITHUB_WORKFLOW_REF") == f"{REPOSITORY}/.github/workflows/installation-qualification.yml@{REF}"
+            and env.get("GITHUB_WORKFLOW_REF") == f"{REPOSITORY}/.github/workflows/installation-qualification.yml@{ref}"
             and env.get("GITHUB_WORKFLOW_SHA") == env.get("APPROVED_SHA") == event["after"] == sha,
             "unauthorized Installer campaign")
 
@@ -44,7 +49,7 @@ def authorize(env, event, target):
 def runner():
     target = os.getenv("P53_TARGET")
     require(sys.platform == "darwin" and os.getuid() != 0 and os.geteuid() != 0
-            and os.getenv("RUNNER_ENVIRONMENT") == "github-hosted" and os.getenv("GITHUB_JOB") == "pkg",
+            and os.getenv("RUNNER_ENVIRONMENT") == "github-hosted" and os.getenv("GITHUB_JOB") in JOB_REFS,
             "requires the disposable macOS pkg job")
     authorize(os.environ, json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text()), target)
     verify_native(target)

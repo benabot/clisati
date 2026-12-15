@@ -23,8 +23,8 @@ def pages(endpoint):
     return [entry for page in api(endpoint, "--paginate", "--slurp") for entry in page]
 
 
-def verify_attestations(directory, expected, tag, sha, run_id):
-    run = f"{SOURCE}/actions/runs/{run_id}/attempts/"
+def verify_attestations(directory, expected, tag, sha, run_id, attempt):
+    invocation = f"{SOURCE}/actions/runs/{run_id}/attempts/{attempt}"
     for name, checksum in sorted(expected.items()):
         proof = json.loads(gh("attestation", "verify", directory / name, "--repo", REPOSITORY,
                               "--deny-self-hosted-runners", "--signer-workflow", f"{REPOSITORY}/{WORKFLOW}",
@@ -33,10 +33,12 @@ def verify_attestations(directory, expected, tag, sha, run_id):
         verified = [item["verificationResult"] for item in proof]
         require(any(
             result["signature"]["certificate"].get("sourceRepositoryIdentifier") == REPOSITORY_ID
-            and re.fullmatch(re.escape(run) + r"[1-9][0-9]*",
+            and re.fullmatch(re.escape(invocation),
                              result["signature"]["certificate"].get("runInvocationURI", ""))
             and [subject["digest"].get("sha256") for subject in result["statement"]["subject"]
                  if subject["name"] == name] == [checksum]
+            and ("-rc." in tag or sorted((subject["name"], subject["digest"].get("sha256", ""))
+                                          for subject in result["statement"]["subject"]) == sorted(expected.items()))
             for result in verified
         ), f"missing release attestation from this run: {name}")
 
@@ -54,15 +56,18 @@ def check_assets(assets, expected, directory, *, complete):
 
 
 def notes(tag, sha, run_id, sums):
-    label = "Release candidate" if "-rc." in tag else "Stable release"
+    stable = "-rc." not in tag
+    label = "Stable release" if stable else "Release candidate"
+    installer = ("The signed and notarized macOS Installer is included. " if stable
+                 else "The macOS Installer package is reserved for qualification. ")
     return (
         f"{label} **{tag}** · commit [{sha}]({SOURCE}/commit/{sha}).\n\n"
         "Clisati provides local terminal training with a built-in English and French corpus.\n\n"
         "### Downloads\n\n"
         + "".join(f"- `{name}`\n" for name in sorted(sums))
         + "\nThe macOS archives contain signed and notarized executables. "
-          "The macOS Installer package is pending separate qualification. "
-          "The Debian packages are direct downloads.\n\n"
+        + installer
+        + "The Debian packages are direct downloads.\n\n"
         f"Verify SHA-256 with `checksums.txt`. [Build and qualification]({SOURCE}/actions/runs/{run_id}).\n"
         f"<!-- clisati:{tag}:{sha}:{run_id}:{sums['checksums.txt']} -->\n"
     )
@@ -117,7 +122,7 @@ def main():
     sums = check_manifest(directory, asset_names(tag), os.environ["RELEASE_MANIFEST"])
     expected = sums | {"checksums.txt": os.environ["RELEASE_MANIFEST"]}
     run_id = os.environ["GITHUB_RUN_ID"]
-    verify_attestations(directory, expected, tag, sha, run_id)
+    verify_attestations(directory, expected, tag, sha, run_id, os.getenv("ATTESTATION_ATTEMPT"))
     publish(directory, expected, tag, sha, run_id, kind == "prerelease", recheck)
 
 

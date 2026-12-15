@@ -240,24 +240,11 @@ def topology():
                                             "APFSVolumeGroupUUID", "GlobalPermissionsEnabled")}, flush=True)
 
 
-class Campaign:
-    def __init__(self, work, target, packages, signed, volume):
+class InstallerSession:
+    def __init__(self, target, products, volume):
+        self.target = target
         self.layout = Layout(volume)
-        self.products = {item.path: item.checksum for item in (signed, *packages.values())}
-        self.work, self.target, self.packages = work, target, packages
-        self.snapshot = packages["0.0.0"]
-        home = work / "shared"
-        home.mkdir()
-        data, self.env = fixture(home)
-        self.data = data / "clisati"
-        binary = work / "universal/clisati"
-        run([binary, "train"], env=self.env, input=b"pwd\n")
-        run([binary, "prefs", "--language", "fr"], env=self.env)
-        self.saved = json_files(self.data)
-        require(set(self.saved) == {"progress.json", "preferences.json"}, "missing synthetic data")
-        self.witness = work / "third-party"
-        self.witness.write_text("Clisati third-party witness\n")
-        self.witness_state = state(self.witness)
+        self.products = {item.path: item.checksum for item in products}
 
     def root(self, *args, check=True):
         # Only absolute system tools. No user command, login shell, token or elevated Python.
@@ -271,17 +258,6 @@ class Campaign:
                                   capture_output=True, text=True, errors="replace")
         finally:
             boot_unchanged()
-
-    def preserved(self, binary=None, sha=None):
-        if binary:
-            cpu = ARCHS[self.target.split("_")[1]]
-            shown = run(["/usr/bin/arch", "-" + cpu, binary, "--version"], env=self.env).strip()
-            require(shown == f"clisati version {snapshot_version(sha)} (SHA {sha})", "wrong native version")
-            print(f"{binary} {cpu} {shown}", flush=True)
-            require("Exercices acquis : 1" in run([binary, "stats"], env=self.env)
-                    and "Premiers pas Unix" in run([binary, "chapters"], env=self.env), "shared data unreadable")
-        require(json_files(self.data) == self.saved and state(self.witness) == self.witness_state,
-                "synthetic JSON or third-party witness changed")
 
     def installer(self, product, expected=None):
         require(digest(product.path) == product.checksum, "package changed before Installer")
@@ -309,6 +285,54 @@ class Campaign:
                 if "Clisati Installer:" in line:
                     print(line, flush=True)
             result.check_returncode()
+
+    def prepare(self, guarded):
+        layout = self.layout
+        volume = layout.volume
+        # Validate the mount and /Volumes using the unchanged production guard.
+        guard(guarded, layout)
+        for relative in ("private", "private/var", "private/var/db", "private/var/db/receipts",
+                         "usr", "usr/local", "usr/local/bin"):
+            path = layout.mount / relative
+            absent(path)
+            self.root("/bin/mkdir", "-m", "0755", path)
+            volume.contains(path)
+            item = path.lstat()
+            require(item.st_uid == item.st_gid == 0 and stat.S_IMODE(item.st_mode) == 0o755,
+                    f"unsafe new directory: {path}")
+        self.root("/bin/ln", "-s", "private/var", layout.mount / "var")
+        guard(guarded, layout)
+        no_receipt(layout, initial=True)
+
+
+class Campaign(InstallerSession):
+    def __init__(self, work, target, packages, signed, volume):
+        super().__init__(target, (signed, *packages.values()), volume)
+        self.work, self.packages = work, packages
+        self.snapshot = packages["0.0.0"]
+        home = work / "shared"
+        home.mkdir()
+        data, self.env = fixture(home)
+        self.data = data / "clisati"
+        binary = work / "universal/clisati"
+        run([binary, "train"], env=self.env, input=b"pwd\n")
+        run([binary, "prefs", "--language", "fr"], env=self.env)
+        self.saved = json_files(self.data)
+        require(set(self.saved) == {"progress.json", "preferences.json"}, "missing synthetic data")
+        self.witness = work / "third-party"
+        self.witness.write_text("Clisati third-party witness\n")
+        self.witness_state = state(self.witness)
+
+    def preserved(self, binary=None, sha=None):
+        if binary:
+            cpu = ARCHS[self.target.split("_")[1]]
+            shown = run(["/usr/bin/arch", "-" + cpu, binary, "--version"], env=self.env).strip()
+            require(shown == f"clisati version {snapshot_version(sha)} (SHA {sha})", "wrong native version")
+            print(f"{binary} {cpu} {shown}", flush=True)
+            require("Exercices acquis : 1" in run([binary, "stats"], env=self.env)
+                    and "Premiers pas Unix" in run([binary, "chapters"], env=self.env), "shared data unreadable")
+        require(json_files(self.data) == self.saved and state(self.witness) == self.witness_state,
+                "synthetic JSON or third-party witness changed")
 
     def install(self, product, previous=None, smoke=False):
         with scenario(f"install {product.sha[:7]} package {product.version}"):
@@ -432,20 +456,7 @@ class Campaign:
         # Determine eligibility before even the guard's read-only receipt lookup.
         for product in (signed, *self.packages.values()):
             require_target(product, layout.mount)
-        # Validate the mount and /Volumes using the unchanged production guard.
-        guard(self.snapshot, layout)
-        for relative in ("private", "private/var", "private/var/db", "private/var/db/receipts",
-                         "usr", "usr/local", "usr/local/bin"):
-            path = layout.mount / relative
-            absent(path)
-            self.root("/bin/mkdir", "-m", "0755", path)
-            volume.contains(path)
-            item = path.lstat()
-            require(item.st_uid == item.st_gid == 0 and stat.S_IMODE(item.st_mode) == 0o755,
-                    f"unsafe new directory: {path}")
-        self.root("/bin/ln", "-s", "private/var", layout.mount / "var")
-        guard(self.snapshot, layout)
-        no_receipt(layout, initial=True)
+        self.prepare(self.snapshot)
         # Prove the real $3 via a refusal naming our unique mount before the unguarded package.
         absent(*layout.files, layout.docs)
         self.root("/usr/bin/touch", layout.binary)
@@ -473,15 +484,53 @@ def interrupt(signum, _frame):
     raise SystemExit(f"interrupted by signal {signum}")
 
 
+def qualify_rc2(work, target):
+    with scenario("verify the original RC2 package"):
+        product = inputs.verify_rc2(work)
+    with isolated_volume(boot_unchanged) as volume:
+        session = InstallerSession(target, (product,), volume)
+        layout = session.layout
+        require_target(product, volume.mount)
+        session.prepare(product)
+        absent(*layout.files, layout.docs)
+        with scenario("install the signed RC2 and run its Intel slice"):
+            session.installer(product)
+            verify_install(product, product, layout)
+            version = run(["/usr/bin/arch", "-x86_64", layout.binary, "--version"], env=SYSTEM).strip()
+            require(version == f"clisati version {inputs.RC2} (SHA {inputs.RC2_SHA})", "wrong native RC2 version")
+            print(f"OK native Intel execution: {version}", flush=True)
+        with scenario("remove the exact RC2 payload and receipt"):
+            verify_install(product, product, layout)
+            for path in layout.files:
+                session.root("/bin/rm", path)
+            absent(*layout.files)
+            session.root(*layout.pkgutil, "--forget", IDENTIFIER)
+            no_receipt(layout)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("phase", choices=("fetch", "qualify"))
     args = parser.parse_args()
     work, target = runner()
+    rc2 = os.getenv("GITHUB_JOB") == "pkg_rc2_intel"
     if args.phase == "fetch":
-        inputs.fetch(work, target)
+        if rc2:
+            inputs.fetch_rc2(work)
+        else:
+            inputs.fetch(work, target)
         return
     require(not os.getenv("GH_TOKEN") and not os.getenv("GITHUB_TOKEN"), "unexpected token")
+    if rc2:
+        signal.signal(signal.SIGTERM, interrupt)
+        topology()
+        boot_unchanged()
+        try:
+            qualify_rc2(work, target)
+        finally:
+            boot_unchanged()
+        print("OK isolated APFS RC2 cycle; startup payload and receipts absent", flush=True)
+        return
     with scenario("verify historical Apple package"):
         signed = inputs.historical(work / "apple")
     with scenario("verify Snapshot and build five guarded recipes"):

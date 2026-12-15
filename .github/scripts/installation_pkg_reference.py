@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
+import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -40,6 +41,15 @@ VERSIONS = {
     "v1.0.1-rc.1": "1.0.1001", "v1.0.1": "1.0.1999",
 }
 FILES = ("bin/clisati", "share/doc/clisati/LICENSE", "share/doc/clisati/THIRD_PARTY_NOTICES.md")
+RC2 = "v1.0.0-rc.2"
+RC2_SHA = "6139de00920f6e5a03ba39ddb8b5d50b281993c3"
+RC2_RUN = 49511843367
+RC2_ARTIFACT = 16866060755
+RC2_ZIP = "90a9c454447938cdd7b2223439cea112d10951007c7a145dcae74e8b192013d6"
+RC2_PKG = f"clisati_{RC2}_darwin_universal.pkg"
+RC2_DIGEST = "494baaf9017006a11e9d3872dea9bd6bd7fecc345450fdbc6334b6b4041c8753"
+RC2_WORKFLOW = ".github/workflows/release.yml"
+RC2_INVOCATION = f"https://github.com/{reference.REPOSITORY}/actions/runs/{RC2_RUN}/attempts/1"
 
 
 @dataclass(frozen=True)
@@ -104,6 +114,40 @@ def product(path, root, version, sha, expected):
 def quarantine(path):
     attrs = subprocess.check_output(["/usr/bin/xattr", path], text=True).splitlines()
     print(f"{path} quarantine present: {'com.apple.quarantine' in attrs}", flush=True)
+
+
+def fetch_rc2(work):
+    run = reference.api(f"actions/runs/{RC2_RUN}")
+    artifact = reference.api(f"actions/artifacts/{RC2_ARTIFACT}")
+    reference.matches(run, {"id": RC2_RUN, "path": RC2_WORKFLOW, "event": "push", "status": "completed",
+                            "conclusion": "success", "head_sha": RC2_SHA, "head_branch": RC2, "run_attempt": 1},
+                      "RC2 Release run")
+    reference.check_artifact_source(run, artifact, RC2_RUN, RC2_ARTIFACT, RC2_SHA, head_ref=RC2)
+    reference.matches(artifact, {"id": RC2_ARTIFACT, "name": "qualified-release-1",
+                                 "digest": f"sha256:{RC2_ZIP}"}, "RC2 qualified artifact")
+    transfer = work / "qualified-rc2.zip"
+    reference.download_zip(transfer, RC2_ARTIFACT)
+    require(reference.digest(transfer) == RC2_ZIP, "RC2 qualified ZIP digest differs")
+    member = f"qualification-only/{RC2_PKG}"
+    with zipfile.ZipFile(transfer) as archive:
+        require(archive.namelist().count(member) == 1, "RC2 PKG member is missing or ambiguous")
+        with archive.open(member) as source, (work / RC2_PKG).open("xb") as output:
+            shutil.copyfileobj(source, output)
+    require(apple_ci.digest(work / RC2_PKG) == RC2_DIGEST, "wrong RC2 PKG digest")
+    reference.download_bundle(work / "rc2-attestation.jsonl", RC2_DIGEST)
+    print(f"OK original RC2 ZIP {RC2_ARTIFACT} sha256:{RC2_ZIP}; expires {artifact['expires_at']}", flush=True)
+
+
+def verify_rc2(work):
+    pkg = work / RC2_PKG
+    require(apple_ci.digest(pkg) == RC2_DIGEST, "wrong RC2 PKG digest")
+    reference.verify_attestation(pkg, RC2_DIGEST, work / "rc2-attestation.jsonl",
+                                 RC2_WORKFLOW, RC2_SHA, RC2_INVOCATION, ref=f"refs/tags/{RC2}")
+    universal = apple_ci.verify_package(pkg, INSTALLER_LEAF, apple.IDENTITY[1], work, "1.0.2")
+    subprocess.run(["/usr/bin/codesign", "--verify", "--strict", "--all-architectures", universal], check=True)
+    check_minimum(universal)
+    return product(pkg, work / "inspection", "1.0.2", RC2_SHA,
+                   [universal, ROOT / "LICENSE", ROOT / "THIRD_PARTY_NOTICES.md"])
 
 
 def historical(history):

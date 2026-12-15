@@ -157,18 +157,21 @@ class ReleaseAssetsTests(unittest.TestCase):
                 {name: ci.digest(directory / name) for name in files}))
         return directory
 
-    def test_assembly_uses_only_final_macos_bytes_and_keeps_pkg_for_qualification(self):
-        names = {archive_name(TAG, target) for target in TARGETS}
+    def assemble_fixture(self, tag):
+        names = {archive_name(tag, target) for target in TARGETS}
         build = self.fixture("build", names, prefix=b"unsigned-")
-        apple = self.fixture("apple-final", apple_ci.names(TAG, True), prefix=b"signed-")
+        apple = self.fixture("apple-final", apple_ci.names(tag, True), prefix=b"signed-")
         (apple / "tickets.json").write_text("{}")
-        debs = self.fixture("debs", {ci.deb_name(TAG, arch) for arch in ci.ARCHES})
-        fingerprint = apple_ci.fingerprint(apple_ci.manifest(apple, TAG, True))
+        debs = self.fixture("debs", {ci.deb_name(tag, arch) for arch in ci.ARCHES})
+        fingerprint = apple_ci.fingerprint(apple_ci.manifest(apple, tag, True))
         output = self.root / "output"
-        args = (self.root, TAG, ci.digest(build / "checksums.txt"), fingerprint, ci.digest(debs / "checksums.txt"))
+        args = (self.root, tag, ci.digest(build / "checksums.txt"), fingerprint, ci.digest(debs / "checksums.txt"))
         with patch.dict(os.environ, GITHUB_OUTPUT=str(output), GITHUB_STEP_SUMMARY=str(output)):
             ci.assemble(*args)
-        final = self.root / "release-assets"
+        return build, apple, self.root / "release-assets", output
+
+    def test_assembly_uses_only_final_macos_bytes_and_keeps_pkg_for_qualification(self):
+        build, apple, final, output = self.assemble_fixture(TAG)
         sums = ci.check_manifest(final, ci.asset_names(TAG))
         mac = archive_name(TAG, "darwin_arm64")
         self.assertEqual(sums[mac], ci.digest(apple / mac))
@@ -178,6 +181,35 @@ class ReleaseAssetsTests(unittest.TestCase):
         self.assertIn(f"{ci.digest(apple / pkg)}  {pkg}", (self.root / "subjects.txt").read_text())
         self.assertEqual(ci.digest(self.root / "qualification-only" / pkg), ci.digest(apple / pkg))
         self.assertIn(f"manifest={ci.digest(final / 'checksums.txt')}", output.read_text())
+        self.assertEqual(len(list(final.iterdir())), 7)
+
+    def test_stable_pkg_is_the_eighth_public_file(self):
+        tag = "v1.0.0"
+        _, apple, final, _ = self.assemble_fixture(tag)
+        sums = ci.check_manifest(final, ci.asset_names(tag))
+        name = ci.pkg_name(tag)
+        self.assertEqual(len(list(final.iterdir())), 8)
+        self.assertEqual((final / name).read_bytes(), (apple / name).read_bytes())
+        self.assertEqual(sums[name], ci.digest(apple / name))
+        self.assertFalse((self.root / "qualification-only").exists())
+        expected = sums | {"checksums.txt": ci.digest(final / "checksums.txt")}
+        self.assertEqual((self.root / "subjects.txt").read_text(), ci.checksum_text(expected))
+        self.assertIn(name, publication.notes(tag, SHA, "12", expected))
+        subjects = [{"name": path, "digest": {"sha256": checksum}} for path, checksum in expected.items()]
+        cert = {"sourceRepositoryIdentifier": guard.REPOSITORY_ID,
+                "runInvocationURI": f"{guard.SOURCE}/actions/runs/12/attempts/2"}
+
+        def verify(subjects):
+            proof = {"signature": {"certificate": cert}, "statement": {"subject": subjects}}
+            with patch.object(publication, "gh", return_value=json.dumps([{"verificationResult": proof}])):
+                publication.verify_attestations(final, expected, tag, SHA, "12", "2")
+
+        verify(subjects)
+        with self.assertRaisesRegex(ValueError, "missing release attestation"):
+            verify([item for item in subjects if item["name"] != name])
+        (final / name).unlink()
+        with self.assertRaisesRegex(ValueError, "asset set"):
+            ci.check_manifest(final, ci.asset_names(tag))
 
     def test_source_exports_keep_exact_legal_documents_and_exclude_webp(self):
         for format_name, reader in (("tar", tarfile.open), ("zip", zipfile.ZipFile)):
@@ -218,14 +250,15 @@ class ReleaseAssetsTests(unittest.TestCase):
         def verify(certificate, subject):
             result = {"signature": {"certificate": certificate}, "statement": subject}
             with patch.object(publication, "gh", return_value=json.dumps([{"verificationResult": result}])) as gh:
-                publication.verify_attestations(directory, {name: checksum}, TAG, SHA, "12")
+                publication.verify_attestations(directory, {name: checksum}, TAG, SHA, "12", "2")
                 self.assertIn(REF, gh.call_args.args)
                 self.assertIn(f"{guard.REPOSITORY}/{guard.WORKFLOW}", gh.call_args.args)
                 self.assertEqual(gh.call_args.args.count(SHA), 2)
 
         verify(cert, statement)
         for invalid in (cert | {"sourceRepositoryIdentifier": "2"},
-                        cert | {"runInvocationURI": f"{guard.SOURCE}/actions/runs/123/attempts/2"}):
+                        cert | {"runInvocationURI": f"{guard.SOURCE}/actions/runs/123/attempts/2"},
+                        cert | {"runInvocationURI": f"{guard.SOURCE}/actions/runs/12/attempts/1"}):
             with self.assertRaisesRegex(ValueError, "missing release attestation"):
                 verify(invalid, statement)
         with self.assertRaisesRegex(ValueError, "missing release attestation"):
@@ -306,6 +339,8 @@ class ReleaseAssetsTests(unittest.TestCase):
         self.assertIn("environment: github-release", publish)
         self.assertIn("environment: apple-signing", stages)
         self.assertIn("id-token: write", attest)
+        self.assertIn("steps.subjects.outputs.attempt", attest)
+        self.assertIn("needs.attest.outputs.attempt", publish)
         self.assertNotIn("checkout", attest)
         self.assertNotIn("contents: write", jobs)
         self.assertNotIn("APPLE_", publish)

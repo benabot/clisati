@@ -1592,3 +1592,31 @@ archives et du manifeste avant de préparer le Cask.
 Ces choix cadrent le lot de corrections. L’acceptation du mainteneur
 reste attendue après la revue ciblée et les contrôles du nouveau SHA.
 [Preuves et conditions de fermeture](FINAL_AUDIT_REMEDIATION.md).
+
+<a id="decision-p5-pkg-stable"></a>
+
+## 2026-12-15 — PKG stable et clôture technique de P5
+
+Après la RC2, l’inventaire des releases stables inclut le PKG macOS
+universel signé, notarisé et staplé. Les sept binaires et le manifeste
+sont les huit fichiers publics et les huit sujets attestés. Les RC
+conservent leurs sept fichiers publics et leur PKG de qualification
+séparé, lié à la même attestation. Cette décision complète
+[l’orchestration du 14 décembre](#decision-release-pipeline).
+
+Le titre `Clisati` est ajouté à la définition Distribution synthétisée
+pour les stables. Installer conserve son parcours natif, le reçu,
+les architectures, le payload et le garde existants. Avant l’approbation
+de `github-release`, le mainteneur vérifie les octets du PKG signé
+issus de l’artefact exact du run stable, avec titre, ticket, manifeste
+et attestation de la tentative. Les règles de tag, de `main`, de
+signature et d’approbation restent applicables.
+
+Le complément Intel est borné au cycle du véritable RC2 sur APFS
+isolé avec un runner `macos-15-intel` jetable. Le démarrage propre
+mesuré est ARM64. Le fonctionnement sous Rosetta et le plancher
+Ventura restent des réserves à accepter explicitement avant
+de figer le périmètre supporté. Conserver les preuves APFS historiques
+et les qualifications publiques Homebrew déjà acquises.
+[Protocole Intel](RELEASE.md#p5-final-intel) ·
+[Contrôle de publication stable](RELEASE.md#verification-pkg-stable).

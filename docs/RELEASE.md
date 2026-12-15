@@ -1448,6 +1448,11 @@ l’exécutable voulu.
 
 ### P5.3b — Scénarios de qualification restants
 
+Les scénarios de recette ci-dessous décrivent le périmètre historique
+P5.3b. Pour le véritable paquet candidat, utiliser la
+[recette PKG RC2](RECETTE-PKG.md) et les
+[résultats publics RC2](#qualification-publique-rc2).
+
 1. **Homebrew et PKG.** Le Cask de recette et Go par SHA sont qualifiés
    sur les quatre cibles. Vérifier le chemin commun sur Intel natif et,
    si disponible, sous Rosetta. Vérifier aussi ARM64 natif avec les
@@ -2535,7 +2540,7 @@ secret dans les fichiers ou l’historique des taps.
 
 ### Vérifier la release et générer un seul Cask
 
-Pour la première candidate, utiliser `v1.0.0-rc.1`, une GitHub Pre-release
+Pour la candidate, utiliser le tag exact d’une GitHub Pre-release
 publiée et une autorisation distincte `homebrew-rc`. Pour la première
 stable, utiliser `v1.0.0` après acceptation de la candidate, une GitHub
 Release stable publiée et une autorisation distincte `homebrew-stable`.
@@ -2895,31 +2900,30 @@ propre. La stable exige aussi le sommet courant de `main`.
 | --- | --- |
 | Construction | Go 1.27.5 et GoReleaser 2.20.6 vérifié par SHA-256. Quatre archives du tag. Le SHA compilé provient de `vcs.revision`, vérifié sur les quatre binaires avec `vcs.modified=false`, l’architecture et les notices. |
 | Linux | Exécution native, version et SHA, autonomie, shells et contrôles PTY sur ARM64 et AMD64. nFPM 2.49.2 encapsule ensuite ces binaires. Une seconde matrice vérifie octets et métadonnées des `.deb`, ordre des versions avec dpkg, refus de collision, installation, réinstallation et retrait sur runners Ubuntu 24.04 jetables. |
-| macOS | Le job `sign` reprend le trousseau temporaire, la signature Developer ID et les deux soumissions Apple. Les jobs macOS ARM64 et Intel vérifient les signatures et tickets, le bordereau et la version du PKG, les métadonnées Go et l’exécution native hors ligne. Le ticket est agrafé au PKG. |
+| macOS | Le job `sign` reprend le trousseau temporaire, la signature Developer ID et les deux soumissions Apple. Les jobs macOS ARM64 et Intel vérifient les signatures et tickets, le bordereau et la version du PKG, les métadonnées Go et l’exécution native hors ligne. Le ticket est agrafé au PKG. Pour une stable, les deux jobs exigent le titre XML unique `Clisati`. |
 | Assemblage | Les jobs natifs doivent tous réussir. L’assemblage contrôle les SHA-256, l’identité des artefacts Actions et les empreintes des producteurs. Il contrôle aussi les deux exports sources servis par GitHub au tag, dont les notices, le module Go et l’exclusion de l’ancienne bannière WebP. |
 | Attestation | Un job sans checkout télécharge le lot par ID, vérifie les SHA-256 puis atteste les octets finaux. Ses permissions supplémentaires sont `id-token: write` et `attestations: write`. |
-| Publication | Le seul job doté de `contents: write` passe par l’environnement `github-release`. Il vérifie l’autorisation puis les attestations du run pour le tag, le SHA exact, le workflow, l’identifiant du dépôt, les noms et empreintes. Il crée ou reprend un brouillon et vérifie l’inventaire et les digests rapportés par GitHub avant de le rendre public. |
+| Publication | Le seul job doté de `contents: write` passe par l’environnement `github-release`. Il vérifie l’autorisation puis la tentative signalée par le job d’attestation, le tag, le SHA, le workflow, l’identifiant du dépôt, les noms et les empreintes. Pour une stable, les attestations doivent lier le jeu complet des huit sujets. Il crée ou reprend un brouillon et vérifie l’inventaire et les digests rapportés par GitHub avant de le rendre public. |
 
 Les transferts Actions utilisent les IDs d’artefacts du même run et le
 contrôle de digest du téléchargement. L’artefact `qualified-release-<tentative>`
-est conservé sept jours. `release-assets/` contient les quatre archives,
-les deux `.deb` directs et `checksums.txt`. `qualification-only/`
-contient le PKG signé et notarisé. `subjects.txt` lie les huit sujets
-attestés, dont le PKG et le manifeste public. L’inventaire public initial
-comprend six artefacts binaires et le manifeste. Le canal PKG est différé et son
-ouverture exige le résultat de la recette sur un macOS propre et une
-décision explicite avant d’inclure le paquet dans un futur inventaire.
-Les artefacts Actions d’un dépôt public peuvent être téléchargés selon
-les droits GitHub. L’artefact de qualification doit rester identifié comme tel.
-[Décision PKG](DECISIONS.md#decision-p53b4-apfs).
+est conservé sept jours. Pour une RC, `release-assets/` contient les
+quatre archives, les deux `.deb` directs et `checksums.txt`.
+`qualification-only/` contient le PKG signé et notarisé.
+Pour une stable, `release-assets/` contient en plus le
+PKG universel, dont le SHA-256 figure dans `checksums.txt`.
+`subjects.txt` lie dans les deux cas les huit sujets attestés,
+dont le PKG et le manifeste public. Les exports sources de GitHub
+s’ajoutent aux fichiers publiés par le workflow.
+[Décision PKG](DECISIONS.md#decision-p5-pkg-stable).
 
-| Identité | Candidate | Stable |
+| Identité | Candidate publiée | Stable prévue |
 | --- | --- | --- |
-| Tag, version affichée et noms des archives | `v1.0.0-rc.1` | `v1.0.0` |
-| Champ `Version` du paquet Debian | `1.0.0~rc.1` | `1.0.0` |
-| Fichier Debian ARM64, également décliné en `amd64` | `clisati_1.0.0-rc.1_arm64.deb` | `clisati_1.0.0_arm64.deb` |
-| Version Installer du reçu `io.github.benabot.clisati` | `1.0.1` | `1.0.999` |
-| Version du Cask | `1.0.0-rc.1` dans `benabot/clisati-rc` | `1.0.0` dans `benabot/tap` |
+| Tag, version affichée et noms des archives | `v1.0.0-rc.2` | `v1.0.0` |
+| Champ `Version` du paquet Debian | `1.0.0~rc.2` | `1.0.0` |
+| Fichier Debian ARM64, également décliné en `amd64` | `clisati_1.0.0-rc.2_arm64.deb` | `clisati_1.0.0_arm64.deb` |
+| Version Installer du reçu `io.github.benabot.clisati` | `1.0.2`, produit de qualification | `1.0.999` |
+| Version du Cask | `1.0.0-rc.2` dans `benabot/clisati-rc` | `1.0.0` dans `benabot/tap` |
 
 La phase Installer `1…998` précède la stable `999` et la première
 candidate du correctif suivant `1001`. Le nom de fichier Debian conserve
@@ -2961,7 +2965,7 @@ dpkg s’applique au champ de contrôle `Version`.
    publication.
 6. Pour la candidate, configurer dans `github-release` le secret
    `CLISATI_RELEASE_AUTHORIZATION` sous la forme
-   `v1.0.0-rc.1 <SHA complet> github`. Garder ce secret uniquement dans
+   `<tag exact> <SHA complet> github`. Garder ce secret uniquement dans
    l’environnement `github-release`. Approuver ensuite le job
    `publish` du run exact. Le résultat attendu est une GitHub
    **Pre-release** avec les sept fichiers annoncés et les deux exports sources de GitHub. Retirer le secret et
@@ -2987,6 +2991,137 @@ promeut le commit accepté dans `main` en P6.6, puis utilise le tag
 vérifie à nouveau le sommet distant de `main` avant la publication
 et publie une GitHub Release stable marquée **Latest**.
 
+<a id="p5-final-intel"></a>
+
+### Dernier lot P5 et complément Installer Intel
+
+Le mainteneur réserve la branche `codex/p5-finalisation-pkg` au lot.
+Le job `pkg_rc2_intel` est unique et sans matrice. Il exige le dépôt
+officiel, le push non forcé du SHA autorisé, la tentative 1 et un
+runner GitHub hébergé macOS 15 Intel natif. Il utilise le
+[ZIP Release RC2 d’origine](https://github.com/benabot/clisati/actions/runs/49511843367/artifacts/16866060755),
+dont GitHub donne l’expiration au **22 décembre 2026 à 09:58 UTC**.
+Le ZIP, le PKG, l’attestation de la tentative 1, la signature Installer,
+le ticket et Gatekeeper sont contrôlés avant l’installation.
+Les opérations privilégiées se limitent à l’image APFS privée.
+Si Installer ne propose pas cette image, arrêter et consigner le motif.
+
+Après indexation et commit par le mainteneur, depuis cette branche :
+
+```bash
+gh api repos/benabot/clisati/actions/artifacts/16866060755 \
+  --jq '{id, expired, expires_at, digest}'
+```
+
+Le push se fait après confirmation que l’artefact est disponible
+et ces variables libres pour le lot. Dans Bash :
+
+```bash
+(
+  set -euo pipefail
+  test "$(git branch --show-current)" = codex/p5-finalisation-pkg
+  sha="$(git rev-parse HEAD)"
+  gh variable set P53_QUALIFICATION_CAMPAIGN --repo benabot/clisati --body pkg_rc2_intel
+  gh variable set P53_QUALIFICATION_SHA --repo benabot/clisati --body "$sha"
+  git push -u origin codex/p5-finalisation-pkg
+  gh run list --repo benabot/clisati --branch codex/p5-finalisation-pkg --commit "$sha"
+)
+```
+
+Suivre ensuite le run
+`Installation qualification` correspondant au SHA via
+`gh run watch RUN_ID --exit-status` et
+`gh run view RUN_ID --log`. Vérifier dans le journal le reçu
+`1.0.2`, le binaire Intel, le retrait, l’inventaire vide et le
+détachement de l’image, puis retirer les deux autorisations temporaires :
+
+```bash
+gh variable delete P53_QUALIFICATION_SHA --repo benabot/clisati
+gh variable delete P53_QUALIFICATION_CAMPAIGN --repo benabot/clisati
+```
+
+Si le ZIP expire, soumettre au mainteneur le transfert autorisé de sa
+copie originale, au même SHA-256, avant un nouveau déclenchement.
+Une fois le job et les neuf checks obligatoires réussis sur le SHA
+exact, appliquer [l’intégration protégée](../AGENTS.md#integration-protegee)
+et vérifier le Snapshot attesté de `dev`. L’acceptation des
+[réserves de couverture](RECETTE-PKG.md#compléments-intel-rosetta-et-macos-13)
+clôt P5 et permet de passer à P6.1.
+
+<a id="verification-pkg-stable"></a>
+
+### Vérifier le véritable PKG stable avant approbation
+
+En P6.6, après les jobs macOS natifs, `assemble` et `attest` réussis,
+télécharger l’artefact `qualified-release-<tentative>` pendant que
+`publish` attend l’approbation de `github-release`.
+Relever le tag, le SHA, le run, l’ID de l’artefact et son digest, ainsi
+que la tentative indiquée par le résumé du job `attest`. En cas de
+reprise aval, le numéro du dernier essai du run peut différer de
+cette tentative. Utiliser Bash et le checkout revu du même lot,
+puis renseigner les cinq valeurs suivantes. Les deux commandes `gh api`
+permettent de confronter les identifiants avant téléchargement.
+
+```bash
+tag=v1.0.0
+read -r -p 'SHA complet autorisé : ' sha
+read -r -p 'ID du run Release : ' run
+read -r -p 'Tentative indiquée par attest : ' attempt
+read -r -p 'ID de qualified-release : ' artifact
+gh api "repos/benabot/clisati/actions/runs/$run" \
+  --jq '{id, path, head_sha, head_branch, run_attempt}'
+gh api "repos/benabot/clisati/actions/artifacts/$artifact" \
+  --jq '{id, name, digest, expired, workflow_run}'
+```
+
+Attendre `release.yml`, le tag et SHA autorisés et un artefact
+`qualified-release-<tentative d’assemblage>` non expiré du même run.
+Télécharger et vérifier le ZIP, puis utiliser le même
+contrôle d’inventaire et d’attestation que le job de publication :
+
+```bash
+(
+  set -euo pipefail
+  work="$(mktemp -d)"
+  zip_sha="$(gh api "repos/benabot/clisati/actions/artifacts/$artifact" --jq .digest)"
+  gh api "repos/benabot/clisati/actions/artifacts/$artifact/zip" > "$work/qualified.zip"
+  printf '%s  %s\n' "${zip_sha#sha256:}" "$work/qualified.zip" | shasum -a 256 -c
+  ditto -x -k "$work/qualified.zip" "$work/qualified"
+  assets="$work/qualified/release-assets"
+  PYTHONPATH="$PWD/.github/scripts" python3 -B - "$assets" "$tag" "$sha" "$run" "$attempt" <<'PY'
+from pathlib import Path
+import sys
+from release_ci import asset_names, check_manifest, digest
+from release_publish import verify_attestations
+
+directory = Path(sys.argv[1])
+tag, sha, run, attempt = sys.argv[2:]
+expected = check_manifest(directory, asset_names(tag))
+expected["checksums.txt"] = digest(directory / "checksums.txt")
+verify_attestations(directory, expected, tag, sha, run, attempt)
+print("OK huit fichiers publics et attestation de la tentative")
+PY
+  pkg="$assets/clisati_${tag}_darwin_universal.pkg"
+  pkgutil --check-signature "$pkg"
+  xcrun stapler validate "$pkg"
+  spctl --assess --type install -vv "$pkg"
+  pkgutil --expand-full "$pkg" "$work/expanded"
+  test "$(xmllint --xpath 'string(/installer-gui-script/title)' "$work/expanded/Distribution")" = Clisati
+  printf 'PKG stable vérifié : %s\n' "$pkg"
+)
+```
+
+Relever le SHA-256 du PKG, puis utiliser cette copie exacte dans
+la VM de recette pour confirmer le titre natif, le résumé d’Installer,
+le reçu `1.0.999` et `clisati --version` au tag et SHA stables.
+Approuver ensuite `publish` pour cette tentative, avec l’autorisation
+du canal `github`. Après publication, confirmer les huit noms et
+les digests publics contre l’inventaire vérifié. Si une reprise
+change le lot ou relance l’attestation, relever de nouveau l’artefact,
+sa provenance et la tentative avant approbation. Si le lot signé
+doit être remplacé, suivre la [procédure de reprise](#release-pipeline-recovery).
+[Revue des déploiements GitHub](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/review-deployments).
+
 ### Qualification des canaux publics
 
 Sur chacune des quatre cibles, télécharger les fichiers depuis le tag
@@ -3000,7 +3135,7 @@ sur Debian ARM64 en plus des runners Ubuntu.
 
 Le module Go reste `github.com/benabot/clisati`. Dans un environnement
 isolé, résoudre puis installer
-`github.com/benabot/clisati/cmd/clisati@v1.0.0-rc.1` avec le proxy et
+`github.com/benabot/clisati/cmd/clisati@v1.0.0-rc.2` pour la RC2, avec le proxy et
 les sommes Go publics. Comparer le module, sa version, son origine
 au SHA attendu et les métadonnées du binaire via `go version -m`.
 Le binaire obtenu par le proxy peut afficher `SHA unknown` si Go ne
@@ -3018,6 +3153,78 @@ mainteneur. Avant d’ouvrir le canal PKG, qualifier le véritable paquet
 signé sur un volume de démarrage macOS propre et documenter les
 [réserves P5.3b](#p53b-recette).
 
+<a id="qualification-publique-rc2"></a>
+
+#### Résultats de v1.0.0-rc.2, 15 décembre 2026
+
+Les sept fichiers ont été téléchargés par leurs URL publiques sans
+identifiants. Leurs tailles et SHA-256 concordent avec les données
+de GitHub. Les six artefacts binaires concordent avec `checksums.txt`.
+Les sept fichiers sont identiques aux entrées correspondantes du ZIP
+qualifié `16866060755`, dont le digest a été revérifié auprès de GitHub.
+L’attestation commune couvre aussi le PKG conservé hors dépôt. Les huit
+sujets proviennent de `release.yml` pour `refs/tags/v1.0.0-rc.2` au
+SHA `6139de00920f6e5a03ba39ddb8b5d50b281993c3`, dans la tentative 1
+du run Release (12/12 jobs).
+[Prérelease](https://github.com/benabot/clisati/releases/tag/v1.0.0-rc.2) ·
+[Run Release](https://github.com/benabot/clisati/actions/runs/49511843367/attempts/1) ·
+[Attestation](https://github.com/benabot/clisati/attestations/81532417).
+
+| Canal | Qualification et limites |
+| --- | --- |
+| Archives GitHub | Exécution native des quatre cibles dans le run. Installation isolée et séance hors ligne depuis les octets publics sur macOS 27.2.1 ARM64 et Debian 13.8 ARM64 sur ext4. Le 15 décembre, le mainteneur a lancé l’exécutable de l’archive Darwin ARM64 téléchargée puis extraite avec Keka. L’attribut `com.apple.quarantine` était présent et la sortie était `clisati version v1.0.0-rc.2 (SHA 6139de00920f6e5a03ba39ddb8b5d50b281993c3)`. La propreté du système utilisé n’a pas été établie. |
+| Paquets Debian directs | Cycle natif sur Ubuntu 24.04 dans le run pour ARM64 et AMD64. Installation, réinstallation et retrait APT du fichier public sur Debian 13.8 ARM64, avec séance hors ligne et progression synthétique préservée. La version Debian est `1.0.0~rc.2`. |
+| Go et sources | `go install github.com/benabot/clisati/cmd/clisati@v1.0.0-rc.2` depuis le proxy et les sommes Go publics sur macOS et Debian ARM64, avec Go 1.27.5. Métadonnées du module, origine du tag au SHA attendu et recette hors ligne vérifiées. `--version` affiche `v1.0.0-rc.2 (SHA unknown)`. Build du checkout du tag et recette hors ligne réussis sur macOS ARM64. |
+| Tap candidat | Cask publié sur autorisation distincte. Les quatre téléchargements et les cycles natifs du tap public sont qualifiés sur macOS et Linux, ARM64 et AMD64. La mise à niveau reste à vérifier lors de la prochaine publication du canal. [Détail des preuves](#publication-homebrew-rc2). |
+| PKG macOS | Attestation, signature, notarisation et ticket vérifiés. Sous macOS 27.3 ARM64 dans UTM, installation CLI sur démarrage propre, reçu `1.0.2`, réinstallation, lancement, coexistence, collisions et retraits préservant les données validés. Installation graphique et lancement dans Terminal.app confirmés par le mainteneur. [Preuves et limites pour v1.0.0](RECETTE-PKG.md#resultats-utm-rc2). |
+
+Le relevé des environnements GitHub confirme l’absence des secrets
+temporaires, des variables d’activation et des déploiements en attente.
+La règle de tag temporaire `v1.0.0-rc.2` reste présente dans
+`apple-signing`. Le mainteneur doit retirer cette règle et conserver
+la politique permanente de `dev`. La signature des snapshots reste
+inactive selon [FD-05](FINAL_AUDIT_REMEDIATION.md).
+
+<a id="publication-homebrew-rc2"></a>
+
+#### Publication du tap Homebrew RC2, 15 décembre 2026
+
+L’autorisation `homebrew-rc` porte sur le tag `v1.0.0-rc.2` de Clisati,
+au SHA `6139de00920f6e5a03ba39ddb8b5d50b281993c3`. Avant publication,
+le garde, les octets publics, l’attestation commune des quatre archives
+et du manifeste ont été revérifiés. Le Cask généré est identique à
+celui servi publiquement au
+[commit e456385](https://github.com/benabot/homebrew-clisati-rc/commit/e4563859fd873a49489337dd2d5fd67d7b2b440c).
+Le [ruleset Protect main](https://github.com/benabot/homebrew-clisati-rc/rules/29575905)
+est actif sans dérogation. Il interdit la suppression de `main` et les
+force pushes et exige un historique linéaire.
+
+```sh
+brew install --cask benabot/clisati-rc/clisati-rc
+```
+
+Le tap public a été cloné dans des installations Homebrew 7.0.21 de
+test séparées sur macOS 27.2.1 ARM64 et Debian 13.8 ARM64. La confiance
+par Cask a été accordée. Le téléchargement, l’installation avec
+contrôle du binaire et des notices, la première séance hors ligne et le
+retrait ont réussi. L’attribut de quarantaine posé par Homebrew était
+présent avant le lancement sur macOS. `brew fetch --all-platforms` a
+validé les sommes des quatre cibles.
+
+Le [run 49543462147, tentative 1](https://github.com/benabot/homebrew-clisati-rc/actions/runs/49543462147/attempts/1)
+du tap, au commit `159b92e7a78d207fe8dd36e82ab00a2ab0d47a55`, a
+réussi 2/2 jobs. Les journaux confirment l’installation depuis le Cask
+public et son archive épinglée, la version et le SHA RC2, la première
+séance hors ligne et le retrait préservant les données synthétiques.
+
+| Cible | Système et Homebrew | Résultat |
+| --- | --- | --- |
+| `darwin_amd64` | macOS 15.8.3 Intel, Homebrew 7.0.19 | Cycle réussi avec quarantaine Homebrew avant le premier lancement. [Job 152538466695](https://github.com/benabot/homebrew-clisati-rc/actions/runs/49543462147/job/152538466695). |
+| `linux_amd64` | Ubuntu 24.04.5 AMD64, Homebrew 7.0.17 | Cycle réussi. [Job 152538467307](https://github.com/benabot/homebrew-clisati-rc/actions/runs/49543462147/job/152538467307). |
+
+La qualification publique RC2 est complète sur les quatre cibles.
+La mise à niveau sera vérifiable lors de la prochaine publication du canal.
+
 <a id="release-pipeline-recovery"></a>
 
 ### Reprise
@@ -3025,7 +3232,9 @@ signé sur un volume de démarrage macOS propre et documenter les
 - Avant publication, une divergence ou une qualification incomplète
   bloque le job. Pour un échec aval, relancer uniquement les jobs
   nécessaires dans le même run tant que les artefacts correspondants
-  existent. Comparer les IDs et empreintes. Le job de signature refuse
+  existent. Si le job d’attestation ne redémarre pas, le job de
+  publication attend toujours l’invocation attestée par ce job.
+  Comparer les IDs et empreintes. Le job de signature refuse
   les relances d’un run. Si une nouvelle signature devient nécessaire,
   appliquer la procédure Apple de nettoyage et demander une nouvelle
   autorisation. Quand le lancement manuel est disponible sur GitHub,
