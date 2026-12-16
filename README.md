@@ -1,5 +1,3 @@
-**English** · [Français](README.fr.md)
-
 <h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/clisati-readme-dark.svg">
@@ -8,21 +6,36 @@
   </picture>
 </h1>
 
-[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Public prerelease v1.0.0-rc.2](https://img.shields.io/badge/release-v1.0.0--rc.2-0969da)](https://github.com/benabot/clisati/releases/tag/v1.0.0-rc.2)
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
+  <a href="https://github.com/benabot/clisati/releases/tag/v1.0.0-rc.2"><img src="https://img.shields.io/badge/release-v1.0.0--rc.2-0969da" alt="Public prerelease v1.0.0-rc.2"></a>
+  <br>
+  macOS · Linux · Offline-first
+</p>
 
-**Learn the terminal by doing.**
+<h2 align="center">Learn the terminal by doing.</h2>
 
-Clisati is an interactive, offline terminal trainer for developers,
-system administrators, and anyone who wants to feel more at home on the
-command line. Practice Unix commands, Bash and Zsh shortcuts, Git, and
-modern CLI tools in short, guided sessions.
+<p align="center"><strong>Stop memorizing commands. Start building muscle memory.</strong></p>
 
-**446 exercises · 13 chapters · 3 difficulty levels · EN/FR**
+<p align="center">
+  An interactive, offline terminal trainer for developers and
+  command-line enthusiasts. Practice Unix commands, Bash and Zsh
+  shortcuts, Git, and modern CLI tools through hands-on exercises.
+</p>
+
+<p align="center">
+  <strong>446 exercises · 13 chapters · 3 difficulty levels · EN/FR</strong>
+  <br>
+  Open source · No account · No telemetry
+</p>
+
+<p align="center">
+  <a href="#installation"><strong>Install</strong></a> · <a href="#quick-start">Quick start</a> · <a href="#documentation-and-roadmap">Documentation</a>
+  <br>
+  <strong>English</strong> · <a href="README.fr.md" hreflang="fr">Français</a>
+</p>
 
 ![A short Clisati session from the terminal menu to answers and explanations for pwd and ls.](docs/assets/demo/clisati-demo.gif)
-
-[Install Clisati](#installation) · [Start your first session](#quick-start)
 
 ## Why Clisati?
 
@@ -43,7 +56,13 @@ takes place in your terminal, at your own pace.
 - **Offline by design.** Train without an internet connection, an account, or telemetry.
 - **English and French** interface and exercises, with shared progress.
 
-[![A Clisati quiz asks which key advances one screen in less.](docs/assets/demo/clisati-quiz.png)](docs/assets/demo/clisati-quiz.png)
+<p align="center">
+  <a href="docs/assets/demo/clisati-quiz.png">
+    <img src="docs/assets/demo/clisati-quiz.png" alt="A Clisati quiz asks which key advances one screen in less." width="640">
+    <br>
+    View the full-size quiz
+  </a>
+</p>
 
 ## What you can learn
 

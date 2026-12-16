@@ -11,12 +11,12 @@ préservent les pixels des images sources et les deux PNG fournis ont
 dure 27,93 s, contre 54,53 s pour l’original préservé. Ses 290 images
 décodées sont identiques à celles du GIF source.
 
-La révision locale sur `codex/p6-media-readme` recentre les deux README
-sur le produit. Ils affichent le GIF principal de 961 702 octets dès
-l’ouverture et présentent les fonctionnalités avant l’installation.
-Le PNG du QCM illustre une deuxième forme d’exercice. Le Wiki et GitHub
-Pages pourront reprendre les médias depuis un SHA qui contient le lot.
-Le lien vers le Wiki pointe vers son entrée de suivi.
+La révision éditoriale finale sur `codex/p6-media-readme` centre la bannière,
+les badges MIT et RC2, le titre, l’accroche, les chiffres et les liens
+d’accès direct dans les deux langues. Le GIF principal de 961 702 octets
+est visible directement. Le PNG du QCM s’affiche au centre à 640 px au
+maximum, avec un accès à sa taille d’origine. Le Wiki et GitHub Pages
+pourront reprendre les médias depuis un SHA qui contient le lot.
 
 Les commandes et liens d’installation de la première version du lot sont
 conservés. Le corpus au tag RC2 compte 446 exercices bilingues et 13
@@ -25,13 +25,14 @@ la liste des chapitres et l’affichage de la progression ont été rejoués
 hors réseau avec le binaire public macOS ARM64 et des données isolées.
 Les recettes des autres canaux restent celles de
 [la qualification P5](docs/RELEASE.md#qualification-publique-rc2).
-Les liens et ancres ont été contrôlés. Douze aperçus Chrome locaux
+Les liens et ancres ont été contrôlés. Les douze aperçus Chrome locaux
 (GFM, clair et sombre, 320, 390 et 1 280 px, dans les deux langues)
-ont confirmé les bannières, le titre accessible, le GIF visible
-directement, le QCM plus bas et l’absence de débordement horizontal.
-Le texte du terminal est petit dans le GIF affiché à largeur mobile.
+confirment le titre H1 accessible, l’en-tête centré, le GIF affiché
+directement et l’absence de débordement horizontal. Le QCM mesure
+640 px sur ordinateur et s’adapte à la largeur mobile. À 320 et 390 px,
+son texte gagne à être lu via le lien vers la capture en taille réelle.
 
-Sur le commit précédent `5bb0b59592f3740749f6fc9942388a05e4dbdf74`,
+Sur le premier lot `5bb0b59592f3740749f6fc9942388a05e4dbdf74`,
 le [Snapshot](https://github.com/benabot/clisati/actions/runs/49856249980)
 a réussi et le job CI macOS ARM64 a été annulé avant la première étape.
 [Contrôles CI](https://github.com/benabot/clisati/actions/runs/49856249822).

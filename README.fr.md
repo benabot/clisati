@@ -1,5 +1,3 @@
-[English](README.md) · **Français**
-
 <h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/clisati-readme-dark.svg">
@@ -8,22 +6,40 @@
   </picture>
 </h1>
 
-[![Licence MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Version candidate publique v1.0.0-rc.2](https://img.shields.io/badge/version-v1.0.0--rc.2-0969da)](https://github.com/benabot/clisati/releases/tag/v1.0.0-rc.2)
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="Licence MIT"></a>
+  <a href="https://github.com/benabot/clisati/releases/tag/v1.0.0-rc.2"><img src="https://img.shields.io/badge/version-v1.0.0--rc.2-0969da" alt="Version candidate publique v1.0.0-rc.2"></a>
+  <br>
+  macOS · Linux · Conçu pour le hors-ligne
+</p>
 
-**Apprenez le terminal par la pratique.**
+<h2 align="center">Apprenez le terminal par la pratique.</h2>
 
-Clisati est un outil d’entraînement interactif et hors ligne pour les
-développeurs, les administrateurs système et tous ceux qui souhaitent
-gagner en aisance avec la ligne de commande. Exercez-vous aux commandes
-Unix, aux raccourcis Bash et Zsh, à Git et aux outils CLI modernes au
-fil de séances courtes et guidées.
+<p align="center">
+  <strong>Ne mémorisez plus simplement les commandes.<br>
+  Développez de véritables automatismes.</strong>
+</p>
 
-**446 exercices · 13 chapitres · 3 niveaux · EN/FR**
+<p align="center">
+  Un outil d’entraînement interactif et hors ligne pour les
+  développeurs et les passionnés du terminal. Pratiquez les commandes
+  Unix, les raccourcis Bash et Zsh, Git et les outils CLI modernes
+  à travers des exercices concrets.
+</p>
+
+<p align="center">
+  <strong>446 exercices · 13 chapitres · 3 niveaux · EN/FR</strong>
+  <br>
+  Open source · Sans compte · Sans télémétrie
+</p>
+
+<p align="center">
+  <a href="#installation"><strong>Installer</strong></a> · <a href="#démarrage-rapide">Démarrage rapide</a> · <a href="#documentation-et-feuille-de-route">Documentation</a>
+  <br>
+  <a href="README.md" hreflang="en">English</a> · <strong>Français</strong>
+</p>
 
 ![Une courte séance Clisati, du menu du terminal aux réponses et explications pour pwd et ls.](docs/assets/demo/clisati-demo.gif)
-
-[Installer Clisati](#installation) · [Lancer une première séance](#démarrage-rapide)
 
 ## Pourquoi Clisati ?
 
@@ -44,7 +60,13 @@ rythme, directement dans le terminal.
 - **Entraînement hors ligne**, sans connexion, sans compte et sans télémétrie.
 - **Interface et exercices en français et en anglais**, avec une progression commune.
 
-[![Un QCM de Clisati demande quelle touche fait avancer d’un écran dans less.](docs/assets/demo/clisati-quiz.png)](docs/assets/demo/clisati-quiz.png)
+<p align="center">
+  <a href="docs/assets/demo/clisati-quiz.png">
+    <img src="docs/assets/demo/clisati-quiz.png" alt="Un QCM de Clisati demande quelle touche fait avancer d’un écran dans less." width="640">
+    <br>
+    Voir le QCM en taille réelle
+  </a>
+</p>
 
 ## Ce que vous pouvez apprendre
 
