@@ -80,6 +80,32 @@ désormais vers l’accueil de leur langue.
 [Accueil](https://github.com/benabot/clisati/wiki/Accueil) ·
 [Suivi P6.3](TODO.md#p63-wiki).
 
+## Intégration de P6.1 à P6.3 — 16 décembre 2026
+
+Le lot de clôture est intégré dans `dev` au SHA
+`fc8c9ed51141feecab94e6004429abb258babaad`. Les neuf contrôles requis ont
+réussi sur `docs/p63-wiki` à ce SHA, avec quatre jobs
+[CI](https://github.com/benabot/clisati/actions/runs/49918343435) et cinq
+jobs [Snapshot](https://github.com/benabot/clisati/actions/runs/49918343443).
+Le [Snapshot #57 de dev](https://github.com/benabot/clisati/actions/runs/49919161995)
+a réussi ses six jobs au même SHA, dont celui qui a produit
+l’[attestation des quatre archives](https://github.com/benabot/clisati/attestations/82514359).
+
+## P6.4 — Présence GitHub et communauté
+
+Le [plan de communication](docs/COMMUNICATION.md) documente la vitrine
+publique, les recommandations GitHub, les règles de diffusion, les textes
+pour la stable et le suivi à partir des chiffres GitHub et des retours
+volontaires. Les réglages proposés attendent la validation du mainteneur.
+La RC2 est publique. La page GitHub par défaut affiche encore le contenu
+historique de `main`. Les README validés et la licence MIT sont visibles
+sur `dev`. Les trois URL distinctes de badges répondent et le comptage des
+YAML embarqués confirme 446 exercices bilingues, 13 chapitres et trois
+niveaux. Les liens du plan ont été contrôlés. Les futures URL GitHub Pages
+et release `v1.0.0` répondent encore 404.
+L’étape suivante de P6.4 est la revue du plan par le mainteneur. La
+diffusion attend la recette publique et l’autorisation P6.6.
+
 ## Distribution de v1.0.0-rc.2 — 15 décembre 2026
 
 La première candidate publiée est `v1.0.0-rc.2`, au SHA

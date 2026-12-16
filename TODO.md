@@ -1040,18 +1040,18 @@ sans achat ni réservation de nom de domaine.
   [Accueil](https://github.com/benabot/clisati/wiki/Accueil).
   À chaque release, relire les deux langues et les README sur la candidate,
   épingler les médias au commit qui les contient et vérifier les liens.
-- [ ] **Intégration du lot de clôture P6.1 à P6.3.** Obtenir les neuf
-  checks sur le SHA de la branche `docs/p63-wiki`, puis vérifier le
-  Snapshot attesté après le fast-forward dans `dev`.
-  [Procédure d’intégration protégée](AGENTS.md#integration-protegee).
-- [ ] **P6.4 — Présence GitHub et communauté.** Préparer About, Topics, Social
-  Preview, badges vérifiables, licence et contribution. Utiliser GitHub
-  Issues pour les anomalies et GitHub Discussions pour les échanges
-  communautaires. Préparer une présentation pour les communautés
-  pertinentes. Après autorisation et lancement, suivre téléchargements,
-  trafic GitHub et retours volontaires sur l’installation, les séances
-  terminées et le retour à l’usage. Les étoiles restent un indicateur
-  secondaire de visibilité. Le produit reste sans télémétrie.
+- [x] **Intégration du lot de clôture P6.1 à P6.3.** Neuf checks réussis
+  sur `docs/p63-wiki` au SHA `fc8c9ed51141feecab94e6004429abb258babaad`,
+  intégré dans `dev`. Le
+  [Snapshot #57](https://github.com/benabot/clisati/actions/runs/49919161995)
+  a réussi ses six jobs au même SHA et produit
+  l’[attestation des quatre archives](https://github.com/benabot/clisati/attestations/82514359).
+- [ ] <a id="p64-communication"></a> **P6.4 — Présence GitHub et communauté.**
+  [Plan, audit et textes préparés](docs/COMMUNICATION.md). Valider avec le
+  mainteneur About, Topics, Social Preview et l’ouverture de Discussions.
+  Renseigner Website après validation publique de Pages en P6.5. Diffuser
+  après la recette et l’autorisation P6.6, puis suivre les téléchargements,
+  le trafic, les problèmes d’installation et les retours volontaires.
 - [ ] <a id="p65-site-officiel"></a> **P6.5 — Site officiel bilingue Clisati.**
   Commencer le développement à l’ouverture de P6.5. Utiliser Nuxt 4,
   TypeScript et du CSS natif pour générer un site statique, hébergé sur
