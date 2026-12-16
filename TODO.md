@@ -1,6 +1,10 @@
 # Backlog — Clisati V2
 
-**Mis à jour le 14 décembre 2026.** P3 est clôturée à `93e5760`. P4.1 a été
+**Mis à jour le 16 décembre 2026.** P5 est définitivement clôturée sur
+`dev` à `cd90738`. La prochaine étape est [P6.1](#p61-demonstrations).
+[Preuves de clôture](docs/RELEASE.md#cloture-p5).
+
+P3 est clôturée à `93e5760`. P4.1 a été
 acceptée, intégrée et publiée sur `dev` à `d366138`. P4.2 a été
 acceptée, intégrée et publiée sur `dev` à `af762ba`. Le correctif de
 reset (S1) a été accepté, intégré et publié sur `dev` à `317d1db`.
@@ -373,8 +377,8 @@ de préparation déjà réalisées.
 | Moment | Travaux et conditions |
 | --- | --- |
 | Préparation commune | Mettre en œuvre la licence MIT choisie et qualifier les cibles de distribution, auditer les références V1, inventorier les textes et concevoir la localisation. |
-| Avant la candidate | P5.4, l’optimisation CI et la chaîne de release sont intégrées dans `dev`. Faire la [revue ciblée de la remédiation](#audit-differentiel-final) et valider le SHA retenu. |
-| Version candidate | Terminer la [qualification publique de `v1.0.0-rc.2`](#p51-premiere-candidate) et accepter la candidate. |
+| Avant la candidate | P5.4, l’optimisation CI et la chaîne de release sont intégrées dans `dev`. La remédiation du [rapport différentiel](#audit-differentiel-final) est intégrée au SHA de la candidate. |
+| Version candidate | La [qualification de `v1.0.0-rc.2`](#p51-premiere-candidate) et l’acceptation des réserves macOS ont clôturé P5 le 16 décembre 2026. |
 | Lancement | Suivre P6.1 à P6.6 dans l’ordre. La release publique bilingue exige traductions et recettes validées, binaires et installateurs vérifiés, validation de [P5.1.1](#p511-shell-independence), README fidèle, Pages et Wiki EN/FR, licence et contribution. Les annonces suivent un essai complet de découverte, d’installation et de première séance. La [publication de `v1.0.0`](#p66-publication-officielle) et la communication requièrent une autorisation explicite. |
 | Après `v1.0.0` | Réaliser la [vitrine complémentaire P7](#p7-vitrine-clisati). |
 
@@ -647,7 +651,11 @@ références historiques. Le chantier ShellReflex reste hors périmètre.
 
 ## P5 — Distribution multiplateforme
 
-P5 prépare la distribution de Clisati après la clôture de P4.
+P5 est définitivement clôturée le 16 décembre 2026. Le lot final est
+intégré dans `dev` à `cd90738e4b583caff3bf1a001c55953f9a5ac36a`, avec
+16 jobs réussis, Snapshot #49 à la tentative 3 et attestation 82098405.
+[Preuves](docs/RELEASE.md#cloture-p5) ·
+[Décision](docs/DECISIONS.md#decision-cloture-p5).
 
 - [x] **[P5.0 — Politique Git et versionnement des releases](#p50-politique-git-versionnement).**
   Acceptée, intégrée et publiée sur `dev` à `4ba82ab` le 11 décembre 2026.
@@ -666,9 +674,9 @@ P5 prépare la distribution de Clisati après la clôture de P4.
 - [x] **[P5.1.1 — Shell Independence & Runtime Dependencies Audit](#p511-shell-independence).**
   Inventaire et qualification locale macOS ARM64 acceptés, intégrés et
   publiés sur `dev` à `cae098d`. La qualification définitive
-  de l’autonomie des artefacts est obligatoire avant `v1.0.0-rc.1`.
-- [ ] **P5.2 — Chaîne de release.** La convergence de P5.2 et P5.3
-  donne lieu à la [prérelease obligatoire](#p51-premiere-candidate).
+  de l’autonomie des artefacts relève de la première candidate publiée.
+- [x] **P5.2 — Chaîne de release.** La convergence de P5.2 et P5.3
+  a permis la [prérelease obligatoire](#p51-premiere-candidate).
   La publication stable suit le déroulement de P6.6.
   - [x] <a id="p521-snapshots"></a> **P5.2.1 — GoReleaser et snapshots.**
     Configuration OSS 2.20.6 et Go 1.27.5 éprouvées localement depuis
@@ -774,11 +782,12 @@ P5 prépare la distribution de Clisati après la clôture de P4.
 - [x] **Finalisation de la chaîne de release — Intégrée dans dev.**
   Workflow de tag protégé, construction et qualification native,
   constructeur Debian intégré, lot attesté et publication via brouillon
-  sous autorisation exacte. PKG réservé à la qualification distincte.
+  sous autorisation exacte. Le PKG est réservé à la qualification
+  distincte pour les candidates et inclus dans le lot public des stables.
   [Procédure](docs/RELEASE.md#release-pipeline).
 - [x] **Qualification GitHub ordinaire de la finalisation.** Neuf checks
   avant promotion de `7eda496`, puis Snapshot 44 et attestation des quatre
-  archives sur `dev`. La chaîne privilégiée reste à qualifier.
+  archives sur `dev`. La chaîne privilégiée a ensuite réussi au tag RC2.
   [Preuves](docs/FINAL_DIFFERENTIAL_AUDIT.md#preuves).
 
 Le premier lancement exige une licence disponible, des artefacts et
@@ -791,15 +800,12 @@ La release publique bilingue dépend de P3.4 et de la convergence P4 à P6.
 
 ### Ancienne bannière WebP
 
-Vérifier la provenance et les droits de `docs/assets/cli-drill-hero.webp`.
-P5.2.1 l’exclut des archives binaires et des exports Git via `export-ignore`.
-P5.2.2 a contrôlé les deux archives de sources servies par GitHub pour
-`c018b74`. À `7eda496`, le ZIP produit par Go contient encore la bannière.
-Le lot local retire le fichier de l’arbre candidat. Avant le tag, vérifier
-son absence dans l’arbre commité, les deux exports GitHub et le ZIP Go du
-SHA retenu. Le mainteneur doit décider du traitement des droits et de
-l’accès aux anciennes révisions publiques. Le retrait courant préserve
-l’historique Git.
+P5.2.1 exclut `docs/assets/cli-drill-hero.webp` des archives binaires
+et des exports Git via `export-ignore`. P5.2.2 a contrôlé les deux
+exports GitHub à `c018b74`. À `7eda496`, le ZIP produit par Go contenait
+encore la bannière. Le lot de remédiation a retiré le fichier de l’arbre
+de la candidate. La provenance, les droits et l’accès aux anciennes
+révisions publiques relèvent d’un suivi distinct.
 [Constat FD-02](docs/FINAL_DIFFERENTIAL_AUDIT.md#fd-02).
 [Inventaire des ressources](THIRD_PARTY_NOTICES.md#corpus-et-ressources-graphiques).
 
@@ -825,8 +831,9 @@ désinstallation.
 - [x] Préparer localement le Cask RC2 avec les quatre archives et le
   manifeste de la même invocation. Vérifier les quatre téléchargements
   Homebrew et le cycle local sur macOS ARM64 et Debian ARM64.
-- [ ] Retirer la règle de déploiement temporaire du tag `v1.0.0-rc.2`
-  dans `apple-signing` et vérifier de nouveau les paramètres.
+- [x] Retrait de la règle de déploiement temporaire du tag `v1.0.0-rc.2`
+  dans `apple-signing` confirmé par le mainteneur et vérifié via l’API
+  GitHub le 16 décembre. Seule la règle permanente `dev` subsiste.
 - [x] Consigner le lancement de l’archive Darwin ARM64 téléchargée,
   extraite avec Keka et encore en quarantaine, rapporté par le mainteneur.
   La propreté de l’environnement est à relever si un essai d’archive
@@ -837,7 +844,6 @@ désinstallation.
   [Publication et preuves Homebrew](docs/RELEASE.md#publication-homebrew-rc2).
 - [x] Terminer les cycles natifs du tap public RC2 sur macOS Intel et
   Ubuntu AMD64. [Run 49543462147, tentative 1](https://github.com/benabot/homebrew-clisati-rc/actions/runs/49543462147/attempts/1).
-- [ ] Vérifier la montée de version du Cask à la première mise à jour du canal.
 - [x] Qualifier le véritable PKG RC2 sur le volume de démarrage macOS
   27.3 ARM64 propre dans UTM. Téléchargement Safari avec quarantaine,
   ouverture dans Installer graphique, installation via Installer CLI,
@@ -852,14 +858,17 @@ désinstallation.
 - [x] Consigner la provenance, l’installation, le reçu, le lancement
   Intel et le retrait du vrai RC2 sur APFS isolé.
   [Run 49609962281](docs/RELEASE.md#p5-rc2-intel-49609962281).
-- [ ] Vérifier le détachement APFS sur le nouveau SHA du correctif.
-  Obtenir Installation qualification, CI et Snapshot au vert sur ce
-  SHA, puis terminer son intégration protégée dans `dev`.
-- [ ] Faire accepter par le mainteneur les limites du démarrage propre
-  Intel, de la coexistence sur préfixe Intel/Rosetta, de Rosetta et
-  de Ventura, puis clôturer P5 et passer à P6.1.
-- [ ] En P6.6, [vérifier le vrai PKG stable](docs/RELEASE.md#verification-pkg-stable)
-  et son manifeste de la même tentative, puis approuver la publication.
+- [x] Détachement APFS réussi sur le SHA correctif. Installation
+  qualification, CI et Snapshot sont au vert sur ce SHA. L’intégration
+  protégée dans `dev` et son Snapshot attesté sont validés.
+  [Preuves de clôture](docs/RELEASE.md#cloture-p5).
+- [x] Acceptation explicite par le mainteneur des limites du démarrage
+  propre Intel, de la coexistence sur préfixe Intel ou Rosetta, de
+  l’exécution traduite et de Ventura.
+  [Décision du 16 décembre](docs/DECISIONS.md#decision-cloture-p5).
+
+La montée de version du Cask sera vérifiée à la première mise à
+jour du canal qui dispose d’une version précédente.
 
 Le passage de `dev` vers `main` et la publication de
 `v1.0.0` interviennent en [P6.6](#p66-publication-officielle), après
@@ -964,22 +973,25 @@ autorisation.
 
 ### Audit différentiel final indépendant
 
-Le [rapport du 14 décembre 2026](docs/FINAL_DIFFERENTIAL_AUDIT.md)
-conclut **NO GO** sur `7eda496`. Le [lot local](docs/FINAL_AUDIT_REMEDIATION.md)
-livre les corrections FD-01 à FD-04.
+Le rapport du 14 décembre 2026 conclut **NO GO** sur `7eda496`. Le
+lot de remédiation FD-01 à FD-04 a été intégré dans la RC2 à
+`6139de0`. Ses conditions de vérification avant tag sont consignées
+dans la remédiation. Les droits relatifs à l’ancienne bannière font
+l’objet d’un suivi distinct.
+[Rapport](docs/FINAL_DIFFERENTIAL_AUDIT.md) ·
+[Remédiation](docs/FINAL_AUDIT_REMEDIATION.md) ·
+[Suivi WebP](#p51-banniere-webp).
 
-- [ ] Effectuer une revue indépendante ciblée du lot. Après le commit
-  du mainteneur, obtenir les neuf contrôles GitHub sur le même SHA,
-  vérifier le Snapshot attesté après promotion et rejouer les témoins
-  FD-01 sur son binaire. Vérifier les exports et trancher
-  [le suivi WebP](#p51-banniere-webp). Recueillir l’acceptation
-  du mainteneur avant le tag.
-- [ ] Garder la signature des snapshots inactive jusqu’à correction de FD-05.
-- [ ] Pour FD-06, qualifier le véritable PKG candidat, puis adapter et
-  revalider l’inventaire public pour maintenir le
-  [PKG comme objectif de v1.0.0](docs/FINAL_DIFFERENTIAL_AUDIT.md#pkg).
-- [ ] Pour FD-07, avant la génération du Cask, rapprocher manuellement les
-  quatre archives et le manifeste attestés de la même invocation du run approuvé.
+- **FD-05.** La signature des snapshots reste inactive. Une correction
+  préalable reste requise si une nouvelle campagne de signature de
+  snapshot est décidée.
+- **FD-06.** La recette du véritable PKG candidat et l’adaptation
+  de l’inventaire stable sont acquises. La vérification des octets
+  stables relève de [P6.6](#p66-publication-officielle).
+- **FD-07.** La concordance des quatre archives, du manifeste et de
+  l’invocation attestée a été vérifiée avant publication du Cask RC2.
+  Ce contrôle est requis à chaque nouvelle publication du canal.
+  [Preuves Homebrew](docs/RELEASE.md#publication-homebrew-rc2).
 
 ## P6 — README, Wiki et lancement GitHub
 
@@ -990,8 +1002,9 @@ les installateurs et binaires validés en P5. Utiliser les adresses GitHub,
 sans achat ni réservation de nom de domaine.
 [Répartition des canaux](docs/DECISIONS.md#presence-publique-clisati).
 
-- [ ] **P6.1 — Démonstrations CleanShot X et GIF.** Préparer trois parcours
-  sur la version candidate qualifiée avec des données de démo. Capturer
+- [ ] <a id="p61-demonstrations"></a> **P6.1 — Démonstrations CleanShot X et GIF.**
+  Prochaine étape. Préparer trois parcours sur `v1.0.0-rc.2` au SHA
+  `6139de00920f6e5a03ba39ddb8b5d50b281993c3`, avec des données de démo. Capturer
   une séance générale pour le GIF principal du README, puis la capture
   réelle d’un raccourci et un entraînement avec réponse, explication et
   progression pour le Wiki. Montrer la fenêtre du terminal et les
@@ -1055,10 +1068,14 @@ sans achat ni réservation de nom de domaine.
    au candidat validé et au commit publié sur `main`. Si le SHA a changé,
    revalider ce commit et obtenir l’autorisation correspondante.
 4. Le mainteneur crée et publie le tag stable SemVer sur ce commit.
-5. Le tag déclenche GitHub Actions et GoReleaser. Les contrôles P5.2
-   doivent réussir avant la publication.
-6. Publier sur GitHub Releases les artefacts, checksums SHA-256 et notes
-   de version.
+5. Le tag déclenche GitHub Actions et GoReleaser. Attendre la réussite des
+   contrôles de release. Pendant que `publish` attend, vérifier les octets
+   du véritable PKG stable et le lot de huit fichiers de la même
+   invocation attestée. Exercer cette copie exacte dans la VM de recette
+   avant d’approuver `github-release`.
+   [Vérification du PKG stable](docs/RELEASE.md#verification-pkg-stable).
+6. Publier sur GitHub Releases les huit fichiers validés et les notes de
+   version. Comparer les digests publics à ceux du lot approuvé.
 7. Actualiser le [tap Homebrew stable](docs/RELEASE.md#p53b5-tap) après
    vérification des quatre archives finales et autorisation `homebrew-stable`.
 8. Vérifier l’intégrité et l’installation depuis les canaux publiés.

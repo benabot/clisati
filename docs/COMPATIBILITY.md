@@ -686,10 +686,11 @@ classe les Mac Intel en Tier 3. Son Tier 1 sur Apple Silicon commence à
 macOS 15 et exige du matériel Apple physique.
 [Niveaux de support Homebrew](https://docs.brew.sh/Support-Tiers).
 
-Restent à qualifier le cycle du PKG et les reçus Installer, les collisions
-PKG/Homebrew, Gatekeeper au premier lancement après un téléchargement
-utilisateur normal sur un macOS propre, les canaux publics par tag et la
-release candidate. [Procédure et références](RELEASE.md#p53b3-macos).
+Le cycle PKG, Gatekeeper après téléchargement utilisateur, les collisions
+PKG/Homebrew et les canaux publics relevaient de la qualification de la
+candidate. Le bilan RC2 précise les environnements effectivement exercés.
+[Procédure historique](RELEASE.md#p53b3-macos) ·
+[Bilan RC2](RELEASE.md#qualification-publique-rc2).
 
 <a id="p53b4-native"></a>
 
@@ -713,18 +714,19 @@ des propriétaires active. Le refus du préfixe non fiable et la
 préservation du Cask Intel sur le volume de démarrage complètent les
 [preuves sur APFS isolé](RELEASE.md#p53b4-cloture-apfs).
 
-Les deux universels déclarent `minos 13.0` pour chaque architecture.
-Le produit annonce les deux architectures. Le minimum effectif d’Installer
-et l’exécution sur macOS 13 restent à établir indépendamment des
-[niveaux de support Homebrew](#p53b3-native). Aucune exécution Intel ou
-Rosetta dans la préparation locale. Le préfixe Intel ne contenait pas de
-`/usr/local/bin/brew` sur cet hôte ARM64. La qualification de la candidate
-couvre l’installation positive sur volume de démarrage macOS récent
-et propre, avec le PKG signé et notarisé contenant le garde définitif.
-La coexistence Homebrew ARM64, les collisions Intel complémentaires,
-Rosetta, macOS 13 et le premier lancement après téléchargement
-utilisateur normal restent ouverts à titre complémentaire.
-[Décision de périmètre](DECISIONS.md#decision-p53b4-apfs).
+### Couverture du véritable PKG RC2 au 16 décembre 2026
+
+| Environnement | Couverture établie |
+| --- | --- |
+| macOS 27.3 (26C62) ARM64, démarrage propre dans UTM | Téléchargement Safari avec quarantaine, Gatekeeper, installation, reçu, lancement, coexistence Homebrew à `/opt/homebrew`, refus ciblés et retraits préservant les données. Le mainteneur a confirmé l’installation graphique et le lancement dans Terminal.app. [Résultats UTM](RECETTE-PKG.md#resultats-utm-rc2). |
+| macOS 15.8.3 (24H241) Intel, APFS isolé sur runner GitHub | Provenance, installation, reçu, lancement natif, retrait et détachement APFS validés. Le parcours sur démarrage Intel propre et la coexistence dans `/usr/local` restent hors de cette preuve. [Résultats Intel](RELEASE.md#p5-rc2-intel-49609962281). |
+| Rosetta et macOS Ventura | L’exécution traduite et le cycle Installer sur macOS 13 n’ont pas été exercés. Les deux tranches du binaire déclarent `minos 13.0`. [Limites acceptées](DECISIONS.md#decision-cloture-p5). |
+
+Les résultats historiques de 27/27 scénarios sur chaque architecture
+restent acquis. La recette RC2 clôt P5 dans le périmètre ci-dessus.
+Le véritable PKG stable sera vérifié avant l’approbation en P6.6.
+[Clôture P5](RELEASE.md#cloture-p5) ·
+[Vérification du PKG stable](RELEASE.md#verification-pkg-stable).
 
 <a id="p53b5-checks"></a>
 
@@ -737,10 +739,10 @@ utilisateur normal restent ouverts à titre complémentaire.
 | GoReleaser OSS 2.20.6 | Exécutable local ARM64 identifié comme fourni par `homebrew/core`. `goreleaser check` réussit avec la publication désactivée. |
 | Contrôles locaux sur fixtures | 15 tests du générateur et 5 tests du garde réussis. Les quatre URL versionnées sont contrôlées pour chaque tag synthétique stable et candidat. Couverture des archives manquantes ou altérées, de la provenance divergente, du refus des snapshots et des autorisations de canal. Les trois rendus synthétiques passent `ruby -c` avec Ruby 4.0.10. |
 
-La preuve sur les URL et attestations de release réelles, la résolution
-des quatre cibles dans les taps publics et leur installation native
-restent à obtenir avec la candidate puis la stable. Les anciennes
-recettes natives et PKG demeurent décrites dans leurs sections.
+Les URL, attestations et installations natives du tap public candidat
+ont été vérifiées sur les quatre cibles. Le tap stable suit sa propre
+procédure à la publication de `v1.0.0`.
+[Preuves Homebrew RC2](RELEASE.md#publication-homebrew-rc2) ·
 [Procédure et critères de publication](RELEASE.md#p53b5-tap).
 
 Le 14 décembre 2026, le tap stable public était initialisé et protégé sur

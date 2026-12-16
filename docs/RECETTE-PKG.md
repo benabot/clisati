@@ -2,8 +2,9 @@
 
 ## Produit et preuves acquises
 
-Utiliser exclusivement `clisati_v1.0.0-rc.2_darwin_universal.pkg`, déjà
-conservé sous `artifact/qualification-only/` dans le dossier local du
+La recette porte exclusivement sur
+`clisati_v1.0.0-rc.2_darwin_universal.pkg`, conservé sous
+`artifact/qualification-only/` dans le dossier local du
 [run Release 49511843367, tentative 1](https://github.com/benabot/clisati/actions/runs/49511843367/attempts/1).
 Il provient du [ZIP qualifié 16866060755](https://github.com/benabot/clisati/actions/runs/49511843367/artifacts/16866060755)
 et figure dans l’[attestation 81532417](https://github.com/benabot/clisati/attestations/81532417).
@@ -26,8 +27,10 @@ séance synthétique ci-dessous, sans installation sur l’hôte.
 La [campagne P5.3b.4 sur APFS isolé](RELEASE.md#p53b4-cloture-apfs)
 reste acquise à **27/27 scénarios sur ARM64 et 27/27 sur Intel**. Elle a
 validé le PKG signé historique et cinq produits de recette avec garde.
-Rejouer les scénarios ci-dessous avec le seul PKG RC2. Les preuves de
-montée de version et de refus de rétrogradation restent celles de P5.3b.4.
+Les preuves de montée de version et de refus de rétrogradation restent
+celles de P5.3b.4. La procédure ci-dessous documente la recette du seul
+PKG RC2, clôturée le 16 décembre 2026.
+[Clôture P5](RELEASE.md#cloture-p5).
 
 <a id="resultats-utm-rc2"></a>
 
@@ -49,7 +52,7 @@ connexion SSH de test.
 | Lancement et données | Version RC2 et SHA Git attendus. Chapitres accessibles, première réponse `1/1`, progression acquise et préférences enregistrées avec HOME/XDG synthétiques. Le profil de déni réseau était vérifié par des témoins TCP IPv4 et IPv6. Les deux empreintes JSON sont restées identiques après réinstallation et retrait. |
 | Coexistence Homebrew ARM64 | Homebrew installé depuis le paquet officiel de la release 7.0.21, Cask public `1.0.0-rc.2` installé dans `/opt/homebrew` depuis le tap à `e4563859fd873a49489337dd2d5fd67d7b2b440c`. Les deux chemins ont affiché la RC2 au SHA attendu. Après retrait ciblé du PKG, le Cask a relu la progression. Après réinstallation du PKG avec le Cask présent, le retrait du Cask a préservé le reçu, les trois fichiers du PKG et la progression. Après retrait final, les deux chemins Clisati et le reçu étaient absents et les JSON identiques. |
 | Collisions | Après retrait du reçu, Installer a refusé le fichier ordinaire tiers puis le lien pendant au chemin `/usr/local/bin/clisati`. Le journal identifie `Cannot replace unowned path` pour chacun. Les témoins sont restés intacts, sans création de notice ni de reçu. |
-| Rosetta, Ventura et Intel | Le témoin `arch -x86_64 /usr/bin/true` dans la VM a échoué avec `Bad CPU type in executable` avant activation. Le démarrage sous Ventura, le test Rosetta après activation et le complément Intel restent ouverts. Les 15 Gio libres sur l’hôte en fin de recette ne permettent pas de conserver l’IPSW Ventura et son nouveau disque sur le même espace. |
+| Rosetta et Ventura | Le témoin `arch -x86_64 /usr/bin/true` dans la VM a échoué avec `Bad CPU type in executable` avant activation. Le test après activation et le démarrage sous Ventura n’ont pas été effectués. Les 15 Gio libres sur l’hôte en fin de recette ne permettaient pas de conserver l’IPSW Ventura et son nouveau disque sur le même espace. |
 
 Les journaux locaux du cycle CLI se trouvent sous
 `~/Clisati-qualification/utm-rc2-27.3/`. À l’issue de ce cycle, le Cask
@@ -325,11 +328,16 @@ Un refus antérieur dû au préfixe ne couvre que ce préfixe.
 
 ## Compléments Intel, Rosetta et macOS 13
 
-| Environnement | Contrôle réalisable | Portée à retenir |
+Le mainteneur a accepté les limites de cette couverture le 16 décembre
+2026. Les protocoles de la table décrivent la portée des essais et les
+conditions qui auraient été nécessaires pour étendre les résultats.
+[Décision de clôture](DECISIONS.md#decision-cloture-p5).
+
+| Environnement | Contrôle effectué ou possible | Portée à retenir |
 | --- | --- | --- |
-| Runner GitHub hébergé `macos-15-intel`, job jetable dédié | Le [job préparé](RELEASE.md#p5-final-intel) reprend le PKG d’origine, vérifie sa provenance et exécute un cycle Installer, reçu, lancement Intel et retrait sur une image APFS privée à propriété active. | Un [ancien essai sur la racine du runner](RELEASE.md#p53b4-cloture-apfs) a rencontré `/usr/local/bin` en `0775`. Le nouveau job cible exclusivement l’image. Le parcours Safari/Finder et le démarrage propre Intel restent hors de cette preuve. |
-| Intel avec Homebrew, ou Homebrew x86_64 sous Rosetta | Sur un environnement jetable avec un préfixe Homebrew confirmé à `/usr/local`, essayer **Cask puis PKG**. Attendre un refus du garde et un Cask préservé. Dans un état jetable initialement compatible, essayer **PKG puis Cask**, sans forçage, avec reçu et trois fichiers du PKG vérifiés avant et après. | Si Homebrew requiert un préfixe inscriptible par un autre compte, cette réserve précède la collision. Si l’installation de Homebrew elle-même modifie le préfixe, relever son effet séparément. N’attribuer une collision au fichier que si le journal le montre. Sans préfixe Intel/Rosetta approprié, le scénario reste ouvert. |
-| Invité macOS ARM64 et Rosetta | Dans une branche jetable de la VM, relever `arch -x86_64 /usr/bin/true`. Si nécessaire, tenter `softwareupdate --install-rosetta` **dans l’invité seulement**, puis rejouer le témoin. En cas de succès, exécuter `arch -x86_64 /usr/sbin/sysctl -in sysctl.proc_translated` (attendu `1`) et `arch -x86_64 /usr/local/bin/clisati --version` pendant que le PKG est installé. | Le lancement traduit vérifie la tranche x86_64 dans cet invité. L’installation se déroule toujours sur un système ARM64. Si le témoin échoue, relever le diagnostic et laisser Rosetta ouverte. Le témoin échoue actuellement sur l’hôte et ne préjuge pas de l’invité. |
+| Runner GitHub hébergé `macos-15-intel`, job jetable dédié | Le job a vérifié la provenance du PKG d’origine et validé Installer, le reçu, le lancement natif, le retrait et le détachement d’une image APFS privée à propriété active. [Job Intel](https://github.com/benabot/clisati/actions/runs/49614855051/job/152793847968). | Un ancien essai sur la racine du runner a rencontré `/usr/local/bin` en `0775`. Le cycle réussi cible exclusivement l’image. Le parcours Safari/Finder et le démarrage propre Intel restent hors de cette preuve. [Qualification APFS historique](RELEASE.md#p53b4-cloture-apfs). |
+| Intel avec Homebrew, ou Homebrew x86_64 sous Rosetta | Sur un environnement jetable avec un préfixe Homebrew confirmé à `/usr/local`, essayer **Cask puis PKG**. Attendre un refus du garde et un Cask préservé. Dans un état jetable initialement compatible, essayer **PKG puis Cask**, sans forçage, avec reçu et trois fichiers du PKG vérifiés avant et après. | Si Homebrew requiert un préfixe inscriptible par un autre compte, cette réserve précède la collision. Si l’installation de Homebrew elle-même modifie le préfixe, relever son effet séparément. N’attribuer une collision au fichier que si le journal le montre. La coexistence dans ce préfixe partagé n’a pas été qualifiée. |
+| Invité macOS ARM64 et Rosetta | Dans une branche jetable de la VM, relever `arch -x86_64 /usr/bin/true`. Si nécessaire, tenter `softwareupdate --install-rosetta` **dans l’invité seulement**, puis rejouer le témoin. En cas de succès, exécuter `arch -x86_64 /usr/sbin/sysctl -in sysctl.proc_translated` (attendu `1`) et `arch -x86_64 /usr/local/bin/clisati --version` pendant que le PKG est installé. | Le lancement traduit vérifierait la tranche x86_64 dans cet invité. Le témoin a échoué avant activation dans la VM. L’exécution de Clisati sous Rosetta n’a pas été qualifiée. |
 | Invité Ventura 13 ARM64 distinct | Choisir un IPSW Apple Ventura compatible M2, démarrer et relever le `13.x` et le build exacts. Effectuer l’admission Gatekeeper, l’installation du même RC2, le contrôle du reçu, le lancement, la sauvegarde et le retrait ciblé. | `minos 13.0` est une indication du binaire. Un test prouve seulement le build Ventura essayé et son architecture. Le Cask et les garanties de support de Homebrew sont hors de ce contrôle du PKG. Pour Ventura Intel natif, utiliser un Mac Intel ou un invité Intel dédié réellement démarré sous Ventura. |
 
 [Restauration Apple Ventura 13.0 (22A380)](https://updates.cdn-apple.com/2022FallFCS/fullrestores/012-92188/2C38BCD1-2BFF-4A10-B358-94E8E28BE805/UniversalMac_13.0_22A380_Restore.ipsw)
@@ -343,8 +351,8 @@ hôte restent à vérifier.
 [Niveaux de support Homebrew](https://docs.brew.sh/Support-Tiers).
 
 Le fichier `Distribution` du RC2 autorise les deux architectures et
-ne déclare aucun domaine d’installation. L’admissibilité du volume
-APFS et ses permissions restent à confirmer par Installer sur le runner.
+ne déclare aucun domaine d’installation. Installer a proposé le volume
+APFS privé du runner et a accepté l’installation sur ce volume.
 Le [job Release Intel](https://github.com/benabot/clisati/actions/runs/49511843367/job/152432410979)
 a déjà qualifié le paquet et le binaire extrait sous macOS 15.
 
@@ -353,15 +361,14 @@ complément final reprend le même confinement avec le seul PKG signé
 RC2. Le transfert du ZIP et la vérification d’attestation ont réussi
 localement. Le [cycle Intel 49609962281](RELEASE.md#p5-rc2-intel-49609962281)
 a validé l’artefact, l’installation, le reçu, le lancement et le retrait.
-Le job reste en échec au détachement APFS. Le succès du nettoyage
-reste à établir sur le SHA correctif. Pour P5,
-faire accepter explicitement les réserves de démarrage propre et
-coexistence Intel, de Rosetta et de Ventura. Le plancher `minos 13.0`
-reste une métadonnée tant qu’Installer et le binaire n’ont pas été
-exercés sur Ventura. Aucune campagne supplémentaire n’est engagée pour
-cette décision de périmètre.
+Le seul échec de ce run a été le détachement APFS. La première
+tentative du run `49614855051` sur le SHA correctif intégré à `dev`
+a validé le cycle complet et le nettoyage du disque privé sous
+macOS 15.8.3 (24H241) Intel. `minos 13.0` reste une métadonnée
+Mach-O. Installer et le binaire n’ont pas été exercés sous Ventura.
+[Preuves de clôture](RELEASE.md#cloture-p5).
 
-## Conclusion à consigner
+## Conclusion du 16 décembre 2026
 
 Pour chaque scénario, relever date, opérateur, version UTM ou image de
 runner, version et build macOS, architecture native ou traduite, volume,
@@ -375,8 +382,9 @@ graphique du mainteneur sont acquis. Le titre natif `Clisati` figure
 dans la Distribution d’une fixture stable non signée, avec garde et
 payload vérifiés. Le rendu du titre et le résumé d’Installer seront
 contrôlés sur le véritable paquet stable avant publication. Le
-complément Intel sur le RC2 attend le succès du nettoyage APFS avant
-l’acceptation P5 et P6.1.
+complément Intel sur le RC2 est validé, nettoyage APFS compris.
+Les réserves acceptées clôturent la recette RC2 pour P5 et permettent
+de passer à P6.1.
 L’[assemblage](../.github/scripts/release_ci.py) inclut désormais le PKG
 stable dans les huit fichiers publics et le manifeste.
 [Décision de distribution](DECISIONS.md#decision-p5-pkg-stable) ·

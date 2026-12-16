@@ -1620,3 +1620,39 @@ de figer le périmètre supporté. Conserver les preuves APFS historiques
 et les qualifications publiques Homebrew déjà acquises.
 [Protocole Intel](RELEASE.md#p5-final-intel) ·
 [Contrôle de publication stable](RELEASE.md#verification-pkg-stable).
+
+<a id="decision-cloture-p5"></a>
+
+## 2026-12-16 — Clôture définitive de P5
+
+Le mainteneur clôt P5 sur
+`cd90738e4b583caff3bf1a001c55953f9a5ac36a`, intégré dans `dev`.
+Les 16 jobs attendus ont réussi sur ce SHA. Le Snapshot #49,
+tentative 3, est validé et son attestation GitHub 82098405 couvre
+les quatre archives. Le mainteneur confirme le retrait de la règle
+temporaire du tag `v1.0.0-rc.2` dans `apple-signing`.
+[Preuves de clôture](RELEASE.md#cloture-p5).
+
+Le mainteneur accepte explicitement les réserves macOS suivantes pour
+la clôture de la recette RC2.
+
+- **Intel.** Le véritable PKG a passé le cycle natif sur APFS isolé,
+  nettoyage compris. Le parcours de téléchargement via Safari,
+  d’ouverture depuis Finder et d’installation sur un volume de
+  démarrage Intel propre n’a pas été exercé. La coexistence avec Homebrew
+  dans le préfixe partagé `/usr/local` n’a pas été qualifiée sur Intel
+  ni sous Rosetta.
+- **Rosetta.** Le témoin x86_64 a échoué avant activation dans la VM.
+  Le lancement traduit de Clisati n’a pas été qualifié.
+- **Ventura.** Les deux tranches déclarent `minos 13.0`. L’admission
+  Installer et le lancement sous macOS 13 n’ont pas été exercés.
+
+La recette sur le démarrage propre ARM64, les résultats publics Homebrew
+sur quatre cibles et les 27/27 scénarios APFS historiques sur chaque
+architecture restent les preuves acquises. P6.1 utilise la RC2 qualifiée.
+En P6.6, vérifier le véritable PKG stable issu de l’invocation attestée,
+son installation dans la VM et l’inventaire des huit fichiers avant
+l’approbation de publication.
+[Recette PKG](RECETTE-PKG.md) ·
+[Démonstrations P6.1](../TODO.md#p61-demonstrations) ·
+[Contrôle de publication stable](RELEASE.md#verification-pkg-stable).

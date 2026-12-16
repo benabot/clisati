@@ -25,9 +25,17 @@ lancement dans Terminal.app.
 [Résultats et limites](docs/RELEASE.md#qualification-publique-rc2) ·
 [Suites](TODO.md#p51-premiere-candidate).
 
-## Dernier lot P5 — PKG stable et complément Intel
+## P5 — Clôture définitive le 16 décembre 2026
 
-Sur `codex/p5-finalisation-pkg`, le XML généré reçoit le titre
+P5 est clôturée sur le SHA technique
+`cd90738e4b583caff3bf1a001c55953f9a5ac36a`, intégré dans `dev`.
+Les 16 jobs attendus ont réussi sur ce SHA. Le Snapshot #49 de `dev`,
+tentative 3, a attesté ses quatre archives. Le mainteneur a confirmé
+le retrait de la règle temporaire RC2 de l’environnement `apple-signing`.
+[Runs de clôture](docs/RELEASE.md#cloture-p5) ·
+[Attestation 82098405](https://github.com/benabot/clisati/attestations/82098405).
+
+Le XML généré reçoit le titre
 `Clisati` pour les stables et les jobs natifs le contrôlent. Une fixture
 non signée a conservé le garde, le BOM et les fichiers attendus.
 Le lot stable comprend huit fichiers publics et les attestations
@@ -43,13 +51,19 @@ job est le détachement, avec `Resource busy`. Le correctif prolonge la
 reprise du détachement normal et conserve les contrôles d’identité.
 Le nettoyage a réussi sur une image APFS jetable réellement occupée
 sur le Mac ARM64 sans privilèges. Les 97 tests Python ont réussi.
-Le nouveau SHA doit passer Installation qualification, CI et Snapshot.
-[Preuves Intel et reprise](docs/RELEASE.md#p5-rc2-intel-49609962281).
+Sur le SHA intégré, le run `49614855051` a confirmé le cycle complet et
+le détachement APFS, avec volume de démarrage préservé.
+[Preuves Intel](docs/RELEASE.md#p5-rc2-intel-49609962281).
 
-Les limites Rosetta et Ventura sont consignées en vue de l’acceptation
-du périmètre P5. Après la qualification du SHA exact, son intégration
-protégée et la décision du mainteneur, la suite prévue est P6.1.
-La vérification des octets de `v1.0.0` intervient à son propre run en P6.6.
+Le mainteneur a explicitement accepté les limites de couverture du
+démarrage propre sur Intel, de la coexistence Homebrew au préfixe
+Intel ou Rosetta, de l’exécution traduite et de macOS Ventura.
+[Décision de clôture](docs/DECISIONS.md#decision-cloture-p5).
+
+La suite est [P6.1](TODO.md#p61-demonstrations), sur la RC2 qualifiée.
+La vérification des octets du véritable PKG `v1.0.0` et de son installation
+dans la VM reste un préalable à l’approbation de publication en P6.6.
+[Procédure d’approbation](docs/RELEASE.md#verification-pkg-stable).
 
 ## P3 — Clôture fonctionnelle
 
@@ -753,27 +767,29 @@ GitHub Releases est protégé séparément. Il contrôle l’accord pour le
 tag, le SHA et le canal, la provenance du lot et l’inventaire complet
 du brouillon avant publication.
 
-Le lot public préparé comprend quatre archives, deux `.deb` directs
-et `checksums.txt`. Le PKG est produit pour sa qualification distincte
-sur macOS propre. Les taps restent sur la procédure manuelle et Go
-utilise le module public. Les vérifications locales ont réussi avec les
+La candidate a publié quatre archives, deux `.deb` directs
+et `checksums.txt`, avec un PKG produit pour sa qualification distincte
+sur macOS propre. Les releases stables ajoutent le PKG à ces sept
+fichiers. Les taps restent sur la procédure manuelle et Go utilise le
+module public. Les vérifications locales initiales ont réussi avec les
 tags de fixture candidat et stable, 92 tests Python des scripts GitHub et
 15 tests Cask, des paquets de fixture et des doublures sans identités Apple.
 
 Le 14 décembre 2026, les neuf contrôles requis ont réussi sur
 `7eda496e7048b69b67373b7351ce736c38ced155` avant promotion dans `dev`.
 Snapshot 44 a réussi ses six jobs sur ce SHA. L’attestation des quatre
-archives a été vérifiée. Le [workflow privilégié](docs/RELEASE.md#release-pipeline)
-reste à exercer sur un tag autorisé.
+archives a été vérifiée. Le workflow privilégié a ensuite réussi sur
+le tag RC2 autorisé.
 [Preuves ordinaires](docs/FINAL_DIFFERENTIAL_AUDIT.md#preuves).
 
 L’[audit différentiel final](docs/FINAL_DIFFERENTIAL_AUDIT.md) conclut
-**NO GO avant tag** sur ce SHA. Le [lot local de remédiation](docs/FINAL_AUDIT_REMEDIATION.md)
-corrige FD-01 à FD-04. Effectuer la revue indépendante ciblée puis
-vérifier les neuf contrôles GitHub, le Snapshot attesté et les exports
-de sources sur le SHA retenu avant l’acceptation du mainteneur.
-La qualification du PKG candidat et l’adaptation de l’inventaire public
-restent nécessaires pour distribuer le PKG avec `v1.0.0`.
+**NO GO avant tag** sur `7eda496`. Le lot de remédiation FD-01 à FD-04
+a été intégré sur le SHA de la candidate `6139de0`. La recette du PKG
+candidat et l’adaptation de l’inventaire stable figurent dans la
+clôture du 16 décembre.
+[Remédiation](docs/FINAL_AUDIT_REMEDIATION.md) ·
+[Qualification de la RC2](docs/RELEASE.md#qualification-publique-rc2) ·
+[Clôture P5](docs/RELEASE.md#cloture-p5).
 
 ## Historique des jalons P0 à P2
 

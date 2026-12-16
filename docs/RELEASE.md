@@ -2995,16 +2995,16 @@ et publie une GitHub Release stable marquée **Latest**.
 
 ### Dernier lot P5 et complément Installer Intel
 
-Le mainteneur réserve la branche `codex/p5-finalisation-pkg` au lot.
+Le mainteneur a réservé la branche `codex/p5-finalisation-pkg` au lot.
 Le job `pkg_rc2_intel` est unique et sans matrice. Il exige le dépôt
 officiel, le push non forcé du SHA autorisé, la tentative 1 et un
 runner GitHub hébergé macOS 15 Intel natif. Il utilise le
 [ZIP Release RC2 d’origine](https://github.com/benabot/clisati/actions/runs/49511843367/artifacts/16866060755),
 dont GitHub donne l’expiration au **22 décembre 2026 à 09:58 UTC**.
-Le ZIP, le PKG, l’attestation de la tentative 1, la signature Installer,
-le ticket et Gatekeeper sont contrôlés avant l’installation.
-Les opérations privilégiées se limitent à l’image APFS privée.
-Si Installer ne propose pas cette image, arrêter et consigner le motif.
+Le job vérifie le ZIP, le PKG, l’attestation de la tentative 1, la
+signature Installer, le ticket et Gatekeeper avant l’installation.
+Les opérations privilégiées se limitent à l’image APFS privée. Le job
+s’arrête si Installer ne propose pas cette image.
 
 <a id="p5-rc2-intel-49609962281"></a>
 
@@ -3049,51 +3049,50 @@ réussi. Les 97 tests Python passent, dont les cas de persistance du
 blocage ou du montage, de changement d’identité et d’erreur de
 détachement hors occupation.
 
-Relancer les trois workflows par un push du nouveau SHA correctif
-sur la même branche. Mettre à jour `P53_QUALIFICATION_SHA` avant le push.
-Le job Intel exige la première tentative de ce nouveau push.
+Le 15 décembre, la première tentative du correctif
+`cd90738e4b583caff3bf1a001c55953f9a5ac36a` a réussi sur Intel sous
+macOS 15.8.3 (24H241). Le journal confirme le reçu `1.0.2`, l’exécution
+native x86_64 du véritable RC2 à `6139de0`, le retrait du payload et
+du reçu, puis `OK detached and removed the private APFS image`.
+Le contrôle final confirme l’absence de payload et de reçu sur le
+volume de démarrage. Les variables de qualification temporaires
+`P53_QUALIFICATION_SHA` et `P53_QUALIFICATION_CAMPAIGN` étaient
+absentes lors du relevé de clôture.
+[Job Intel du correctif](https://github.com/benabot/clisati/actions/runs/49614855051/job/152793847968).
 
-Après indexation et commit par le mainteneur, depuis cette branche :
+<a id="cloture-p5"></a>
 
-```bash
-gh api repos/benabot/clisati/actions/artifacts/16866060755 \
-  --jq '{id, expired, expires_at, digest}'
-```
+### Clôture définitive de P5, le 16 décembre 2026
 
-Le push se fait après confirmation que l’artefact est disponible
-et ces variables libres pour le lot. Dans Bash :
+Les **16 jobs attendus** ont réussi sur
+`cd90738e4b583caff3bf1a001c55953f9a5ac36a`. Le mainteneur a validé
+l’intégration de ce SHA dans `dev` et son Snapshot attesté.
 
-```bash
-(
-  set -euo pipefail
-  test "$(git branch --show-current)" = codex/p5-finalisation-pkg
-  sha="$(git rev-parse HEAD)"
-  gh variable set P53_QUALIFICATION_CAMPAIGN --repo benabot/clisati --body pkg_rc2_intel
-  gh variable set P53_QUALIFICATION_SHA --repo benabot/clisati --body "$sha"
-  git push -u origin codex/p5-finalisation-pkg
-  gh run list --repo benabot/clisati --branch codex/p5-finalisation-pkg --commit "$sha"
-)
-```
+| Ref | Run | Tentative validée | Jobs attendus et réussis |
+| --- | --- | --- | --- |
+| `codex/p5-finalisation-pkg` | [CI #45](https://github.com/benabot/clisati/actions/runs/49614855044/attempts/1) | 1 | 4 |
+| `codex/p5-finalisation-pkg` | [Snapshot #48](https://github.com/benabot/clisati/actions/runs/49614855107/attempts/1) | 1 | 5 |
+| `codex/p5-finalisation-pkg` | [Installation qualification #16](https://github.com/benabot/clisati/actions/runs/49614855051/attempts/1) | 1 | 1 |
+| `dev` | [Snapshot #49](https://github.com/benabot/clisati/actions/runs/49616888447/attempts/3) | 3 | 6 |
 
-Suivre ensuite le run
-`Installation qualification` correspondant au SHA via
-`gh run watch RUN_ID --exit-status` et
-`gh run view RUN_ID --log`. Vérifier dans le journal le reçu
-`1.0.2`, le binaire Intel, le retrait, l’inventaire vide et le
-détachement de l’image, puis retirer les deux autorisations temporaires :
+L’attestation 82098405 identifie `snapshot.yml@refs/heads/dev`,
+ce SHA, la tentative 3 et ses quatre archives Darwin et Linux
+ARM64 et AMD64. Apple snapshot qualification a été ignoré sur
+`dev`, conformément à la politique en vigueur.
+[Attestation 82098405](https://github.com/benabot/clisati/attestations/82098405) ·
+[Apple snapshot qualification](https://github.com/benabot/clisati/actions/runs/49616888258).
 
-```bash
-gh variable delete P53_QUALIFICATION_SHA --repo benabot/clisati
-gh variable delete P53_QUALIFICATION_CAMPAIGN --repo benabot/clisati
-```
+Le mainteneur a confirmé le retrait de la règle temporaire du tag
+`v1.0.0-rc.2` dans `apple-signing`. Le relevé par l’API GitHub du
+16 décembre ne retourne que la règle permanente de branche `dev`.
+Le mainteneur accepte explicitement les réserves macOS documentées.
+[Décision de clôture](DECISIONS.md#decision-cloture-p5) ·
+[Limites de la recette](RECETTE-PKG.md#compléments-intel-rosetta-et-macos-13).
 
-Si le ZIP expire, soumettre au mainteneur le transfert autorisé de sa
-copie originale, au même SHA-256, avant un nouveau déclenchement.
-Une fois le job et les neuf checks obligatoires réussis sur le SHA
-exact, appliquer [l’intégration protégée](../AGENTS.md#integration-protegee)
-et vérifier le Snapshot attesté de `dev`. L’acceptation des
-[réserves de couverture](RECETTE-PKG.md#compléments-intel-rosetta-et-macos-13)
-clôt P5 et permet de passer à P6.1.
+P6.1 démarre sur la RC2 qualifiée. En P6.6, l’approbation du lot stable
+reste conditionnée à la vérification des octets de son véritable PKG.
+[Démonstrations P6.1](../TODO.md#p61-demonstrations) ·
+[Vérification du PKG stable](#verification-pkg-stable).
 
 <a id="verification-pkg-stable"></a>
 
@@ -3223,14 +3222,14 @@ du run Release (12/12 jobs).
 | Paquets Debian directs | Cycle natif sur Ubuntu 24.04 dans le run pour ARM64 et AMD64. Installation, réinstallation et retrait APT du fichier public sur Debian 13.8 ARM64, avec séance hors ligne et progression synthétique préservée. La version Debian est `1.0.0~rc.2`. |
 | Go et sources | `go install github.com/benabot/clisati/cmd/clisati@v1.0.0-rc.2` depuis le proxy et les sommes Go publics sur macOS et Debian ARM64, avec Go 1.27.5. Métadonnées du module, origine du tag au SHA attendu et recette hors ligne vérifiées. `--version` affiche `v1.0.0-rc.2 (SHA unknown)`. Build du checkout du tag et recette hors ligne réussis sur macOS ARM64. |
 | Tap candidat | Cask publié sur autorisation distincte. Les quatre téléchargements et les cycles natifs du tap public sont qualifiés sur macOS et Linux, ARM64 et AMD64. La mise à niveau reste à vérifier lors de la prochaine publication du canal. [Détail des preuves](#publication-homebrew-rc2). |
-| PKG macOS | Attestation, signature, notarisation et ticket vérifiés. Sous macOS 27.3 ARM64 dans UTM, installation CLI sur démarrage propre, reçu `1.0.2`, réinstallation, lancement, coexistence, collisions et retraits préservant les données validés. Installation graphique et lancement dans Terminal.app confirmés par le mainteneur. [Preuves et limites pour v1.0.0](RECETTE-PKG.md#resultats-utm-rc2). |
+| PKG macOS | Attestation, signature, notarisation et ticket vérifiés. Sous macOS 27.3 ARM64 dans UTM, installation CLI sur démarrage propre, reçu `1.0.2`, réinstallation, lancement, coexistence, collisions et retraits préservant les données validés. Installation graphique et lancement dans Terminal.app confirmés par le mainteneur. Cycle natif Intel validé sur APFS isolé. [Résultats UTM](RECETTE-PKG.md#resultats-utm-rc2) · [Preuves Intel](#p5-rc2-intel-49609962281). |
 
 Le relevé des environnements GitHub confirme l’absence des secrets
 temporaires, des variables d’activation et des déploiements en attente.
-La règle de tag temporaire `v1.0.0-rc.2` reste présente dans
-`apple-signing`. Le mainteneur doit retirer cette règle et conserver
-la politique permanente de `dev`. La signature des snapshots reste
-inactive selon [FD-05](FINAL_AUDIT_REMEDIATION.md).
+Le retrait de la règle temporaire du tag dans `apple-signing` est
+confirmé à la clôture du 16 décembre. La signature des snapshots reste
+inactive selon FD-05.
+[Clôture P5](#cloture-p5) · [Remédiation](FINAL_AUDIT_REMEDIATION.md).
 
 <a id="publication-homebrew-rc2"></a>
 
