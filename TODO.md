@@ -1,7 +1,8 @@
 # Backlog — Clisati V2
 
 **Mis à jour le 16 décembre 2026.** P5 est définitivement clôturée sur
-`dev` à `cd90738`. La prochaine étape est [P6.1](#p61-demonstrations).
+`dev` à `cd90738`. Les livrables [P6.1](#p61-demonstrations) et
+[P6.2](#p62-readme) sont prêts localement pour la revue du mainteneur.
 [Preuves de clôture](docs/RELEASE.md#cloture-p5).
 
 P3 est clôturée à `93e5760`. P4.1 a été
@@ -1002,36 +1003,26 @@ les installateurs et binaires validés en P5. Utiliser les adresses GitHub,
 sans achat ni réservation de nom de domaine.
 [Répartition des canaux](docs/DECISIONS.md#presence-publique-clisati).
 
-- [ ] <a id="p61-demonstrations"></a> **P6.1 — Démonstrations CleanShot X et GIF.**
-  Prochaine étape. Préparer trois parcours sur `v1.0.0-rc.2` au SHA
-  `6139de00920f6e5a03ba39ddb8b5d50b281993c3`, avec des données de démo. Capturer
-  une séance générale pour le GIF principal du README, puis la capture
-  réelle d’un raccourci et un entraînement avec réponse, explication et
-  progression pour le Wiki. Montrer la fenêtre du terminal et les
-  touches utiles. Viser 900 à 1 100 px de large, 12 à 15 images/s et 8 à
-  20 s, avec un GIF principal sous les 5 Mo environ. Vérifier contraste,
-  lisibilité et chargement sur GitHub desktop et mobile.
-- [ ] **P6.2 — README bilingue.** Préparer `README.md` en anglais et `README.fr.md`
-  en français, avec navigation explicite entre les langues en tête.
-  Compacter l’en-tête et éviter le doublon visuel du nom entre le titre
-  et la bannière tout en gardant un titre principal accessible. Conserver
-  les bannières et la palette Clisati. Déplacer les liens de recette
-  interne hors de la présentation principale. Reprendre le badge MIT lié
-  à `LICENSE` et la section Licence ou License avec les notices dans chacun
-  des deux README. Intégrer les démonstrations réelles de P6.1. Associer le slogan
-  **Make your terminal second nature.** au
-  positionnement **Learn the terminal by doing.** Prendre Gum, zoxide et bat
-  comme références de démonstration, de concision et de structure, avec
-  les éléments graphiques du projet. Présenter les fonctionnalités vérifiées,
-  l'installation validée, une première séance, les trois familles pédagogiques,
-  le fonctionnement hors ligne et la capture réelle. Actualiser les exemples
-  issus du checkout, les libellés des menus et les liens de validation selon
-  la version distribuée. Ajouter les sections **Requirements** et
-  **Prérequis** à partir de la qualification [P5.1.1](#p511-shell-independence).
-  Renvoyer vers le Wiki,
-  les releases, la licence et la contribution pour les détails.
-- [ ] **P6.3 — Wiki EN/FR.** Commencer par quelques pages utiles avec
-  navigation entre langues. Couvrir installation, premiers pas, parcours,
+- [x] <a id="p61-demonstrations"></a> **P6.1 — Démonstrations CleanShot X et GIF.**
+  Trois parcours réels sur la RC2, cinq PNG extraits et deux PNG fournis.
+  Les originaux sont conservés. Le parcours de progression dispose d’une
+  version de 27,93 s. La [fiche médias](docs/DEMONSTRATIONS.md) consigne les
+  sources, les poids et les écarts aux cibles de 900 à 1 100 px, 12 à 15 i/s,
+  8 à 20 s et environ 5 Mo pour le GIF principal.
+- [x] <a id="p62-readme"></a> **P6.2 — README bilingue.**
+  [Anglais](README.md) et [français](README.fr.md) avec navigation en tête,
+  bannières existantes, titre accessible, slogan et positionnement de la
+  marque, badge MIT et notices. Les prérequis, installations RC2, canaux
+  stables prévus, trois familles, première séance et fonctionnement hors
+  ligne sont documentés. Le GIF principal s’ouvre à la demande. Le Wiki
+  est annoncé et la fiche médias prépare son intégration à P6.3 et P6.5.
+- [ ] **Revue et validation GitHub de P6.1/P6.2.** Relire le lot local.
+  Appliquer la [procédure d’intégration protégée](AGENTS.md#integration-protegee).
+  Sur la branche temporaire publiée, vérifier les deux README sur GitHub
+  desktop et mobile, notamment contraste clair/sombre, lisibilité et
+  chargement des médias, navigation EN/FR et liens.
+- [ ] <a id="p63-wiki"></a> **P6.3 — Wiki EN/FR.** Commencer par quelques
+  pages utiles avec navigation entre langues. Couvrir installation, premiers pas, parcours,
   modes Apprendre et Réviser, types d'exercices, raccourcis, commandes CLI,
   préférences et langue, progression et statistiques, dépannage, FAQ et
   contribution. Détailler la compatibilité observée et les limites de

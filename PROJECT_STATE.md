@@ -1,5 +1,41 @@
 # État du projet — Clisati
 
+## P6.1 et P6.2 — Lot local du 16 décembre 2026
+
+Le lot réunit les README [anglais](README.md) et [français](README.fr.md),
+les démonstrations de la véritable RC2 et la
+[fiche de réutilisation des médias](docs/DEMONSTRATIONS.md). Le mainteneur
+a validé visuellement les trois GIF originaux. Les cinq PNG extraits
+préservent les pixels des images sources et les deux PNG fournis ont
+été copiés à l’identique. La version courte du parcours de progression
+dure 27,93 s, contre 54,53 s pour l’original préservé. Ses 290 images
+décodées sont identiques à celles du GIF source.
+
+Les README présentent l’installation RC2, les canaux stables prévus,
+les prérequis et le corpus dans les deux langues. Les bannières reprises
+dans les deux fichiers sont identiques aux originaux. Le GIF principal
+s’ouvre dans un volet après une capture fixe. Le Wiki et GitHub Pages
+pourront reprendre les médias depuis le SHA qui contient ce lot. Le lien
+vers le Wiki pointe provisoirement vers son entrée de suivi, car l’URL
+GitHub redirige encore vers le dépôt.
+
+Les liens, les ancres, la syntaxe des commandes et les titres des 13
+chapitres concordent dans les deux langues. Le manifeste public RC2 et
+les quatre sommes du Cask correspondent à l’inventaire GitHub. L’extraction
+et le lancement de l’archive macOS ARM64, `go install`, la compilation du
+tag et les commandes de démarrage textuel avec données isolées ont été
+rejoués localement. Les recettes APT, Homebrew et PKG restent celles de
+[la qualification P5](docs/RELEASE.md#qualification-publique-rc2).
+Les huit aperçus Chrome locaux (EN/FR, clair/sombre et deux largeurs)
+ont vérifié le titre accessible, le changement de bannière, l’affichage
+des images et l’ouverture du volet au clavier. Le texte des démonstrations
+peut nécessiter l’ouverture du média à taille native sur petit écran.
+
+La prochaine étape est la [revue du lot](TODO.md#p62-readme) par le
+mainteneur, puis la vérification du rendu GitHub sur ordinateur et sur
+mobile depuis une branche temporaire publiée. Le lot suit la
+[procédure d’intégration protégée](AGENTS.md#integration-protegee).
+
 ## Distribution de v1.0.0-rc.2 — 15 décembre 2026
 
 La première candidate publiée est `v1.0.0-rc.2`, au SHA
@@ -60,7 +96,8 @@ démarrage propre sur Intel, de la coexistence Homebrew au préfixe
 Intel ou Rosetta, de l’exécution traduite et de macOS Ventura.
 [Décision de clôture](docs/DECISIONS.md#decision-cloture-p5).
 
-La suite est [P6.1](TODO.md#p61-demonstrations), sur la RC2 qualifiée.
+Les [démonstrations P6.1](TODO.md#p61-demonstrations) utilisent la RC2
+qualifiée.
 La vérification des octets du véritable PKG `v1.0.0` et de son installation
 dans la VM reste un préalable à l’approbation de publication en P6.6.
 [Procédure d’approbation](docs/RELEASE.md#verification-pkg-stable).

@@ -115,6 +115,13 @@ slogan. P4.3.4 a vérifié ce balisage et les deux fichiers. Le mainteneur a
 validé le rendu clair sur GitHub. La confirmation visuelle humaine du rendu
 sombre reste ouverte. [Suivi de la publication](DECISIONS.md#publication-p433).
 
+Le lot P6.2 réemploie ces deux SVG à l’identique dans les README anglais
+et français. L’image porte le titre principal de chaque document, avec le
+nom et le slogan en alternative textuelle. Le rendu de cette présentation
+reste à vérifier sur GitHub après publication de la branche temporaire.
+Les démonstrations et leurs règles de réutilisation sont décrites dans
+la [fiche médias](DEMONSTRATIONS.md).
+
 ## Recette physique
 
 Le mainteneur a accepté le rendu de P4.3.3 après la recette physique du
