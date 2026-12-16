@@ -218,7 +218,7 @@ The prebuilt app runs without Go, a specific shell, or the optional tools in the
 [Compatibility](docs/COMPATIBILITY.md) · [Media gallery](docs/DEMONSTRATIONS.md) ·
 [Roadmap](TODO.md#lancement-public-p3-p6) · [Releases](https://github.com/benabot/clisati/releases)
 
-The [bilingual Wiki](TODO.md#p63-wiki) is in preparation.
+The [bilingual Wiki](https://github.com/benabot/clisati/wiki/Home) is published.
 
 ## Contributing
 

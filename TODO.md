@@ -2,7 +2,8 @@
 
 **Mis à jour le 16 décembre 2026.** P5 est définitivement clôturée sur
 `dev` à `cd90738`. Les livrables [P6.1](#p61-demonstrations) et
-[P6.2](#p62-readme) sont prêts localement pour la revue du mainteneur.
+[P6.2](#p62-readme) sont intégrés dans `dev`. Le [Wiki P6.3](#p63-wiki)
+est publié. Le lot de clôture attend son intégration protégée.
 [Preuves de clôture](docs/RELEASE.md#cloture-p5).
 
 P3 est clôturée à `93e5760`. P4.1 a été
@@ -371,7 +372,7 @@ Améliorations non bloquantes issues de la recette P2.6 :
 ## Dépendances du lancement public
 
 Les objectifs sont fixés par la [décision P3.0](docs/DECISIONS.md#p30-politique-linguistique-et-lancement),
-à partir de la [roadmap du 10 novembre](docs/CLI-DRILL_ROADMAP_LANCEMENT_GITHUB.md).
+à partir du [cadrage historique du 10 novembre](docs/CLI-DRILL_ROADMAP_LANCEMENT_GITHUB.md).
 Le tableau reprend les dépendances du lancement, y compris les étapes
 de préparation déjà réalisées.
 
@@ -381,7 +382,7 @@ de préparation déjà réalisées.
 | Avant la candidate | P5.4, l’optimisation CI et la chaîne de release sont intégrées dans `dev`. La remédiation du [rapport différentiel](#audit-differentiel-final) est intégrée au SHA de la candidate. |
 | Version candidate | La [qualification de `v1.0.0-rc.2`](#p51-premiere-candidate) et l’acceptation des réserves macOS ont clôturé P5 le 16 décembre 2026. |
 | Lancement | Suivre P6.1 à P6.6 dans l’ordre. La release publique bilingue exige traductions et recettes validées, binaires et installateurs vérifiés, validation de [P5.1.1](#p511-shell-independence), README fidèle, Pages et Wiki EN/FR, licence et contribution. Les annonces suivent un essai complet de découverte, d’installation et de première séance. La [publication de `v1.0.0`](#p66-publication-officielle) et la communication requièrent une autorisation explicite. |
-| Après `v1.0.0` | Réaliser la [vitrine complémentaire P7](#p7-vitrine-clisati). |
+| Après `v1.0.0` | Créer la [fiche projet P7 sur beabot.fr](#p7-fiche-projet-clisati). |
 
 Le choix entre bêta technique et sortie publique unique reste ouvert.
 Une bêta apporte des retours plus tôt sur les plateformes et l'installation,
@@ -1001,7 +1002,7 @@ contributions. Intégrer l’identité Clisati dans les README, le Wiki,
 GitHub Pages et les démonstrations CleanShot X. GitHub Releases distribue
 les installateurs et binaires validés en P5. Utiliser les adresses GitHub,
 sans achat ni réservation de nom de domaine.
-[Répartition des canaux](docs/DECISIONS.md#presence-publique-clisati).
+[Décision sur le site officiel et le portfolio](docs/DECISIONS.md#decision-site-officiel-portfolio-clisati).
 
 - [x] <a id="p61-demonstrations"></a> **P6.1 — Démonstrations CleanShot X et GIF.**
   Trois parcours réels sur la RC2, cinq PNG extraits et deux PNG fournis.
@@ -1014,22 +1015,35 @@ sans achat ni réservation de nom de domaine.
   bannières existantes, titre accessible, slogan et positionnement de la
   marque, badge MIT et notices. Les prérequis, installations RC2, canaux
   stables prévus, trois familles, première séance et fonctionnement hors
-  ligne sont documentés. Le GIF principal s’ouvre à la demande. Le Wiki
-  est annoncé et la fiche médias prépare son intégration à P6.3 et P6.5.
-- [ ] **Revue et validation GitHub de P6.1/P6.2.** Relire le lot local.
-  Appliquer la [procédure d’intégration protégée](AGENTS.md#integration-protegee).
-  Sur la branche temporaire publiée, vérifier les deux README sur GitHub
-  desktop et mobile, notamment contraste clair/sombre, lisibilité et
-  chargement des médias, navigation EN/FR et liens.
-- [ ] <a id="p63-wiki"></a> **P6.3 — Wiki EN/FR.** Commencer par quelques
-  pages utiles avec navigation entre langues. Couvrir installation, premiers pas, parcours,
-  modes Apprendre et Réviser, types d'exercices, raccourcis, commandes CLI,
-  préférences et langue, progression et statistiques, dépannage, FAQ et
-  contribution. Détailler la compatibilité observée et les limites de
-  [P5.1.1](#p511-shell-independence). Lier les spécifications internes depuis le guide. À chaque
-  release, relire les deux langues et les README sur le candidat, épingler
-  les médias au tag ou commit correspondant, publier les mises à jour dans
-  le dépôt Wiki distinct et vérifier les liens sur GitHub.
+  ligne sont documentés. La révision finale centre l’en-tête et ses
+  accès directs, affiche le GIF principal en ouverture et limite le QCM
+  à 640 px, avec un accès à sa taille d’origine. La fiche médias prépare
+  P6.3 et P6.5.
+- [x] **Intégration de P6.1/P6.2.** Neuf checks réussis sur la branche
+  temporaire et [Snapshot #55](https://github.com/benabot/clisati/actions/runs/49875740219)
+  réussi sur `dev` sur le même SHA `ec74ba48b5cb5bd99b607452a622bb556a6cfc38`.
+  Les six jobs du Snapshot comprennent l’attestation.
+- [x] **Contrôle du rendu GitHub de P6.1/P6.2.** Les deux README
+  publiés ont été vérifiés dans Chrome en clair et sombre et aux largeurs
+  émulées de 390 et 1 280 px. Les contrôles et les limites figurent dans
+  [l’état du projet](PROJECT_STATE.md#p61-et-p62--médias-rc2-et-révision-éditoriale-des-readme).
+- [x] <a id="p63-wiki"></a> **P6.3 — Préparation locale du Wiki EN/FR.**
+  Neuf pages par langue dans un dossier distinct, avec liens entre les
+  versions correspondantes. Les canaux publics de la RC2, les canaux
+  prévus pour la stable et les limites de qualification sont documentés.
+  Les médias sont épinglés au commit public qui les contient.
+- [x] **P6.3 — Revue et publication du Wiki.** Les 18 pages EN/FR
+  sont publiées sur `master` du dépôt Wiki au SHA
+  `c27b761b09d8519cfebc13215b889698b20626d3`. Le mainteneur a examiné
+  le rendu et la navigation. Les deux README renvoient vers
+  [Home](https://github.com/benabot/clisati/wiki/Home) et
+  [Accueil](https://github.com/benabot/clisati/wiki/Accueil).
+  À chaque release, relire les deux langues et les README sur la candidate,
+  épingler les médias au commit qui les contient et vérifier les liens.
+- [ ] **Intégration du lot de clôture P6.1 à P6.3.** Obtenir les neuf
+  checks sur le SHA de la branche `docs/p63-wiki`, puis vérifier le
+  Snapshot attesté après le fast-forward dans `dev`.
+  [Procédure d’intégration protégée](AGENTS.md#integration-protegee).
 - [ ] **P6.4 — Présence GitHub et communauté.** Préparer About, Topics, Social
   Preview, badges vérifiables, licence et contribution. Utiliser GitHub
   Issues pour les anomalies et GitHub Discussions pour les échanges
@@ -1038,13 +1052,23 @@ sans achat ni réservation de nom de domaine.
   trafic GitHub et retours volontaires sur l’installation, les séances
   terminées et le retour à l’usage. Les étoiles restent un indicateur
   secondaire de visibilité. Le produit reste sans télémétrie.
-- [ ] **P6.5 — GitHub Pages.** Préparer le support promotionnel web
-  principal de Clisati, bilingue, accessible et écoconçu. Intégrer l’identité
-  visuelle, la présentation détaillée du logiciel et de ses fonctionnalités,
-  les démonstrations, les chapitres et la philosophie pédagogiques,
-  l’installation multiplateforme et la feuille de route. Lier le Wiki
-  de référence, les Releases et les contributions. Vérifier la navigation
-  EN/FR et les liens sur la version distribuée.
+- [ ] <a id="p65-site-officiel"></a> **P6.5 — Site officiel bilingue Clisati.**
+  Commencer le développement à l’ouverture de P6.5. Utiliser Nuxt 4,
+  TypeScript et du CSS natif pour générer un site statique, hébergé sur
+  GitHub Pages et déployé via GitHub Actions, sans backend ni télémétrie.
+  Réutiliser les [logos](docs/BRAND.md#choisir-une-ressource), les GIF et
+  les [captures existantes](docs/DEMONSTRATIONS.md).
+  Présenter le logiciel, ses fonctionnalités, les démonstrations, les
+  chapitres, l’approche pédagogique, les options d’installation et la
+  feuille de route. Renvoyer vers GitHub Releases pour les téléchargements,
+  vers le Wiki EN/FR pour la documentation de référence sans la dupliquer,
+  et vers le dépôt pour les contributions.
+  Prévoir une navigation EN/FR, des thèmes clair et sombre, et appliquer
+  les objectifs d’accessibilité et d’écoconception. Vérifier la navigation
+  entre les langues, les deux thèmes et les liens sur le site déployé.
+  À l’ouverture du jalon, consulter le
+  [benchmark et les propositions de conception](docs/P65_LANDING_PAGE_BENCHMARK.md)
+  pour valider la direction artistique et la hiérarchie du contenu.
 
 <a id="p66-publication-officielle"></a>
 
@@ -1093,20 +1117,14 @@ et automatisation des captures.
 Les réexaminer selon les besoins observés. Les paquets `.deb` finaux
 relèvent de la [qualification de la candidate](#p51-premiere-candidate).
 
-<a id="p7-vitrine-clisati"></a>
+<a id="p7-fiche-projet-clisati"></a>
 
-## P7 — Site vitrine complémentaire après v1.0.0
+## P7 — Fiche projet Clisati sur beabot.fr
 
-- [ ] Après publication de `v1.0.0`, réaliser une vitrine statique en
-  anglais uniquement dans `benabot/clisati-website`, avec Nuxt 4,
-  TypeScript et du CSS natif. L’héberger et la déployer sur Netlify.
-  Présenter le logiciel en bref,
-  montrer une démonstration et quelques fonctionnalités essentielles.
-  Renvoyer vers GitHub Pages, support promotionnel web principal, et vers
-  le Wiki pour la documentation, sans la dupliquer. Lier aussi le dépôt
-  et les téléchargements. Vérifier l’écoconception, l’accessibilité et la
-  performance. Prévoir un site sans backend, base de données ni traceur tiers.
-  [Décision de séquencement et de périmètre](docs/DECISIONS.md#roadmap-clisati-v1).
+- [ ] Après publication de `v1.0.0`, créer une fiche Clisati sur beabot.fr
+  pour le portfolio professionnel du mainteneur. Présenter le projet et
+  son retour d’expérience technique, avec un lien vers le site officiel.
+  [Décision de périmètre](docs/DECISIONS.md#decision-site-officiel-portfolio-clisati).
 
 ## Compléments différés après clôture de P1
 

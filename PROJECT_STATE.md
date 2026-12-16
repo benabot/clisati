@@ -37,11 +37,48 @@ le [Snapshot](https://github.com/benabot/clisati/actions/runs/49856249980)
 a réussi et le job CI macOS ARM64 a été annulé avant la première étape.
 [Contrôles CI](https://github.com/benabot/clisati/actions/runs/49856249822).
 
-La prochaine étape est la [revue du lot](TODO.md#p62-readme) par le
-mainteneur. Après publication de la révision sur la branche temporaire,
-vérifier le rendu GitHub desktop et mobile et obtenir les neuf checks
-sur le nouveau SHA avant l’intégration dans `dev`.
-[Procédure d’intégration protégée](AGENTS.md#integration-protegee).
+P6.1 et P6.2 sont intégrées dans `dev` au SHA
+`ec74ba48b5cb5bd99b607452a622bb556a6cfc38`. Sur la branche temporaire,
+les quatre jobs [CI](https://github.com/benabot/clisati/actions/runs/49871505302)
+et les cinq jobs [Snapshot](https://github.com/benabot/clisati/actions/runs/49871504909)
+requis ont réussi sur ce SHA. Le
+[Snapshot #55 de dev](https://github.com/benabot/clisati/actions/runs/49875740219)
+a ensuite réussi ses six jobs, dont celui qui a produit
+l’[attestation des quatre archives](https://github.com/benabot/clisati/attestations/82423561).
+Le rendu GitHub des deux README publiés à ce SHA a été contrôlé dans
+Chrome, en clair et sombre, avec des largeurs d’écran émulées de 390 et
+1 280 px. Les huit configurations ont confirmé la variante de bannière,
+la présence du GIF dans le lecteur GitHub, le chargement du QCM et le
+lien de changement de langue. Le lot de clôture actualise la destination
+du lien Wiki dans chaque README.
+
+## P6.3 — Wiki bilingue publié
+
+Le dépôt Wiki public comprend neuf pages EN et neuf pages FR. Les pages couvrent l’installation, la
+première séance, les 13 chapitres, l’entraînement, la CLI, la progression,
+la compatibilité et la contribution. Les procédures publiques ciblent
+la RC2 et distinguent le PKG privé et les canaux prévus pour la stable.
+Les trois GIF et les sept PNG sont référencés au SHA public
+`ec74ba48b5cb5bd99b607452a622bb556a6cfc38` qui contient les fichiers.
+
+La validation locale a contrôlé les 82 liens entre pages, les ancres,
+les sept fichiers publics RC2 référencés et les dix URL de médias.
+Le binaire RC2 macOS ARM64, vérifié par SHA-256, a confirmé les aides CLI,
+les 13 titres et les 446 exercices dans chaque langue. Une séance
+textuelle, les changements de préférences, la conservation de la
+progression entre langues et la réinitialisation d’un fichier reconnu
+ont été vérifiés avec des données isolées.
+
+Le dépôt Git distinct du Wiki publie le SHA
+`c27b761b09d8519cfebc13215b889698b20626d3` sur `master`. Les 18
+pages publiques, les cibles et ancres des 82 renvois internes, les
+liens de changement de langue et les dix URL de médias épinglés ont été
+contrôlés après publication. Le mainteneur indique que le rendu et la
+navigation du Wiki lui semblent corrects. Les deux README renvoient
+désormais vers l’accueil de leur langue.
+[Home](https://github.com/benabot/clisati/wiki/Home) ·
+[Accueil](https://github.com/benabot/clisati/wiki/Accueil) ·
+[Suivi P6.3](TODO.md#p63-wiki).
 
 ## Distribution de v1.0.0-rc.2 — 15 décembre 2026
 
@@ -1714,15 +1751,32 @@ reste obligatoire avant la diffusion de `v1.0.0-rc.1`.
 [Périmètre et critères d’acceptation](TODO.md#p511-shell-independence).
 
 Le lancement P6 est planifié autour du dépôt source et de son README bilingue,
-du site officiel principal sur GitHub Pages, du Wiki utilisateur EN/FR,
+du site officiel sur GitHub Pages, du Wiki utilisateur EN/FR,
 des installateurs et binaires sur GitHub Releases, et des Issues et
 Discussions. Il est prévu sans achat ni réservation de nom de domaine.
-GitHub Pages présentera Clisati en détail, en EN/FR, avec une conception
-accessible et écoconçue. Le Wiki reste la référence documentaire approfondie.
-Après la publication de `v1.0.0`, P7 prévoit une vitrine Nuxt statique en
-anglais sur Netlify. Elle renverra vers GitHub Pages et le Wiki, sans
-dupliquer la documentation.
-[Feuille de route](TODO.md#lancement-public-p3-p6).
+
+Le [site officiel bilingue](TODO.md#p65-site-officiel) est planifié pour
+P6.5. Le développement commencera à l’ouverture de ce jalon. Le site sera
+généré statiquement avec Nuxt 4, TypeScript et du CSS natif, puis déployé
+sur GitHub Pages via GitHub Actions, sans backend ni télémétrie.
+Il réutilisera les logos, GIF et captures existants. La navigation EN/FR,
+les thèmes clair et sombre, l’accessibilité et l’écoconception font partie
+du périmètre. Le site orientera vers GitHub Releases pour les téléchargements
+et vers le Wiki EN/FR pour la documentation de référence, sans la dupliquer.
+
+Le [benchmark P6.5](docs/P65_LANDING_PAGE_BENCHMARK.md) rassemble des
+propositions de conception compatibles avec ce périmètre. La direction
+artistique et la hiérarchie du contenu restent à valider à l’ouverture
+du jalon. L’intitulé proposé « Git & Modern CLI Tools » diffère de la
+[spécification du corpus](docs/SPEC.md#3-organisation-pédagogique),
+qui place Git essentiel dans le socle Unix et shell et conserve la
+famille « Modern CLI & macOS ».
+
+Après la publication de `v1.0.0`, [P7](TODO.md#p7-fiche-projet-clisati)
+prévoit une fiche projet sur beabot.fr, centrée sur le portfolio
+professionnel et le retour d’expérience technique. La vitrine indépendante
+`clisati-website` sur Netlify est retirée du planning.
+[Décision du 16 décembre](docs/DECISIONS.md#decision-site-officiel-portfolio-clisati).
 
 ## Validation et limites de preuve
 

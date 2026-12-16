@@ -717,7 +717,8 @@ et son périmètre complet. La première release publique relève de P6.
 L’absence d’achat de nom de domaine s’applique aux deux phases.
 [Feuille de route](CLI-DRILL_ROADMAP_LANCEMENT_GITHUB.md#presence-publique-p6-p7).
 Le [séquencement du 14 décembre](#roadmap-clisati-v1) actualise le périmètre
-de P7.
+de P7. La [décision du 16 décembre](#decision-site-officiel-portfolio-clisati)
+remplace le projet de vitrine indépendante.
 
 ## 2026-12-10 — P4.3.2, renommage technique en Clisati
 
@@ -1568,7 +1569,9 @@ GitHub Pages reste le support promotionnel web principal et le Wiki la
 référence documentaire EN/FR. Après publication de `v1.0.0`, P7 prévoit
 une vitrine Nuxt statique en anglais uniquement, hébergée sur Netlify.
 Elle complète GitHub Pages et renvoie vers le Wiki pour la documentation.
-[Feuille de route définitive](../TODO.md#lancement-public-p3-p6).
+La [décision du 16 décembre](#decision-site-officiel-portfolio-clisati)
+remplace le périmètre web de P6.5 et P7.
+[Feuille de route courante](../TODO.md#lancement-public-p3-p6).
 
 ## 2026-12-14 — Périmètre du lot de remédiation finale
 
@@ -1656,3 +1659,28 @@ l’approbation de publication.
 [Recette PKG](RECETTE-PKG.md) ·
 [Démonstrations P6.1](../TODO.md#p61-demonstrations) ·
 [Contrôle de publication stable](RELEASE.md#verification-pkg-stable).
+
+<a id="decision-site-officiel-portfolio-clisati"></a>
+
+## 2026-12-16 — Site officiel bilingue en P6.5 et fiche portfolio en P7
+
+P6.5 porte le site officiel de Clisati. Il sera réalisé en Nuxt 4,
+TypeScript et CSS natif, généré statiquement, hébergé sur GitHub Pages
+et déployé via GitHub Actions. Il réutilisera les logos, GIF et captures
+existants et proposera une navigation EN/FR ainsi que des thèmes clair
+et sombre. L’accessibilité et l’écoconception font partie du périmètre.
+Le site fonctionnera sans backend ni télémétrie. Il renverra vers GitHub
+Releases pour les téléchargements et vers le Wiki EN/FR pour la
+documentation de référence, sans la dupliquer. Le développement
+commencera à l’ouverture de P6.5.
+
+Le projet de seconde vitrine indépendante `benabot/clisati-website`
+hébergée sur Netlify est retiré du planning. Après la publication de
+`v1.0.0`, P7 consiste à créer une fiche projet Clisati sur beabot.fr,
+orientée portfolio professionnel et retour d’expérience technique.
+
+Cette décision actualise le volet web de la
+[présence publique du 10 décembre](#presence-publique-clisati)
+et de la [séquence de lancement du 14 décembre](#roadmap-clisati-v1).
+[Site officiel P6.5](../TODO.md#p65-site-officiel) ·
+[Fiche projet P7](../TODO.md#p7-fiche-projet-clisati).

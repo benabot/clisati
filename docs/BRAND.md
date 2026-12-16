@@ -117,8 +117,9 @@ sombre reste ouverte. [Suivi de la publication](DECISIONS.md#publication-p433).
 
 Le lot P6.2 réemploie ces deux SVG à l’identique dans les README anglais
 et français. L’image porte le titre principal de chaque document, avec le
-nom et le slogan en alternative textuelle. Le rendu de cette présentation
-reste à vérifier sur GitHub après publication de la branche temporaire.
+nom et le slogan en alternative textuelle. Les deux variantes ont été
+observées sur GitHub au SHA `ec74ba48`, dans Chrome à 390 et 1 280 px
+en largeur émulée, dans les deux langues.
 Les démonstrations et leurs règles de réutilisation sont décrites dans
 la [fiche médias](DEMONSTRATIONS.md).
 

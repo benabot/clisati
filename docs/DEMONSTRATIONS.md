@@ -47,14 +47,16 @@ comprennent uniquement les images de l’interface. Les polices et les fichiers
 de données de démonstration restent hors du lot.
 
 Les écarts ci-dessous s’appuient sur les originaux validés pour préserver
-la lisibilité. Le contrôle distinct sur GitHub reste ouvert.
+la lisibilité. Le rendu GitHub publié a été contrôlé dans Chrome aux
+largeurs émulées de 390 et 1 280 px. Le texte du terminal est petit
+dans les médias intégrés à largeur mobile.
 
 | Critère initial | Mesure et choix |
 | --- | --- |
 | Largeur de 900 à 1 100 px | Les trois GIF font 1200 × 799 px. La largeur dépasse la cible de 100 px et conserve le texte du terminal à sa taille d’origine. |
 | Durée de 8 à 20 s | La démo principale est dans la cible à 19,18 s. Le GIF raccourci clavier dépasse de 0,37 s et conserve sa fin. Le parcours de progression passe de 54,53 s à 27,93 s, soit un gain de 26,60 s. Les 7,93 s au-delà de la cible laissent le temps de lire la correction et les deux écrans de progression. |
 | 12 à 15 images/s | Les GIF sources ont un délai le plus fréquent de 70 ms (environ 14,3 i/s) et des pauses de durée variable. Images encodées sur durée totale, ils donnent respectivement 5,27, 5,11 et 5,32 i/s. La version courte utilise des délais variables, jusqu’à 20 ms sur les transitions, et donne 10,38 images encodées/s en moyenne. |
-| GIF principal sous environ 5 Mo | 0,96 Mo. Chaque README affiche une capture fixe de 57 961 octets et place le GIF principal dans un volet repliable. |
+| GIF principal sous environ 5 Mo | 961 702 octets (0,92 Mio). Les deux README affichent directement le GIF principal en ouverture, puis le QCM en PNG dans les fonctionnalités, centré et limité à 640 px à l’affichage. La capture reste accessible en taille réelle. |
 
 La version courte de progression modifie uniquement les délais GIF.
 Les **290 images** décodées ont été comparées pixel par pixel à l’original.
@@ -70,12 +72,14 @@ final environ 5 s. Le poids est identique à l’original.
   fichiers de la galerie. Préférer les PNG pour illustrer les étapes et
   ouvrir les GIF à la demande. Les intitulés bilingues du tableau servent
   de point de départ aux textes alternatifs.
+  Le Wiki publié pointe vers les dix fichiers du
+  [SHA public ec74ba48](https://github.com/benabot/clisati/tree/ec74ba48b5cb5bd99b607452a622bb556a6cfc38/docs/assets/demo).
 - Pour P6.5, reprendre les bannières existantes, charger le média à la
   demande et présenter l’étape essentielle en texte. Utiliser l’exercice
   corrigé, le raccourci et la progression comme affiches fixes pour les
   trois GIF. Vérifier la lisibilité à petite largeur avant de publier.
 - Après mise en ligne du lot, ouvrir les deux README sur GitHub en clair
   et sombre sur ordinateur, puis sur mobile. Vérifier la bannière, le
-  changement de langue, les liens d’installation, le volet de démo et la
-  lisibilité du GIF, y compris à sa taille native. Reporter le résultat
+  changement de langue, l’affichage direct du GIF, les liens d’installation
+  et la lisibilité des médias, y compris à leur taille native. Reporter le résultat
   dans le [backlog P6](../TODO.md#p62-readme).

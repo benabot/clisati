@@ -233,7 +233,7 @@ Le binaire précompilé fonctionne sans Go, sans shell particulier et sans les o
 [Compatibilité](docs/COMPATIBILITY.md) · [Galerie de démonstrations](docs/DEMONSTRATIONS.md) ·
 [Feuille de route](TODO.md#lancement-public-p3-p6) · [Versions](https://github.com/benabot/clisati/releases)
 
-Le [Wiki bilingue](TODO.md#p63-wiki) est en préparation.
+Le [Wiki bilingue](https://github.com/benabot/clisati/wiki/Accueil) est publié.
 
 ## Contribution
 
