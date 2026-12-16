@@ -1,6 +1,6 @@
 [English](README.md) · **Français**
 
-<h1>
+<h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/clisati-readme-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="docs/assets/brand/clisati-readme-light.svg">
@@ -8,26 +8,60 @@
   </picture>
 </h1>
 
-**Apprenez le terminal par la pratique.** Entraînez-vous aux commandes Unix,
-aux raccourcis Bash et Zsh, à Git et aux outils CLI modernes dans des séances
-courtes et guidées. Clisati corrige les commandes saisies comme du texte et
-explique la réponse. Les leçons et l’interface sont disponibles en français
-et en anglais.
-
 [![Licence MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[Version candidate publique v1.0.0-rc.2](https://github.com/benabot/clisati/releases/tag/v1.0.0-rc.2) ·
-[Installer](#installation) · [Première séance](#première-séance)
+[![Version candidate publique v1.0.0-rc.2](https://img.shields.io/badge/version-v1.0.0--rc.2-0969da)](https://github.com/benabot/clisati/releases/tag/v1.0.0-rc.2)
 
-[![Un exercice corrigé dans Clisati, avec la réponse pwd et son explication.](docs/assets/demo/clisati-corrected-exercise.png)](docs/assets/demo/clisati-corrected-exercise.png)
+**Apprenez le terminal par la pratique.**
 
-<details>
-<summary>Lancer la démonstration RC2 de 19 secondes</summary>
+Clisati est un outil d’entraînement interactif et hors ligne pour les
+développeurs, les administrateurs système et tous ceux qui souhaitent
+gagner en aisance avec la ligne de commande. Exercez-vous aux commandes
+Unix, aux raccourcis Bash et Zsh, à Git et aux outils CLI modernes au
+fil de séances courtes et guidées.
 
-[![Clisati ouvre Premiers pas Unix, corrige les réponses pwd et ls, puis explique chacune.](docs/assets/demo/clisati-demo.gif)](docs/assets/demo/clisati-demo.gif)
+**446 exercices · 13 chapitres · 3 niveaux · EN/FR**
 
-</details>
+![Une courte séance Clisati, du menu du terminal aux réponses et explications pour pwd et ls.](docs/assets/demo/clisati-demo.gif)
 
-## Prérequis
+[Installer Clisati](#installation) · [Lancer une première séance](#démarrage-rapide)
+
+## Pourquoi Clisati ?
+
+Connaître une commande et la retrouver au bon moment sont deux choses
+différentes. Avec Clisati, vous répétez des tâches courantes, obtenez une
+correction immédiate et comprenez vos erreurs. Vous progressez à votre
+rythme, directement dans le terminal.
+
+## Fonctionnalités
+
+- **Commandes en situation** dans des scénarios simulés, avec une correction et une explication après chaque réponse.
+- **Capture réelle des raccourcis.** Tapez les raccourcis Bash et Zsh compatibles dans un terminal capable de transmettre les touches. [Voir la capture d’un raccourci](docs/assets/demo/clisati-keyboard-shortcuts.gif).
+- **QCM** pour vérifier votre compréhension des commandes, des notions et des outils.
+- **Apprendre et Réviser.** Travaillez les exercices encore à acquérir ou retrouvez les exercices éligibles dans un ordre aléatoire.
+- **Trois niveaux de difficulté** du débutant à l’avancé, en passant par l’intermédiaire.
+- **Suivi local.** Retrouvez vos acquis et le nombre de chapitres pratiqués. [Voir le suivi de progression](docs/assets/demo/clisati-learning-progress-short.gif).
+- **Modules CLI facultatifs** pour des outils comme `fd`, `fzf` et `zoxide`.
+- **Entraînement hors ligne**, sans connexion, sans compte et sans télémétrie.
+- **Interface et exercices en français et en anglais**, avec une progression commune.
+
+[![Un QCM de Clisati demande quelle touche fait avancer d’un écran dans less.](docs/assets/demo/clisati-quiz.png)](docs/assets/demo/clisati-quiz.png)
+
+## Ce que vous pouvez apprendre
+
+- **Unix, shell et Git.** Manipulez les fichiers et leurs permissions, les tubes et redirections, les processus et l’environnement. Apprenez à rechercher et traiter du texte, ainsi que les bases de Git.
+- **Raccourcis Bash et Zsh.** Déplacez le curseur, retouchez une ligne de commande et retrouvez une saisie dans l’historique.
+- **Outils CLI modernes.** Naviguez, recherchez et sélectionnez des résultats, lisez et éditez des fichiers, pratiquez Markdown et explorez les outils d’historique du shell et d’interface Git.
+
+[Parcourir les 13 chapitres](docs/CURRICULUM.md#bilan-par-chapitre).
+
+## Installation
+
+La version candidate publique est **v1.0.0-rc.2**. Les exemples ci-dessous
+utilisent cette version. La
+[page de la prérelease](https://github.com/benabot/clisati/releases/tag/v1.0.0-rc.2)
+fournit les téléchargements et le manifeste SHA-256.
+
+### Prérequis
 
 - **macOS ou Linux**, sur ARM64 ou AMD64 (x86-64). La
   [matrice de compatibilité](docs/COMPATIBILITY.md) détaille les systèmes
@@ -38,17 +72,7 @@ et en anglais.
   terminal. Utilisez `NO_COLOR=1` pour désactiver les couleurs et
   `clisati train` pour vous entraîner en mode textuel.
 - **Un répertoire local accessible en écriture** pour les préférences et la
-  progression. Clisati s’appuie sur les bibliothèques système et son corpus
-  embarqué. Le binaire précompilé fonctionne hors ligne, sans shell
-  particulier, sans installation de Go, sans les outils enseignés et sans
-  télémétrie.
-
-## Installation
-
-La version candidate publique est **v1.0.0-rc.2**. Les exemples ci-dessous
-utilisent cette version. La
-[page de la prérelease](https://github.com/benabot/clisati/releases/tag/v1.0.0-rc.2)
-fournit les téléchargements et le manifeste SHA-256.
+  progression.
 
 ### Homebrew
 
@@ -148,14 +172,16 @@ Vous pourrez l’ouvrir dans Installateur macOS dès sa mise en ligne. La stable
 prévoit aussi des archives, des paquets Debian en téléchargement direct, le
 module Go versionné, les sources et le canal Homebrew distinct `benabot/tap`.
 
-## Première séance
+<a id="première-séance"></a>
+
+## Démarrage rapide
 
 1. Lancez `clisati` (ou `./clisati` si vous l’avez gardé dans le dossier courant).
-   Pour afficher l’interface en français, utilisez d’abord
-   `clisati prefs --language fr`.
-2. Choisissez **Commencer** et appuyez sur Entrée. Clisati ouvre le premier
-   chapitre textuel éligible. Saisissez une commande et validez pour lire la
-   correction et l’explication. Appuyez de nouveau sur Entrée pour continuer.
+   Pour passer l’interface en français, utilisez `clisati prefs --language fr` avant
+   de lancer la séance.
+2. Choisissez **Commencer** et appuyez sur Entrée. Saisissez une commande et
+   validez pour lire la correction et l’explication. Appuyez de nouveau sur
+   Entrée pour continuer.
 3. Choisissez **Parcourir les chapitres** pour changer de leçon ou **Raccourcis
    clavier** pour essayer la capture réelle dans un terminal compatible.
    Consultez vos résultats dans **Ma progression**.
@@ -169,35 +195,31 @@ clisati prefs --language fr
 ```
 
 Remplacez `clisati` par `./clisati` dans ces exemples si vous utilisez un
-binaire local hors de votre `PATH`. Dans **Préférences**, choisissez la langue,
-le niveau par défaut et les modules CLI optionnels. Les séances courtes
-proposent jusqu’à six exercices. **Apprendre** cible les exercices encore à
-acquérir. **Réviser** mélange les exercices éligibles. Votre progression est
-enregistrée localement et partagée entre les deux langues.
+binaire local hors de votre `PATH`.
 
-## Parcours d’apprentissage
+## Confidentialité et sécurité
 
-Le corpus embarqué propose **446 exercices bilingues en 13 chapitres**,
-dont **99 QCM** et **18 exercices de capture réelle de raccourcis**.
+Clisati vérifie les réponses sous forme de texte. Il n’exécute jamais les
+commandes que vous saisissez pour un exercice. Les leçons sont embarquées et
+vos préférences et votre progression restent sur votre appareil.
+L’entraînement ne demande aucun compte et n’envoie aucune télémétrie.
 
-| Famille | Chapitres |
-| --- | --- |
-| Fondamentaux Unix et shell | Premiers pas Unix · Git essentiel · Flux du shell · Fichiers et permissions · Processus et environnement · Recherche et traitement de texte Unix |
-| Raccourcis clavier | Édition de ligne dans Bash et Zsh |
-| Outils CLI modernes et macOS | Navigation avec les outils CLI · Historique et interface Git · Rechercher et sélectionner · Lire et inspecter des fichiers · Éditer des fichiers dans le terminal · Markdown pratique dans le terminal |
+Le binaire précompilé fonctionne sans Go, sans shell particulier et sans les outils facultatifs enseignés.
 
-## Documentation et contribution
+## Documentation et feuille de route
 
-Le [Wiki bilingue](TODO.md#p63-wiki) est en préparation. Consultez le
-[programme pédagogique](docs/CURRICULUM.md) pour les parcours et la
-[galerie de démonstrations](docs/DEMONSTRATIONS.md) pour les GIF de
-raccourcis et de progression, ainsi que les captures de chapitres, de QCM et
-de préférences.
+[Compatibilité](docs/COMPATIBILITY.md) · [Galerie de démonstrations](docs/DEMONSTRATIONS.md) ·
+[Feuille de route](TODO.md#lancement-public-p3-p6) · [Versions](https://github.com/benabot/clisati/releases)
+
+Le [Wiki bilingue](TODO.md#p63-wiki) est en préparation.
+
+## Contribution
 
 Pour signaler un problème ou proposer un changement, ouvrez un
-[ticket](https://github.com/benabot/clisati/issues) avec la version de Clisati,
-votre plateforme et les étapes de reproduction. Pour un signalement de
-sécurité, suivez la [politique de sécurité](SECURITY.md).
+[ticket](https://github.com/benabot/clisati/issues). Pour une anomalie,
+précisez la version de Clisati, votre plateforme et les étapes pour la
+reproduire. Pour un signalement de sécurité, suivez la
+[politique de sécurité](SECURITY.md).
 
 ## Licence
 

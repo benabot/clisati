@@ -1,6 +1,6 @@
 **English** · [Français](README.fr.md)
 
-<h1>
+<h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/clisati-readme-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="docs/assets/brand/clisati-readme-light.svg">
@@ -8,25 +8,58 @@
   </picture>
 </h1>
 
-**Learn the terminal by doing.** Practice Unix commands, Bash and Zsh shortcuts,
-Git and modern CLI tools in short, guided sessions. Clisati checks typed commands
-as text and explains the answer. The lessons and interface are available in
-English and French.
-
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[Public release candidate v1.0.0-rc.2](https://github.com/benabot/clisati/releases/tag/v1.0.0-rc.2) ·
-[Install](#installation) · [First session](#first-session)
+[![Public prerelease v1.0.0-rc.2](https://img.shields.io/badge/release-v1.0.0--rc.2-0969da)](https://github.com/benabot/clisati/releases/tag/v1.0.0-rc.2)
 
-[![A corrected Clisati exercise showing the pwd answer and its explanation.](docs/assets/demo/clisati-corrected-exercise.png)](docs/assets/demo/clisati-corrected-exercise.png)
+**Learn the terminal by doing.**
 
-<details>
-<summary>Play the 19-second RC2 demo</summary>
+Clisati is an interactive, offline terminal trainer for developers,
+system administrators, and anyone who wants to feel more at home on the
+command line. Practice Unix commands, Bash and Zsh shortcuts, Git, and
+modern CLI tools in short, guided sessions.
 
-[![Clisati opens Unix first steps, checks pwd and ls, and explains each answer.](docs/assets/demo/clisati-demo.gif)](docs/assets/demo/clisati-demo.gif)
+**446 exercises · 13 chapters · 3 difficulty levels · EN/FR**
 
-</details>
+![A short Clisati session from the terminal menu to answers and explanations for pwd and ls.](docs/assets/demo/clisati-demo.gif)
 
-## Requirements
+[Install Clisati](#installation) · [Start your first session](#quick-start)
+
+## Why Clisati?
+
+Knowing what a command does is one skill. Recalling it when you need it is
+another. Clisati gives you a place to practice both. Work through familiar
+tasks, get immediate feedback, and learn from your mistakes. Every session
+takes place in your terminal, at your own pace.
+
+## Features
+
+- **Hands-on command practice** in simulated scenarios, with feedback and an explanation after each answer.
+- **Live shortcut capture.** Press compatible Bash and Zsh shortcuts in a terminal that can send the keys. [Watch shortcut capture](docs/assets/demo/clisati-keyboard-shortcuts.gif).
+- **Multiple-choice questions** to check your understanding of commands, concepts, and tools.
+- **Learn and Review.** Focus on exercises you haven't mastered, or revisit eligible exercises in a shuffled session.
+- **Three difficulty levels** from beginner through intermediate to advanced.
+- **Local progress tracking.** See what you've mastered and how many chapters you've practiced. [Watch progress tracking](docs/assets/demo/clisati-learning-progress-short.gif).
+- **Optional CLI modules** for tools such as `fd`, `fzf`, and `zoxide`.
+- **Offline by design.** Train without an internet connection, an account, or telemetry.
+- **English and French** interface and exercises, with shared progress.
+
+[![A Clisati quiz asks which key advances one screen in less.](docs/assets/demo/clisati-quiz.png)](docs/assets/demo/clisati-quiz.png)
+
+## What you can learn
+
+- **Unix, shell, and Git.** Get comfortable with files and permissions, pipes and redirections, processes and environment variables, text search and processing, and Git essentials.
+- **Bash and Zsh shortcuts.** Move the cursor, edit a command line, and find earlier commands in your history.
+- **Modern CLI tools.** Navigate directories, search and select results, read and edit files, work with Markdown, and explore tools for shell history and Git.
+
+[Explore all 13 chapters](docs/CURRICULUM.md#bilan-par-chapitre).
+
+## Installation
+
+The public candidate is **v1.0.0-rc.2**. The steps below use that version.
+The [release page](https://github.com/benabot/clisati/releases/tag/v1.0.0-rc.2)
+provides the downloads and their SHA-256 manifest.
+
+### Requirements
 
 - **macOS or Linux**, on ARM64 or AMD64 (x86-64). See the
   [compatibility matrix](docs/COMPATIBILITY.md) for tested systems, terminal
@@ -34,16 +67,7 @@ English and French.
 - **A compatible terminal** for the menu interface and live shortcut capture.
   Capture depends on what your keyboard and terminal transmit. Use
   `NO_COLOR=1` for monochrome output and `clisati train` for text training.
-- **A writable local data directory** for preferences and progress. Clisati
-  uses the system runtime and its built-in corpus. The prebuilt binary runs
-  offline, requires no specific shell, Go installation or CLI tool from the
-  lessons, and sends no telemetry.
-
-## Installation
-
-The public candidate is **v1.0.0-rc.2**. The steps below use that version.
-The [release page](https://github.com/benabot/clisati/releases/tag/v1.0.0-rc.2)
-provides the downloads and their SHA-256 manifest.
+- **A writable local data directory** for preferences and progress.
 
 ### Homebrew
 
@@ -140,12 +164,13 @@ that package with macOS Installer once it appears on the stable release page.
 The stable release is also planned to provide archives, direct Debian packages,
 the versioned Go module, source and the separate `benabot/tap` Homebrew channel.
 
-## First session
+<a id="first-session"></a>
+
+## Quick start
 
 1. Run `clisati` (or `./clisati` if you kept it in the current directory).
-2. Choose **Start training** and press Enter. Clisati opens the first eligible
-   text chapter. Type a command answer and press Enter to see the correction
-   and explanation. Press Enter again to continue.
+2. Choose **Start training** and press Enter to begin. Type a command answer and
+   press Enter to see the correction and explanation. Press Enter again to continue.
 3. Choose **Browse chapters** to pick a different lesson or **Keyboard
    shortcuts** to try live capture in a compatible terminal. Review your
    results in **My progress**.
@@ -159,34 +184,29 @@ clisati prefs --language en
 ```
 
 Replace `clisati` with `./clisati` in these examples if you are running a
-local binary outside your `PATH`. In **Preferences**, choose a language, a
-default difficulty and optional CLI modules. Short sessions contain up to six
-exercises. **Learn** focuses on exercises you have yet to master. **Review**
-shuffles eligible exercises. Your progress is saved locally and shared across
-both languages.
+local binary outside your `PATH`.
 
-## What you can practice
+## Privacy & Safety
 
-The built-in corpus contains **446 bilingual exercises in 13 chapters**,
-including **99 multiple-choice questions** and **18 live shortcut exercises**.
+Clisati checks exercise answers as text. It never executes the commands
+you submit. The lessons are built in, and your progress and preferences
+stay on your device. Training requires no account and sends no telemetry.
 
-| Family | Chapters |
-| --- | --- |
-| Unix & Shell Fundamentals | Unix first steps · Git Essentials · Shell Streams · Files and Permissions · Processes and Environment · Unix Search and Text Processing |
-| Keyboard Shortcuts | Line editing in Bash and Zsh |
-| Modern CLI & macOS | Navigating with CLI tools · Shell history and Git interfaces · Searching and selecting · Read and Inspect Files · Edit Files in the Terminal · Practical Markdown in the Terminal |
+The prebuilt app runs without Go, a specific shell, or the optional tools in the lessons.
 
-## Documentation and contributions
+## Documentation and roadmap
 
-The [bilingual Wiki](TODO.md#p63-wiki) is in preparation. See the
-[curriculum](docs/CURRICULUM.md) for the learning paths and the
-[media gallery](docs/DEMONSTRATIONS.md) for shortcut and progress demos,
-chapter screenshots, multiple-choice questions and preferences.
+[Compatibility](docs/COMPATIBILITY.md) · [Media gallery](docs/DEMONSTRATIONS.md) ·
+[Roadmap](TODO.md#lancement-public-p3-p6) · [Releases](https://github.com/benabot/clisati/releases)
+
+The [bilingual Wiki](TODO.md#p63-wiki) is in preparation.
+
+## Contributing
 
 To report a problem or propose a change, open an
-[issue](https://github.com/benabot/clisati/issues) with your Clisati version,
-platform and reproduction steps. Use the [security policy](SECURITY.md) for
-security reports.
+[issue](https://github.com/benabot/clisati/issues). For bug reports, include
+your Clisati version, platform, and the steps to reproduce the issue.
+For security reports, follow the [security policy](SECURITY.md).
 
 ## License
 

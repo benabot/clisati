@@ -1,6 +1,6 @@
 # État du projet — Clisati
 
-## P6.1 et P6.2 — Lot local du 16 décembre 2026
+## P6.1 et P6.2 — Médias RC2 et révision éditoriale des README
 
 Le lot réunit les README [anglais](README.md) et [français](README.fr.md),
 les démonstrations de la véritable RC2 et la
@@ -11,30 +11,36 @@ préservent les pixels des images sources et les deux PNG fournis ont
 dure 27,93 s, contre 54,53 s pour l’original préservé. Ses 290 images
 décodées sont identiques à celles du GIF source.
 
-Les README présentent l’installation RC2, les canaux stables prévus,
-les prérequis et le corpus dans les deux langues. Les bannières reprises
-dans les deux fichiers sont identiques aux originaux. Le GIF principal
-s’ouvre dans un volet après une capture fixe. Le Wiki et GitHub Pages
-pourront reprendre les médias depuis le SHA qui contient ce lot. Le lien
-vers le Wiki pointe provisoirement vers son entrée de suivi, car l’URL
-GitHub redirige encore vers le dépôt.
+La révision locale sur `codex/p6-media-readme` recentre les deux README
+sur le produit. Ils affichent le GIF principal de 961 702 octets dès
+l’ouverture et présentent les fonctionnalités avant l’installation.
+Le PNG du QCM illustre une deuxième forme d’exercice. Le Wiki et GitHub
+Pages pourront reprendre les médias depuis un SHA qui contient le lot.
+Le lien vers le Wiki pointe vers son entrée de suivi.
 
-Les liens, les ancres, la syntaxe des commandes et les titres des 13
-chapitres concordent dans les deux langues. Le manifeste public RC2 et
-les quatre sommes du Cask correspondent à l’inventaire GitHub. L’extraction
-et le lancement de l’archive macOS ARM64, `go install`, la compilation du
-tag et les commandes de démarrage textuel avec données isolées ont été
-rejoués localement. Les recettes APT, Homebrew et PKG restent celles de
+Les commandes et liens d’installation de la première version du lot sont
+conservés. Le corpus au tag RC2 compte 446 exercices bilingues et 13
+chapitres répartis sur trois niveaux de difficulté. Un exercice textuel,
+la liste des chapitres et l’affichage de la progression ont été rejoués
+hors réseau avec le binaire public macOS ARM64 et des données isolées.
+Les recettes des autres canaux restent celles de
 [la qualification P5](docs/RELEASE.md#qualification-publique-rc2).
-Les huit aperçus Chrome locaux (EN/FR, clair/sombre et deux largeurs)
-ont vérifié le titre accessible, le changement de bannière, l’affichage
-des images et l’ouverture du volet au clavier. Le texte des démonstrations
-peut nécessiter l’ouverture du média à taille native sur petit écran.
+Les liens et ancres ont été contrôlés. Douze aperçus Chrome locaux
+(GFM, clair et sombre, 320, 390 et 1 280 px, dans les deux langues)
+ont confirmé les bannières, le titre accessible, le GIF visible
+directement, le QCM plus bas et l’absence de débordement horizontal.
+Le texte du terminal est petit dans le GIF affiché à largeur mobile.
+
+Sur le commit précédent `5bb0b59592f3740749f6fc9942388a05e4dbdf74`,
+le [Snapshot](https://github.com/benabot/clisati/actions/runs/49856249980)
+a réussi et le job CI macOS ARM64 a été annulé avant la première étape.
+[Contrôles CI](https://github.com/benabot/clisati/actions/runs/49856249822).
 
 La prochaine étape est la [revue du lot](TODO.md#p62-readme) par le
-mainteneur, puis la vérification du rendu GitHub sur ordinateur et sur
-mobile depuis une branche temporaire publiée. Le lot suit la
-[procédure d’intégration protégée](AGENTS.md#integration-protegee).
+mainteneur. Après publication de la révision sur la branche temporaire,
+vérifier le rendu GitHub desktop et mobile et obtenir les neuf checks
+sur le nouveau SHA avant l’intégration dans `dev`.
+[Procédure d’intégration protégée](AGENTS.md#integration-protegee).
 
 ## Distribution de v1.0.0-rc.2 — 15 décembre 2026
 
