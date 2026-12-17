@@ -96,15 +96,17 @@ l’[attestation des quatre archives](https://github.com/benabot/clisati/attesta
 Le [plan de communication](docs/COMMUNICATION.md) documente la vitrine
 publique, les recommandations GitHub, les règles de diffusion, les textes
 pour la stable et le suivi à partir des chiffres GitHub et des retours
-volontaires. Les réglages proposés attendent la validation du mainteneur.
-La RC2 est publique. La page GitHub par défaut affiche encore le contenu
-historique de `main`. Les README validés et la licence MIT sont visibles
-sur `dev`. Les trois URL distinctes de badges répondent et le comptage des
-YAML embarqués confirme 446 exercices bilingues, 13 chapitres et trois
-niveaux. Les liens du plan ont été contrôlés. Les futures URL GitHub Pages
-et release `v1.0.0` répondent encore 404.
-L’étape suivante de P6.4 est la revue du plan par le mainteneur. La
-diffusion attend la recette publique et l’autorisation P6.6.
+volontaires. Le lot documentaire P6.4 est intégré dans `dev` au SHA
+`6675d5d6c368d1affaeacac9453797093ccd27de`. Le
+[Snapshot #59](https://github.com/benabot/clisati/actions/runs/49923584460)
+a réussi ses six jobs à ce SHA, dont le
+[job d’attestation des quatre archives](https://github.com/benabot/clisati/actions/runs/49923584460/job/153872723131).
+
+Au contrôle du 17 décembre 2026, `v1.0.0-rc.2` est la seule release
+publique et Pages et Discussions sont désactivés. About, Topics, Social
+Preview et Discussions restent des réglages proposés au mainteneur.
+Website dépend de la recette publique P6.5.6. La diffusion et le suivi
+du lancement relèvent de [P6.6](TODO.md#p66-publication-officielle).
 
 ## Distribution de v1.0.0-rc.2 — 15 décembre 2026
 
@@ -1781,22 +1783,25 @@ du site officiel sur GitHub Pages, du Wiki utilisateur EN/FR,
 des installateurs et binaires sur GitHub Releases, et des Issues et
 Discussions. Il est prévu sans achat ni réservation de nom de domaine.
 
-Le [site officiel bilingue](TODO.md#p65-site-officiel) est planifié pour
-P6.5. Le développement commencera à l’ouverture de ce jalon. Le site sera
-généré statiquement avec Nuxt 4, TypeScript et du CSS natif, puis déployé
-sur GitHub Pages via GitHub Actions, sans backend ni télémétrie.
-Il réutilisera les logos, GIF et captures existants. La navigation EN/FR,
-les thèmes clair et sombre, l’accessibilité et l’écoconception font partie
-du périmètre. Le site orientera vers GitHub Releases pour les téléchargements
-et vers le Wiki EN/FR pour la documentation de référence, sans la dupliquer.
+Le [cahier des charges P6.5.1](docs/SPEC_WEBSITE.md) est approuvé
+par le mainteneur. Les choix validés couvrent `website/`, les routes
+EN à la racine et FR sous `/fr/` avec le préfixe `/clisati/`, le thème
+système avec choix manuel mémorisé, tous les budgets d’écoconception
+et la recette sur Chromium, Firefox, Safari macOS et Safari mobile.
+Le site réutilisera les dix médias existants avec des descriptions
+localisées. Le comptage des
+YAML confirme 446 exercices bilingues, 13 chapitres et trois niveaux.
+Git essentiel relève du socle Unix et shell. Le
+[benchmark P6.5](docs/P65_LANDING_PAGE_BENCHMARK.md) reste la référence
+de recherche.
 
-Le [benchmark P6.5](docs/P65_LANDING_PAGE_BENCHMARK.md) rassemble des
-propositions de conception compatibles avec ce périmètre. La direction
-artistique et la hiérarchie du contenu restent à valider à l’ouverture
-du jalon. L’intitulé proposé « Git & Modern CLI Tools » diffère de la
-[spécification du corpus](docs/SPEC.md#3-organisation-pédagogique),
-qui place Git essentiel dans le socle Unix et shell et conserve la
-famille « Modern CLI & macOS ».
+La documentation Nuxt 4 a été vérifiée via Context7 et les sources
+officielles. Les ressources et la palette ont été contrôlées dans le
+dépôt. Les mesures de transfert et la recette d’accessibilité sont
+prévues lors de la qualification de la vitrine. La prochaine étape est P6.5.2, qui porte la validation de la direction
+artistique définitive et des maquettes. Les tests de P6.5.3 devront
+confirmer le choix de `noScripts`.
+[Backlog P6.5](TODO.md#p65-site-officiel).
 
 Après la publication de `v1.0.0`, [P7](TODO.md#p7-fiche-projet-clisati)
 prévoit une fiche projet sur beabot.fr, centrée sur le portfolio

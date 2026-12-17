@@ -1046,29 +1046,37 @@ sans achat ni réservation de nom de domaine.
   [Snapshot #57](https://github.com/benabot/clisati/actions/runs/49919161995)
   a réussi ses six jobs au même SHA et produit
   l’[attestation des quatre archives](https://github.com/benabot/clisati/attestations/82514359).
-- [ ] <a id="p64-communication"></a> **P6.4 — Présence GitHub et communauté.**
-  [Plan, audit et textes préparés](docs/COMMUNICATION.md). Valider avec le
-  mainteneur About, Topics, Social Preview et l’ouverture de Discussions.
-  Renseigner Website après validation publique de Pages en P6.5. Diffuser
-  après la recette et l’autorisation P6.6, puis suivre les téléchargements,
-  le trafic, les problèmes d’installation et les retours volontaires.
+- [x] <a id="p64-communication"></a> **P6.4 — Intégration du plan de présence GitHub et de communication.**
+  [Plan, audit et textes](docs/COMMUNICATION.md) intégrés dans `dev` au
+  SHA `6675d5d6c368d1affaeacac9453797093ccd27de`. Le
+  [Snapshot #59](https://github.com/benabot/clisati/actions/runs/49923584460)
+  a réussi ses six jobs à ce SHA, dont le
+  [job d’attestation](https://github.com/benabot/clisati/actions/runs/49923584460/job/153872723131).
+- [ ] **Réglages GitHub après le plan P6.4.** Valider avec le mainteneur
+  About, Topics, Social Preview et l’ouverture de Discussions. Website
+  relève de la recette publique P6.5.6. Diffusion et suivi du lancement
+  relèvent de P6.6.
 - [ ] <a id="p65-site-officiel"></a> **P6.5 — Site officiel bilingue Clisati.**
-  Commencer le développement à l’ouverture de P6.5. Utiliser Nuxt 4,
-  TypeScript et du CSS natif pour générer un site statique, hébergé sur
-  GitHub Pages et déployé via GitHub Actions, sans backend ni télémétrie.
-  Réutiliser les [logos](docs/BRAND.md#choisir-une-ressource), les GIF et
-  les [captures existantes](docs/DEMONSTRATIONS.md).
-  Présenter le logiciel, ses fonctionnalités, les démonstrations, les
-  chapitres, l’approche pédagogique, les options d’installation et la
-  feuille de route. Renvoyer vers GitHub Releases pour les téléchargements,
-  vers le Wiki EN/FR pour la documentation de référence sans la dupliquer,
-  et vers le dépôt pour les contributions.
-  Prévoir une navigation EN/FR, des thèmes clair et sombre, et appliquer
-  les objectifs d’accessibilité et d’écoconception. Vérifier la navigation
-  entre les langues, les deux thèmes et les liens sur le site déployé.
-  À l’ouverture du jalon, consulter le
-  [benchmark et les propositions de conception](docs/P65_LANDING_PAGE_BENCHMARK.md)
-  pour valider la direction artistique et la hiérarchie du contenu.
+  Suivre le [cahier des charges](docs/SPEC_WEBSITE.md) et conserver le
+  [benchmark](docs/P65_LANDING_PAGE_BENCHMARK.md) pour les références.
+  - [x] **P6.5.1 — Rédaction.** Cahier des charges, budgets proposés et
+    critères de recette documentés.
+  - [x] **P6.5.1 — Validation.** Cahier approuvé. Le mainteneur a validé
+    `website/`, les routes EN et FR sous `/clisati/`, le thème système
+    avec choix mémorisé, les budgets, la matrice Chromium, Firefox, Safari
+    macOS et Safari mobile, et la réutilisation des dix médias existants.
+  - [ ] **P6.5.2 — Direction artistique, wireframes et maquettes.**
+    Valider la hiérarchie, la lisibilité et l’identité en EN/FR,
+    clair/sombre et aux formats mobile et ordinateur.
+  - [ ] **P6.5.3 — Architecture Nuxt et design system.** Vérifier les
+    deux routes prérendues, les tokens et les replis sous le préfixe Pages.
+    Confirmer `noScripts` par les tests techniques.
+  - [ ] **P6.5.4 — Vitrine bilingue.** Vérifier la parité éditoriale,
+    les médias à la demande et les liens d’installation de la version publique.
+  - [ ] **P6.5.5 — Audits et remédiations.** Mesurer les budgets, effectuer
+    la recette d’accessibilité et rejouer les parcours après correction.
+  - [ ] **P6.5.6 — GitHub Pages et recette finale.** Déployer après
+    autorisation, vérifier les parcours publics puis renseigner Website.
 
 <a id="p66-publication-officielle"></a>
 
