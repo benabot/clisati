@@ -1684,3 +1684,101 @@ Cette décision actualise le volet web de la
 et de la [séquence de lancement du 14 décembre](#roadmap-clisati-v1).
 [Site officiel P6.5](../TODO.md#p65-site-officiel) ·
 [Fiche projet P7](../TODO.md#p7-fiche-projet-clisati).
+
+<a id="decision-p652-direction-artistique"></a>
+
+## 2026-12-17 — P6.5.2, arbitrage de la direction artistique du site
+
+Le mainteneur valide l’arbitrage à l’issue de l’exploration Penpot :
+**Terminal Premium (A), enrichie des éléments identitaires de Creative
+Terminal (B)**. L’examen visuel des huit exports PNG a confirmé la
+hiérarchie plus directe de A sur ordinateur, la meilleure expression de
+la culture terminal dans B et la réduction excessive des affiches de
+raccourcis et de progression dans la grille asymétrique de B. Sur mobile,
+les deux directions plaçaient les actions principales à une hauteur
+comparable. B apporte notamment une représentation graphique des touches
+qui mérite d’être conservée.
+[Exploration et preuves](../PROJECT_STATE.md#p652-exploration-penpot).
+
+Le mainteneur valide les dix choix suivants :
+
+1. Retenir la structure de A : hero concentré en deux colonnes sur
+   ordinateur, navigation simple, grande capture et actions explicites.
+2. Adopter la représentation graphique des raccourcis de B, notamment
+   `Ctrl+B`, sans simuler une capture de touches dans le navigateur.
+3. Exploiter les accents cyan pour les commandes et actions principales,
+   fuchsia pour les raccourcis et menthe pour la progression, avec des
+   libellés explicites qui ne reposent pas uniquement sur la couleur.
+4. Conserver la sans-serif pour les titres éditoriaux et réserver la
+   monospace aux commandes, touches et autres éléments techniques.
+5. Employer ponctuellement l’ASCII officiel hors de la zone principale
+   du hero, sans concurrencer le slogan ni la preuve produit.
+6. Donner aux trois démonstrations une importance visuelle comparable ;
+   ne pas reprendre la grille fortement asymétrique de B.
+7. Privilégier artistiquement le sombre et décliner le clair de manière
+   cohérente. Conserver Système comme thème par défaut et la mémorisation
+   du choix explicite approuvées en P6.5.1.
+8. Améliorer la lisibilité des captures et de leurs équivalents textuels,
+   avec des dérivés fidèles si nécessaire et accès aux originaux.
+9. Corriger les contrastes, la densité des écrans étroits et les risques
+   de débordement des textes EN/FR identifiés lors de la revue.
+10. Finaliser et faire valider les maquettes complètes dans Penpot avant
+    toute intégration Nuxt en P6.5.3.
+
+**Priorité ordinateur.** Le mainteneur précise que Clisati est avant tout
+un logiciel de terminal. L’effort de direction artistique doit donc
+porter sur le desktop. Le mobile est une vitrine de consultation, utile
+au référencement et à l’accès au contenu, pas une seconde expérience
+graphique à concevoir indépendamment ni un environnement d’entraînement.
+Produire une déclinaison responsive simple, avec les mêmes informations,
+liens et alternatives textuelles. Cette priorité réduit le travail de
+recherche artistique mobile, sans lever les exigences de lisibilité,
+d’accessibilité, de parité éditoriale, de référencement ni les budgets et
+la matrice de recette déjà approuvés en P6.5.1.
+
+Les explorations A et B restent les références historiques du choix.
+L’arbitrage est accepté ; les maquettes définitives et leur recette
+visuelle restent à réaliser et à approuver. Le
+[cahier des charges du site](SPEC_WEBSITE.md#p652-maquettes-definitives)
+précise le parcours de finalisation. Cette décision complète celle du
+[16 décembre](#decision-site-officiel-portfolio-clisati) sans modifier
+la technologie, le périmètre produit ni le séquencement de P6.5.
+
+## P6.5.2 — Navigation, identité éditoriale et confidentialité du site
+
+Le mainteneur conserve la base Terminal Premium enrichie de Creative
+Terminal. La navigation principale affiche le logo relié à l’accueil,
+Installation, Documentation, GitHub, la langue et le thème. Documentation
+ouvre le Wiki de la langue active. Les démonstrations et le programme
+restent dans la page et gardent leurs ancres. L’action secondaire de
+l’accueil mène directement aux démonstrations.
+
+La fin de page explique en deux langues l’origine pālie du nom et la
+vocation pédagogique de Clisati. Le crédit open source cite Benoît Abot et
+relie son nom à `https://beabot.fr/` dans cette section et dans le pied de
+page. Le retour d’expérience technique sur le blog relève de P7.
+
+Une politique bilingue dédiée, reliée depuis le pied de page, distingue
+le logiciel local du site hébergé. Elle présente la préférence de thème
+du site, le rôle de GitHub Pages et les traitements constatés avant
+publication. L’identité légale de l’éditeur, le canal de contact, les
+mentions relatives aux droits et les traitements à déclarer doivent être
+confirmés avant publication. [Cahier des charges](SPEC_WEBSITE.md#confidentialite-du-site) ·
+[Origine du nom](BRAND.md#origine-du-nom-clisati).
+
+<a id="decision-p7-article-technique"></a>
+
+## P7 — Article technique et retour d’expérience après v1.0.0
+
+La publication sur beabot.fr prend la forme d’un article de blog
+approfondi et d’un retour d’expérience personnel, après la publication
+de `v1.0.0`. L’article présente les compétences mobilisées, les choix
+d’architecture et leurs motivations, les difficultés et solutions,
+la distribution multiplateforme, l’écoconception et l’accessibilité,
+la méthode de développement assisté par l’IA et le bilan critique.
+
+Le site officiel reste la référence pour découvrir et installer Clisati.
+Le blog apporte un éclairage original sans duplication substantielle du
+site, des README ou du Wiki. Les liens croisés seront ajoutés lorsque
+l’article aura une URL publiée. Cette décision actualise la forme de P7
+décrite le [16 décembre](#decision-site-officiel-portfolio-clisati).

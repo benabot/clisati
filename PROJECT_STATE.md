@@ -1798,16 +1798,135 @@ de recherche.
 La documentation Nuxt 4 a été vérifiée via Context7 et les sources
 officielles. Les ressources et la palette ont été contrôlées dans le
 dépôt. Les mesures de transfert et la recette d’accessibilité sont
-prévues lors de la qualification de la vitrine. La prochaine étape est P6.5.2, qui porte la validation de la direction
-artistique définitive et des maquettes. Les tests de P6.5.3 devront
-confirmer le choix de `noScripts`.
+prévues lors de la qualification de la vitrine. Les tests de P6.5.3
+devront confirmer le choix de `noScripts`.
+
+<a id="p652-exploration-penpot"></a>
+
+**P6.5.2 — Exploration Penpot livrée pour arbitrage le 17 décembre 2026.**
+Le [fichier de travail Clisati — Official Website](https://design.penpot.app/?screen=workspace&team-id=b4ce4fde-fc7c-81a2-8004-36a16bafb1db&project-id=d8b5dc91-8a10-80c6-8009-1c187fb827c9&file-id=6609c272-5279-8153-8009-1c18850bd3d9&page-id=6609c272-5279-8153-8009-1c18850bd3da)
+contient quatre pages, deux planches de fondations et de ressources, deux
+wireframes du parcours complet et huit explorations haute fidélité EN.
+Chaque direction couvre 1 440 et 390 px en clair et sombre avec les mêmes
+textes, la capture `pwd` et les trois affiches fixes RC2. Les fondations
+incluent un essai de texte français à 320 px dans les deux thèmes.
+
+- **A · Terminal Premium** associe un titre sans-sérif, une ouverture en
+  deux colonnes et trois démonstrations de même poids. La capture et
+  l’accès à l’installation arrivent plus haut sur ordinateur.
+- **B · Creative Terminal** sépare le titre monospace et la bannière ASCII
+  du bloc d’exercice. Elle donne à la première séance une grande affiche
+  et au raccourci `Ctrl+B` des touches dessinées, dans une grille
+  asymétrique sur ordinateur. Son rythme demande davantage de soin pour
+  les variantes étroites et les textes longs. Les accents et les touches
+  se composent en HTML et CSS statiques, avec les mêmes médias que A.
+
+Le MCP Penpot distant a servi sur ce fichier en lecture et en écriture.
+Les objets éditables, les dispositions Flex et Grid, les 52 tokens,
+les trois préréglages de thème et les trois composants ont été relus
+après enregistrement. L’import distant a utilisé les PNG versionnés
+à 1 200 × 799 px et les SVG officiels. Les trois PNG relus depuis Penpot
+sont identiques pixel par pixel aux originaux. Les SVG ont été importés
+à leur taille d’affichage pour préserver l’épaisseur des traits. Le contrôle
+de structure a retrouvé les contenus communs des huit explorations sans
+chevauchement des blocs de texte ni débordement de calque détecté.
+
+**P6.5.2 — Direction artistique approuvée le 17 décembre 2026.** Les huit
+exports PNG ont été récupérés et examinés individuellement lors de la
+reprise. A est plus directe sur ordinateur ; B apporte une identité
+terminal plus forte et une représentation utile des raccourcis, mais
+réduit les deux affiches secondaires. Les actions sont placées à une hauteur
+comparable sur les deux variantes mobiles. Le contraste des textes des
+boutons principaux a été mesuré à 12,35:1 en sombre et 5,16:1 en clair ;
+les contours des contrôles de langue et de thème de A présentent des
+ratios de 2,84:1 en sombre et 2,01:1 en clair, à corriger lorsqu’ils sont
+nécessaires à l’identification des contrôles. Ces constats portent sur
+les exports, pas sur un site intégré. Les objets Penpot et l’essai FR à
+320 px n’ont pas été revérifiés dans cette reprise.
+
+Le mainteneur approuve les dix choix de la
+[décision P6.5.2](docs/DECISIONS.md#decision-p652-direction-artistique) :
+Terminal Premium enrichie des éléments identitaires de Creative Terminal,
+avec priorité graphique à l’ordinateur et adaptation mobile sobre pour
+la consultation et le référencement. Les exigences de recette de P6.5.1
+restent inchangées. Le [cahier de finalisation](docs/SPEC_WEBSITE.md#p652-maquettes-definitives)
+précise l’ordre de réalisation, les variantes et les contrôles à effectuer.
+
+<a id="p652-reference-desktop"></a>
+
+**P6.5.2 — Référence desktop sombre EN à valider.** La page Penpot
+`04 — Final mockups` accueille le parcours complet à 1 440 px et une
+planche d’états des contrôles dans les deux thèmes. La maquette reprend
+le hero en deux colonnes et les trois affiches d’égale largeur. Les
+touches `Ctrl+B` figurent dans la méthode et l’ASCII officiel en pied de
+page. L’installation présente les cinq canaux documentés pour RC2 et
+la première séance. Les quatre pages d’exploration sont conservées.
+[Maquette de référence](https://design.penpot.app/?screen=workspace&team-id=b4ce4fde-fc7c-81a2-8004-36a16bafb1db&file-id=6609c272-5279-8153-8009-1c18850bd3d9&page-id=21720f31-2d83-8024-8009-1c55fef1b71d&board-id=21720f31-2d83-8024-8009-1c55ff4be638) ·
+[États d’interaction](https://design.penpot.app/?screen=workspace&team-id=b4ce4fde-fc7c-81a2-8004-36a16bafb1db&file-id=6609c272-5279-8153-8009-1c18850bd3d9&page-id=21720f31-2d83-8024-8009-1c55fef1b71d&board-id=21720f31-2d83-8024-8009-1c562ae9d162).
+
+Les 52 tokens et les trois composants existants ont été relus et réutilisés,
+avec deux tokens de contour de contrôle ajoutés. Leurs contrastes calculés
+sur les fonds de référence sont de 4,64:1 en sombre et 3,74:1 en clair.
+Les trois affiches et la capture du hero réutilisent les trois ressources
+PNG déjà importées dans Penpot.
+
+La relecture MCP a confirmé les onze blocs, les quatre instances de
+composant et les références aux trois captures. Les exports PNG ont
+révélé une coupure du libellé `Theme · System`. Le contrôle a été élargi
+et le texte du hero resserré pour dégager les actions. La relecture et
+l’export suivants ont confirmé le libellé entier, sans chevauchement ni
+débordement détecté dans les deux planches.
+
+**P6.5.2 — Déclinaisons après acceptation de la référence.** La page
+[`04 — Final mockups`](https://design.penpot.app/?screen=workspace&team-id=b4ce4fde-fc7c-81a2-8004-36a16bafb1db&file-id=6609c272-5279-8153-8009-1c18850bd3d9&page-id=21720f31-2d83-8024-8009-1c55fef1b71d)
+regroupe la référence révisée, les trois autres planches desktop et les
+quatre adaptations mobiles à une colonne. La maquette secondaire de
+confidentialité réutilise l’en-tête et le pied de page. Son texte EN/FR
+distingue le logiciel et le site et reste à finaliser avant publication.
+La planche d’états est conservée.
+
+Le corpus au tag RC2 compte 446 exercices dans 13 chapitres, répartis
+entre les trois niveaux documentés. Les quatre cadrages sont des
+extraits de trois PNG RC2 existants. Les liens vers les captures entières,
+les trois GIF, leurs durées et leurs poids restent présents. Les trois
+affiches occupent la même largeur. Les surfaces de la méthode et de
+l’installation rythment la lecture, et l’installation distingue les
+canaux rapides de la compilation et de Go. La section sur le nom et le
+crédit de Benoît Abot sont présents dans les deux langues.
+
+La recette de ce lot a relu les objets enregistrés et examiné les huit
+exports de la landing, la politique et les états. Le contrôle automatisé
+a confirmé les huit combinaisons, les sources et cibles communes et
+l’absence de chevauchement ou de débordement de texte détecté. L’essai
+visuel à 320 px a conduit à espacer les liens de navigation et à vérifier
+les commandes longues et les actions FR. L’export du mobile FR clair
+réappliquait deux libellés de composant incorrects malgré la relecture
+MCP. Les deux actions ont été détachées sur cette planche et leurs
+libellés natifs corrigés. Le nouvel export confirme les textes français
+et les couleurs prévues. Le contraste calculé des liens et actions cyan
+sur la surface de référence est de 12,35:1 en sombre et 5,16:1 en clair.
+Le bloc de première séance clair utilise du texte foncé sur sa surface
+teintée.
+
+**Prochaine étape.** Soumettre les planches définitives au mainteneur,
+puis poursuivre P6.5.3 après son approbation. Vérifier sur la vitrine
+construite les interactions au clavier, l’accessibilité fonctionnelle et
+les budgets de transfert. La recette de publication couvre aussi les
+mentions de confidentialité et les traitements observés.
+
+**Validation documentaire de l’arbitrage.** Le 17 décembre 2026, le
+contrôle du diff confirme un périmètre limité à quatre documents, les dix
+choix consignés, les renvois locaux ajoutés ou modifiés résolus et la
+conservation des décisions antérieures. Le parcours, l’architecture, les
+budgets, le référencement et les critères de recette de P6.5.1 sont
+inchangés. `git diff --check` réussit. Aucune validation Go, navigateur ou
+Penpot supplémentaire n’a été effectuée dans ce lot documentaire.
 [Backlog P6.5](TODO.md#p65-site-officiel).
 
 Après la publication de `v1.0.0`, [P7](TODO.md#p7-fiche-projet-clisati)
-prévoit une fiche projet sur beabot.fr, centrée sur le portfolio
-professionnel et le retour d’expérience technique. La vitrine indépendante
-`clisati-website` sur Netlify est retirée du planning.
-[Décision du 16 décembre](docs/DECISIONS.md#decision-site-officiel-portfolio-clisati).
+prévoit un article de blog technique et un retour d’expérience personnel
+sur beabot.fr, complémentaire au site officiel.
+[Décision P7](docs/DECISIONS.md#decision-p7-article-technique).
 
 ## Validation et limites de preuve
 

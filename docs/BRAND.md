@@ -1,5 +1,26 @@
 # Identité visuelle de Clisati
 
+<a id="origine-du-nom-clisati"></a>
+
+## Origine du nom Clisati
+
+Clisati associe **CLI** (*Command Line Interface*) au pāli **sati**. La
+transmission relève de la vocation du projet. La pratique régulière et
+attentive aide à assimiler et à retenir les connaissances du terminal.
+Ce choix éditorial ne constitue pas une recherche d’antériorité ni une
+validation juridique du nom. Le vocabulaire de la marque reste pédagogique.
+
+| Terme | Contexte | Signification |
+| --- | --- | --- |
+| *sati* | Pāli bouddhique | Attention consciente, mémoire et rappel. C’est la référence de Clisati. |
+| *smṛti* | Sanskrit | Mémoire, souvenir. Terme apparenté au pāli *sati*. |
+| *Satī* | Sanskrit, hindouisme | Déesse, épouse de Shiva. Le terme désigne aussi l’épouse vertueuse dans son acception traditionnelle. |
+| *sati* | Anglais historique, contexte hindou | Désigne la pratique d’immolation des veuves. |
+
+[Dictionnaire de la Pāli Text Society](https://www.discoveringbuddha.org/wp-content/uploads/2016/06/TWRD-1921-25-Pali-English-Dictionary-PTS.pdf#page=1821).
+
+## Signe et slogans
+
 Le symbole terminal repose sur trois couches cyan, menthe et fuchsia qui
 évoquent les trois niveaux d’apprentissage. Le mot-symbole **CLISATI** est
 angulaire et incliné. D’après le `BRAND.md` du kit original du 11 décembre

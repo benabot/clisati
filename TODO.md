@@ -382,7 +382,7 @@ de préparation déjà réalisées.
 | Avant la candidate | P5.4, l’optimisation CI et la chaîne de release sont intégrées dans `dev`. La remédiation du [rapport différentiel](#audit-differentiel-final) est intégrée au SHA de la candidate. |
 | Version candidate | La [qualification de `v1.0.0-rc.2`](#p51-premiere-candidate) et l’acceptation des réserves macOS ont clôturé P5 le 16 décembre 2026. |
 | Lancement | Suivre P6.1 à P6.6 dans l’ordre. La release publique bilingue exige traductions et recettes validées, binaires et installateurs vérifiés, validation de [P5.1.1](#p511-shell-independence), README fidèle, Pages et Wiki EN/FR, licence et contribution. Les annonces suivent un essai complet de découverte, d’installation et de première séance. La [publication de `v1.0.0`](#p66-publication-officielle) et la communication requièrent une autorisation explicite. |
-| Après `v1.0.0` | Créer la [fiche projet P7 sur beabot.fr](#p7-fiche-projet-clisati). |
+| Après `v1.0.0` | Publier le [retour d’expérience technique P7 sur beabot.fr](#p7-fiche-projet-clisati). |
 
 Le choix entre bêta technique et sortie publique unique reste ouvert.
 Une bêta apporte des retours plus tôt sur les plateformes et l'installation,
@@ -1065,9 +1065,20 @@ sans achat ni réservation de nom de domaine.
     `website/`, les routes EN et FR sous `/clisati/`, le thème système
     avec choix mémorisé, les budgets, la matrice Chromium, Firefox, Safari
     macOS et Safari mobile, et la réutilisation des dix médias existants.
-  - [ ] **P6.5.2 — Direction artistique, wireframes et maquettes.**
-    Valider la hiérarchie, la lisibilité et l’identité en EN/FR,
-    clair/sombre et aux formats mobile et ordinateur.
+  - [x] **P6.5.2 — Exploration et arbitrage de la direction artistique.**
+    [Explorations Penpot livrées](PROJECT_STATE.md#p652-exploration-penpot)
+    avec les fondations, les deux wireframes et les huit maquettes EN
+    clair/sombre aux largeurs de 1 440 et 390 px. Le MCP distant a été
+    vérifié sur le fichier cible en lecture, écriture et relecture.
+    Les huit maquettes ont été examinées visuellement ; le mainteneur a
+    [approuvé le 17 décembre](docs/DECISIONS.md#decision-p652-direction-artistique)
+    Terminal Premium enrichie de Creative Terminal, avec priorité desktop.
+  - [ ] **P6.5.2 — Maquettes définitives et validation.** Suivre le
+    [cahier de finalisation Penpot](docs/SPEC_WEBSITE.md#p652-maquettes-definitives).
+    [Référence révisée, huit combinaisons et modèle de confidentialité](PROJECT_STATE.md#p652-reference-desktop)
+    dans Penpot. Soumettre les planches définitives au mainteneur avant
+    P6.5.3. Les critères de recette de P6.5.1 restent applicables à la
+    vitrine construite.
   - [ ] **P6.5.3 — Architecture Nuxt et design system.** Vérifier les
     deux routes prérendues, les tokens et les replis sous le préfixe Pages.
     Confirmer `noScripts` par les tests techniques.
@@ -1077,6 +1088,10 @@ sans achat ni réservation de nom de domaine.
     la recette d’accessibilité et rejouer les parcours après correction.
   - [ ] **P6.5.6 — GitHub Pages et recette finale.** Déployer après
     autorisation, vérifier les parcours publics puis renseigner Website.
+    Avant publication, valider la [politique de confidentialité bilingue](docs/SPEC_WEBSITE.md#confidentialite-du-site),
+    l’identité et les coordonnées de l’éditeur, le canal de contact,
+    les traitements observés de l’hébergeur et les modalités d’exercice
+    des droits applicables.
 
 <a id="p66-publication-officielle"></a>
 
@@ -1127,12 +1142,16 @@ relèvent de la [qualification de la candidate](#p51-premiere-candidate).
 
 <a id="p7-fiche-projet-clisati"></a>
 
-## P7 — Fiche projet Clisati sur beabot.fr
+## P7 — Article technique et retour d’expérience sur beabot.fr
 
-- [ ] Après publication de `v1.0.0`, créer une fiche Clisati sur beabot.fr
-  pour le portfolio professionnel du mainteneur. Présenter le projet et
-  son retour d’expérience technique, avec un lien vers le site officiel.
-  [Décision de périmètre](docs/DECISIONS.md#decision-site-officiel-portfolio-clisati).
+- [ ] Après publication de `v1.0.0`, publier un article de blog technique
+  approfondi et personnel. Y traiter les compétences mobilisées, les choix
+  d’architecture, les difficultés et leurs solutions, la distribution
+  multiplateforme, l’écoconception, l’accessibilité, le développement
+  assisté par l’IA et le bilan critique. Le site officiel reste la référence
+  produit et installation. Éviter la duplication avec le site, les README
+  et le Wiki, puis établir les liens croisés lorsque l’article est publié.
+  [Décision de périmètre](docs/DECISIONS.md#decision-p7-article-technique).
 
 ## Compléments différés après clôture de P1
 

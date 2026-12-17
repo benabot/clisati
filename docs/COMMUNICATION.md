@@ -268,6 +268,18 @@ Pour `awesome-cli-apps`, conserver comme matière factuelle l’apprentissage
 par exercices, le corpus anglais et français, le hors-ligne et le lien
 du dépôt. Rédiger l’entrée et la PR de première main après éligibilité.
 
+## P7 — Retour d’expérience sur beabot.fr
+
+Après `v1.0.0`, le blog accueille un article technique personnel destiné
+aux lecteurs qui veulent comprendre la réalisation du projet. Les sujets
+couvrent les compétences mobilisées, l’architecture, les difficultés et
+solutions, la distribution multiplateforme, l’écoconception et
+l’accessibilité, la méthode assistée par l’IA et le bilan critique.
+Le site officiel présente le produit et l’installation. Le blog renverra
+vers lui et les liens croisés seront posés à publication, avec l’URL réelle.
+Le contenu apporte un éclairage complémentaire au site, aux README et au
+Wiki. [Décision P7](DECISIONS.md#decision-p7-article-technique).
+
 ## Suivi du lancement
 
 Le mainteneur relève les compteurs avant la première annonce, puis à J+1,

@@ -1,6 +1,8 @@
 # Clisati — Cahier des charges du site officiel
 
 P6.5.1 · Validé par le mainteneur · 17 décembre 2026.
+Complété par l’[arbitrage P6.5.2](DECISIONS.md#decision-p652-direction-artistique)
+du même jour ; maquettes définitives en attente.
 
 ## Objectif et décisions acquises
 
@@ -10,13 +12,13 @@ consolider leurs automatismes. Elle doit rendre l’exercice compréhensible dè
 l’arrivée, montrer une séance réelle, expliquer la méthode pédagogique, puis
 conduire au bon téléchargement, au Wiki et aux canaux de contribution.
 
-Le mainteneur a retenu **une page par langue avec des ancres partageables**
+Le mainteneur a retenu **une page d’accueil par langue avec des ancres partageables**
 et **la réutilisation des dix médias existants**, avec légendes et descriptions
 éditoriales en anglais et en français. Aucune capture supplémentaire n’est
 requise. La [décision du 16 décembre](DECISIONS.md#decision-site-officiel-portfolio-clisati)
 fixe Nuxt 4, TypeScript, CSS natif et la génération statique sur GitHub Pages
 via GitHub Actions. L’URL cible est `https://benabot.github.io/clisati/`.
-La fiche portfolio sur beabot.fr relève de [P7](../TODO.md#p7-fiche-projet-clisati).
+Le retour d’expérience technique sur beabot.fr relève de [P7](../TODO.md#p7-fiche-projet-clisati).
 
 La pratique reste dans la CLI. Le site présente le produit et redirige vers
 les ressources de référence. Son périmètre exclut le terminal dans le
@@ -33,23 +35,41 @@ sur un petit écran où les caractères de la capture se lisent difficilement.
 
 | Section ou ancre | Objectif et contenu | Médias et interactions |
 | --- | --- | --- |
-| En-tête | Accéder aux démonstrations, au programme, à l’installation et au Wiki. Choisir la langue. | Marque officielle, lien d’évitement et liens HTML. L’ordre visuel suit l’ordre du clavier. |
+| En-tête | Revenir à l’accueil par le logo, accéder à Installation, Documentation et GitHub, choisir la langue et le thème. | Documentation ouvre le Wiki de la langue active. Lien d’évitement et liens HTML, avec un ordre visuel cohérent avec le clavier. |
 | Accueil | Présenter **Make your terminal second nature.** et expliquer en une phrase que Clisati fait pratiquer les commandes et raccourcis dans son propre terminal. | Exercice `pwd` en capture fixe. Actions Installer Clisati et Voir les démonstrations. Lien vers l’image à sa taille native. |
 | `#demo` | Montrer la première séance, la capture réelle d’un raccourci et l’examen de la progression. | Trois affiches fixes associées aux GIF. Lien ou commande de lecture explicite, durée et taille annoncées, légende et déroulé textuel dans la langue active. |
 | `#method` | Présenter **Learn the terminal by doing.** puis la séquence pratiquer, comprendre, réviser. Expliquer les QCM, la correction et les modes Learn et Review avec leurs règles réelles. | Exemple de correction et capture du QCM accessible à la demande. Traduction du passage montré. |
 | `#curriculum` | Donner l’étendue du programme, des exemples, les trois niveaux et le lien vers le détail des 13 chapitres. | Trois groupes éditoriaux. La liste des chapitres et l’écran des préférences peuvent s’ouvrir à la demande. |
 | `#compatibility` | Identifier les distributions et architectures proposées. Comprendre les prérequis du terminal et le recours au mode texte si nécessaire. | Tableau système et architecture ou groupes sémantiques adaptés aux écrans étroits. Renvoyer vers la matrice détaillée. |
-| `#privacy` | Expliquer l’entraînement hors ligne après installation, la progression locale, la comparaison textuelle des commandes et l’absence de compte et de télémétrie dans le logiciel. | Texte court. Distinguer les données du logiciel et le choix de thème du site. |
+| `#privacy` | Expliquer l’entraînement hors ligne après installation, la progression locale et l’absence de compte et de télémétrie dans le logiciel. | Texte court. La politique de confidentialité présente le stockage du thème du site. |
 | `#installation` | Choisir le canal, vérifier le téléchargement et lancer une première séance. | Canaux visibles et accessibles par ancre. Commandes sélectionnables et libellées par plateforme. Liens vers les fichiers, les SHA-256 et la release exacte. |
 | `#faq` | Répondre aux questions sur le réseau, le compte, Go, les outils enseignés, le terminal compatible et l’emplacement de la progression. | Éléments natifs `details` et `summary`. Renvoyer vers le Wiki pour les procédures. |
 | `#documentation` et `#community` | Accéder au Wiki EN ou FR, à l’historique des versions, à la feuille de route et aux instructions de contribution. | Liens vers le dépôt, les Issues et le signalement de sécurité. Publier le lien Discussions après vérification de son ouverture publique. |
-| Pied de page | Retrouver la version présentée, la licence MIT et l’installation. | Liens stables et seconde entrée vers l’installation. |
+| `#about` | Expliquer l’origine du nom et identifier le projet open source de Benoît Abot. | Texte bref en EN et FR. Lier le nom de l’auteur à `https://beabot.fr/`. |
+| Pied de page | Retrouver la version, la licence MIT, l’auteur, la politique de confidentialité et l’installation. | Liens HTML vers les ressources et la politique de la langue active. |
 
 Privilégier une rédaction idiomatique pour chaque langue. Conserver les
 slogans anglais de la marque, avec `lang="en"` dans la page française. Les
 deux éditions couvrent les mêmes décisions d’installation, limites et gestes.
 Les libellés, textes alternatifs, états de contrôle et métadonnées suivent la
 langue de la page. Les médias signalent que l’interface filmée est en anglais.
+
+<a id="confidentialite-du-site"></a>
+
+### Politique de confidentialité éditoriale
+
+Prévoir deux pages statiques secondaires, `/clisati/privacy/` et
+`/clisati/fr/confidentialite/`, via un gabarit commun qui réutilise
+l’en-tête, le pied de page, les préférences et la typographie du site.
+Le texte couvre les données de progression et de préférences du logiciel,
+leur gestion locale et les accès réseau d’installation, puis l’hébergement
+du site, les liens externes et la mémorisation locale facultative du thème.
+L’objectif du site reste l’absence de publicité, d’analytics et de suivi
+marketing. GitHub indique notamment journaliser l’adresse IP des visiteurs
+de GitHub Pages à des fins de sécurité. Vérifier les traitements observés,
+les rôles, le contact et les mentions applicables avant la publication.
+[GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages) ·
+[Politique de confidentialité de GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
 ### Vérité produit et installation
 
@@ -94,13 +114,24 @@ publication stable. Après l’installation, proposer `clisati --version` et
 
 ## Direction artistique et médias
 
-La direction proposée est un terminal premium, avec une grande capture
-et des lignes de lecture sobres. Sur écran large, placer le texte et les
-deux actions à côté de la capture. Sur écran étroit, garder l’ordre texte,
-actions, aperçu. Alterner de grandes séquences éditoriales et des listes
-courtes plutôt que de fractionner la page en petites cartes. Employer les
-filets et l’espace pour rythmer la lecture. Réserver la monospace aux
+La direction retenue est **Terminal Premium enrichie de Creative
+Terminal**, conformément à l’[arbitrage P6.5.2](DECISIONS.md#decision-p652-direction-artistique).
+Le desktop constitue la référence de conception. Sur écran large, placer
+le texte et les deux actions à côté de la grande capture authentique. Sur
+écran étroit, garder l’ordre texte, actions, aperçu dans une déclinaison
+simple à une colonne. Alterner de grandes séquences éditoriales et des
+listes courtes plutôt que de fractionner la page en petites cartes. Employer
+les filets et l’espace pour rythmer la lecture. Réserver la monospace aux
 commandes, raccourcis et légendes techniques.
+
+Privilégier le thème sombre comme référence artistique et dériver un
+thème clair cohérent. Conserver le thème système par défaut. Utiliser les
+accents de marque selon les usages : cyan pour les commandes et actions,
+fuchsia pour les raccourcis et menthe pour la progression. Donner un poids
+visuel comparable aux trois démonstrations. Reprendre le traitement
+graphique des touches de B avec des libellés explicites (`kbd` lors de
+l’intégration), mais pas sa grille fortement asymétrique. Employer
+ponctuellement l’ASCII officiel dans une section secondaire, hors du hero.
 
 Retenir d’Atuin la place donnée au produit, de Ghostty la sobriété terminal,
 de Charm le caractère des accents, de Zed la hiérarchie éditoriale, de Learn
@@ -128,6 +159,56 @@ déroulé. Un lien clairement identifié permet encore d’ouvrir le GIF à la
 demande. La page conserve les déroulés lorsque les médias échouent.
 [Provenance, durées et octets](DEMONSTRATIONS.md) ·
 [Ressources de marque](BRAND.md#choisir-une-ressource)
+
+<a id="p652-maquettes-definitives"></a>
+
+### P6.5.2 — Finalisation des maquettes dans Penpot
+
+L’arbitrage est acquis. Les opérations suivantes restent à réaliser dans
+le [fichier Penpot existant](../PROJECT_STATE.md#p652-exploration-penpot),
+sans modifier les explorations historiques ni commencer l’intégration.
+
+1. **Consolider la référence desktop.** Reprendre les wireframes complets
+   et la structure de A ; appliquer les accents, les touches illustrées et
+   les détails techniques retenus de B. Stabiliser d’abord le desktop
+   sombre EN à 1 440 px. Clarifier dans le hero la pratique locale, les
+   plateformes macOS/Linux, la disponibilité EN/FR et la correction sans
+   exécution des commandes. Éviter les répétitions de ces informations.
+2. **Compléter le parcours.** Traiter toutes les sections et ancres de la
+   [table de contenu](#parcours-et-contenu), notamment la méthode, les trois
+   familles du corpus, les plateformes, la confidentialité, l’installation,
+   la FAQ, la documentation et la communauté. Présenter les canaux RC2
+   réellement publics, sans anticiper le PKG ou le tap stable. Conserver
+   les trois affiches, différencier le rôle de `pwd` dans le hero et la
+   première démonstration et rendre les légendes compréhensibles seules.
+3. **Consolider le système de design.** Relire les 52 tokens et les trois
+   composants existants avant de les étendre. Définir les usages de chaque
+   accent, les surfaces, la typographie, les filets, les espacements et les
+   états utiles. Corriger le contraste des contours de contrôles, prévoir
+   le focus, les états sélectionnés, les retours à la ligne et les liens de
+   lecture explicites avec durée et taille. Prévoir thème Système/Clair/
+   Sombre, navigation et choix de langue, états des démonstrations et FAQ.
+   Ne pas figer la structure à des hauteurs dépendant du texte anglais.
+4. **Décliner puis relire.** Produire quatre planches desktop complètes
+   à 1 440 px (EN/FR, clair/sombre), puis quatre planches mobiles complètes
+   à 390 px avec les mêmes contenus et composants, empilés sans recherche
+   graphique indépendante. Contrôler à 1 280 px et à 320 px les zones
+   sensibles : navigation, actions, titres, commandes, tableaux, touches,
+   libellés français et légendes. Les actions peuvent revenir à la ligne ;
+   aucune disposition étroite ne doit masquer les informations essentielles.
+   La priorité desktop ne retire ni les contenus du mobile ni les critères
+   de recette responsive, d’accessibilité et de référencement de P6.5.1.
+5. **Soumettre à validation.** Relire les huit planches exportées et leurs
+   objets Penpot, vérifier les ressources officielles, la parité EN/FR,
+   les deux thèmes, la hiérarchie, les actions, les contrastes calculables,
+   les textes longs, les marges et l’absence de chevauchement. Consigner
+   les résultats, les ressources et les limites dans l’état du projet.
+   Obtenir l’approbation du mainteneur avant P6.5.3.
+
+Les maquettes ne certifient ni le comportement des contrôles au clavier,
+ni la conformité WCAG, ni les budgets réseau. Leurs états et équivalents
+textuels préparent les tests de la vitrine construite. La validation des
+maquettes ne dispense pas de la recette prévue en P6.5.5 et P6.5.6.
 
 ## Architecture recommandée
 
@@ -290,7 +371,7 @@ détectables et la recette manuelle confirme les parcours et états rendus.
 
 | Type | Contrôles d’acceptation |
 | --- | --- |
-| Build et typage | Générer les deux pages sous le chemin de base, vérifier TypeScript strict et la parité des catalogues, des ancres et des canaux affichés. Vérifier 404, médias, canonical, hreflang, titres, descriptions et sitemap. |
+| Build et typage | Générer les accueils et les politiques EN/FR sous le chemin de base, vérifier TypeScript strict et la parité des catalogues, des ancres et des canaux affichés. Vérifier 404, médias, canonical, hreflang, titres, descriptions et sitemap. |
 | Navigateur automatisé | Avec Playwright, tester les accès directs, les liens d’installation, la préservation des ancres au changement de langue avec script, le repli sans script, la persistance du thème, le stockage refusé et le chargement volontaire d’un seul GIF. Contrôler et documenter les réponses d’échec des médias. |
 | Accessibilité automatisée | Utiliser axe-core sur les deux pages et les deux thèmes, au repos et avec une démonstration ouverte. Vérifier le HTML généré, la hiérarchie des titres, les landmarks, les noms accessibles, les alternatives et les contrastes détectables. Corriger les violations constatées et examiner les contrôles que l’outil ne peut conclure. |
 | Clavier et tactile | Parcourir lien d’évitement, navigation, changement de langue, thème, FAQ et démonstrations. Vérifier le focus visible et non masqué, l’absence de piège, la restitution du focus et l’accès sans survol. Viser des cibles de 24 × 24 pixels CSS au minimum, sous réserve des exceptions WCAG. |
@@ -322,7 +403,9 @@ suivants.
 - Réutiliser les dix médias existants avec des descriptions localisées.
   Aucune nouvelle capture n’est requise.
 
-La direction artistique définitive et les maquettes seront validées en
-P6.5.2. Les essais techniques de P6.5.3 détermineront si `noScripts` convient
-aux deux pages, à leurs scripts locaux et à leurs replis.
+La direction artistique est approuvée par la
+[décision P6.5.2 du 17 décembre](DECISIONS.md#decision-p652-direction-artistique).
+La finalisation et l’approbation des maquettes restent requises en P6.5.2.
+Les essais techniques de P6.5.3 détermineront si `noScripts` convient aux
+deux pages, à leurs scripts locaux et à leurs replis.
 [Backlog P6.5](../TODO.md#p65-site-officiel).
