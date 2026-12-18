@@ -35,6 +35,9 @@ Le slogan a été composé en DejaVu Sans Mono puis converti en tracés.
 ## Choisir une ressource
 
 Les exports fournis sont dans [`docs/assets/brand/`](assets/brand/).
+Le dépôt logiciel reste la référence de marque. Le dépôt vitrine indépendant
+réutilise des copies explicites et versionnées des ressources nécessaires.
+[Décision](DECISIONS.md#decision-p65-site-depot-independant).
 
 | Usage | Ressources |
 | --- | --- |
@@ -46,7 +49,7 @@ Les exports fournis sont dans [`docs/assets/brand/`](assets/brand/).
 | Bannière README avec fond intégré, 1280 × 420 | [Version sombre](assets/brand/clisati-readme-dark.svg) · [Version claire et de repli](assets/brand/clisati-readme-light.svg) |
 | GitHub Social Preview, image 1280 × 640 | [Social Preview PNG](assets/brand/clisati-social-dark.png) |
 | Avatar carré lorsque le canal le permet | [Avatar PNG 512 × 512](assets/brand/clisati-avatar.png) |
-| Favicon pour GitHub Pages et la vitrine Nuxt/Netlify | [Favicon ICO](assets/brand/favicon.ico) |
+| Favicon pour le site officiel Nuxt/Netlify | [Favicon ICO](assets/brand/favicon.ico) |
 | Source de l’icône du futur installateur macOS | [Symbole vectoriel transparent](assets/brand/clisati-symbol-dark.svg) |
 | Bannière texte et référence de couleurs | [Slant Spectrum ASCII](assets/brand/clisati-ascii.txt) · [Palette JSON](assets/brand/palette.json) |
 

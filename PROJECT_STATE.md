@@ -15,7 +15,7 @@ La révision éditoriale finale sur `codex/p6-media-readme` centre la bannière,
 les badges MIT et RC2, le titre, l’accroche, les chiffres et les liens
 d’accès direct dans les deux langues. Le GIF principal de 961 702 octets
 est visible directement. Le PNG du QCM s’affiche au centre à 640 px au
-maximum, avec un accès à sa taille d’origine. Le Wiki et GitHub Pages
+maximum, avec un accès à sa taille d’origine. Le Wiki et le site officiel
 pourront reprendre les médias depuis un SHA qui contient le lot.
 
 Les commandes et liens d’installation de la première version du lot sont
@@ -1779,13 +1779,13 @@ reste obligatoire avant la diffusion de `v1.0.0-rc.1`.
 [Périmètre et critères d’acceptation](TODO.md#p511-shell-independence).
 
 Le lancement P6 est planifié autour du dépôt source et de son README bilingue,
-du site officiel sur GitHub Pages, du Wiki utilisateur EN/FR,
+du site officiel sur Netlify, du Wiki utilisateur EN/FR,
 des installateurs et binaires sur GitHub Releases, et des Issues et
 Discussions. Il est prévu sans achat ni réservation de nom de domaine.
 
 Le [cahier des charges P6.5.1](docs/SPEC_WEBSITE.md) est approuvé
-par le mainteneur. Les choix validés couvrent `website/`, les routes
-EN à la racine et FR sous `/fr/` avec le préfixe `/clisati/`, le thème
+par le mainteneur. Les choix initiaux de dépôt et de routes sont remplacés
+par la [décision du 18 décembre](docs/DECISIONS.md#decision-p65-site-depot-independant). Les autres choix couvrent le thème
 système avec choix manuel mémorisé, tous les budgets d’écoconception
 et la recette sur Chromium, Firefox, Safari macOS et Safari mobile.
 Le site réutilisera les dix médias existants avec des descriptions
@@ -1908,8 +1908,9 @@ sur la surface de référence est de 12,35:1 en sombre et 5,16:1 en clair.
 Le bloc de première séance clair utilise du texte foncé sur sa surface
 teintée.
 
-**Prochaine étape.** Soumettre les planches définitives au mainteneur,
-puis poursuivre P6.5.3 après son approbation. Vérifier sur la vitrine
+**Prochaine étape.** Les maquettes définitives sont approuvées par le
+mainteneur et intégrées dans `dev` à `f310206`. Poursuivre P6.5.3
+dans le dépôt vitrine indépendant après intégration du lot documentaire. Vérifier sur la vitrine
 construite les interactions au clavier, l’accessibilité fonctionnelle et
 les budgets de transfert. La recette de publication couvre aussi les
 mentions de confidentialité et les traitements observés.
@@ -1927,6 +1928,20 @@ Après la publication de `v1.0.0`, [P7](TODO.md#p7-fiche-projet-clisati)
 prévoit un article de blog technique et un retour d’expérience personnel
 sur beabot.fr, complémentaire au site officiel.
 [Décision P7](docs/DECISIONS.md#decision-p7-article-technique).
+
+## P6.5 — Séparation du site officiel (18 décembre 2026)
+
+La [décision architecturale](docs/DECISIONS.md#decision-p65-site-depot-independant) prévoit le dépôt
+`benabot/clisati-website`, Nuxt 4 statique et Netlify à
+`https://clisati.beabot.fr/` (EN `/`, FR `/fr/`). Le dépôt Go et sa
+CI restent inchangés. Le dossier local `cli-drill` est conservé.
+Les médias sont copiés explicitement et versionnés dans la vitrine.
+Le diagnostic DNS est effectué ; aucune modification DNS ni publication
+Netlify n’est réalisée. Préserver le portfolio et la messagerie ; attendre
+la validation de la migration mail avant toute intervention DNS.
+GoatCounter reste désactivé tant que conformité et budget réseau ne sont
+pas validés. Aucune télémétrie dans le logiciel.
+La création du dépôt vitrine, le build et la recette restent à faire.
 
 ## Validation et limites de preuve
 

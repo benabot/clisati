@@ -23,6 +23,16 @@ l'embarquement dans `data/defaults.go` et le corpus dans `data/chapters/`.
 Les données éditables sont des sources pédagogiques maintenues dans le projet ;
 aucun dossier utilisateur ne remplace automatiquement le corpus intégré.
 
+## Frontière avec le site officiel
+
+Le site officiel relève du dépôt indépendant `benabot/clisati-website`
+(Nuxt 4 statique, Netlify). Il ne fait pas partie du module Go, de sa CI
+ni de ses artefacts. Les informations produit et les ressources de marque
+restent référencées dans le dépôt logiciel ; les copies utiles sont
+versionnées dans le site. Aucun couplage d’exécution ni télémétrie du
+logiciel. [Décision](DECISIONS.md#decision-p65-site-depot-independant) ·
+[Cahier des charges](SPEC_WEBSITE.md).
+
 ## Packages conservés
 
 | Package | Responsabilité cible |

@@ -88,6 +88,13 @@ L'état des retraits et du stockage est décrit dans `PROJECT_STATE.md` ; ne pas
 planifier à nouveau un retrait déjà réalisé ni déclarer toute la V2 terminée.
 Ne pas créer de répertoires réservés à des intégrations futures.
 
+Le site officiel est développé dans le dépôt indépendant
+`benabot/clisati-website`. Ne pas initialiser Nuxt ni ajouter de CI web
+dans ce dépôt Go. Les documents produit et de marque restent les références.
+Les règles de sécurité et de qualification Go restent inchangées.
+La mesure d’audience éventuelle du site ne permet aucune télémétrie
+applicative. [Décision](docs/DECISIONS.md#decision-p65-site-depot-independant).
+
 ## État, backlog et documentation
 
 `PROJECT_STATE.md` décrit l'implémentation et la transition ; `TODO.md` porte

@@ -29,7 +29,7 @@ l’appareil, sans compte utilisateur ni télémétrie.
 | About | Description, Topics et Website vides. | **Learn the terminal by doing. An offline trainer for Unix commands and Bash and Zsh shortcuts.** |
 | Topics | Aucun topic. | `cli`, `tui`, `terminal`, `shell`, `learning`, `golang`. |
 | Social Preview | La page publique annonce une carte `opengraph.githubassets.com` générée par GitHub. Le réglage privé n’a pas été inspecté. | Dans **Settings → Social preview**, choisir [clisati-social-dark.png](assets/brand/clisati-social-dark.png). Le PNG fait 1 280 × 640 px et 50 953 octets. L’examen visuel confirme que le logotype et le slogan sont lisibles sur fond sombre avec de la marge. Vérifier la carte rendue sur le lien du dépôt après chargement et rafraîchissement des caches. [Dimensions GitHub](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/customizing-your-repositorys-social-media-preview) |
-| Website | Pages désactivé. L’URL attendue `https://benabot.github.io/clisati/` répond 404. | Garder le champ vide jusqu’au déploiement P6.5. Renseigner l’URL effectivement déployée après vérification publique de la navigation EN/FR et des liens Installation, Wiki et Releases. [Cahier des charges](../TODO.md#p65-site-officiel) · [Benchmark](P65_LANDING_PAGE_BENCHMARK.md) |
+| Website | Site Netlify indépendant prévu à `https://clisati.beabot.fr/`, non publié. | Garder le champ vide jusqu’au déploiement P6.5. Renseigner l’URL effectivement déployée après vérification publique de la navigation EN/FR et des liens Installation, Wiki et Releases. [Cahier des charges](../TODO.md#p65-site-officiel) · [Benchmark](P65_LANDING_PAGE_BENCHMARK.md) |
 | Vitrine, badges et licence | `main`, branche par défaut, affiche encore CLI-Drill et ne contient pas la licence du projet actuel. Sur `dev`, les README validés ont deux badges statiques, MIT et RC2, reliés au fichier de licence et à la candidate publique. | Suivre la promotion de `main` en P6.6. Avant toute annonce, contrôler le rendu public des deux badges, la reconnaissance MIT et les liens vers l’installation, la stable, les deux Wiki et les Issues. La mise à jour des références à la RC2 relève de la préparation de la stable. |
 | Contribution | Les deux README et le Wiki expliquent comment signaler un problème ou proposer un changement. `SECURITY.md` décrit le canal privé. Aucun guide autonome ni modèle d’issue ou de PR détecté sur `dev`. | Les consignes existantes couvrent l’ouverture. Garder la contribution en EN ou FR. Vérifier à la sortie que la politique de sécurité correspond à la stable et que le signalement privé est accessible. |
 | Issues et Discussions | Issues activées, zéro issue ouverte, libellés GitHub standard. Discussions désactivées. | Conserver `bug`, `documentation` et, au besoin, `enhancement`. Activer Discussions avec accord du mainteneur et ouvrir trois catégories **Announcements / Annonces**, **Q&A / Questions** et **Feedback / Retours**. |
@@ -296,7 +296,11 @@ fournissent les retours volontaires.
 
 Les étoiles restent un indicateur secondaire de visibilité. Aucun pixel,
 UTM, identifiant utilisateur, collecte de progression ou télémétrie
-applicative n’entre dans ce suivi.
+applicative n’entre dans ce suivi. GoatCounter pourra compléter les
+indicateurs par des statistiques agrégées du site uniquement (pages,
+provenances, langues et clics utiles), après validation de la conformité
+et du budget réseau. Ces statistiques ne mesurent pas les installations
+ni les séances réelles. [Décision](DECISIONS.md#decision-p65-site-depot-independant).
 [Compteurs des fichiers de release](https://docs.github.com/en/rest/releases/assets) ·
 [Trafic GitHub](https://docs.github.com/en/repositories/viewing-activity-and-data-for-your-repository/viewing-traffic-to-a-repository)
 

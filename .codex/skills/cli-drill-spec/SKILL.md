@@ -24,6 +24,12 @@ le minimum déclaré, les versions testées et la version de production des
 artefacts. La [matrice de compatibilité](../../../docs/COMPATIBILITY.md)
 consigne les preuves par plateforme et les limites de qualification.
 
+Cette skill couvre le dépôt logiciel Go. Le site officiel Nuxt relève
+du dépôt indépendant `benabot/clisati-website` ; ne pas déplacer cette
+skill ni initialiser le site dans le dépôt Go. La mesure d’audience
+éventuelle du site ne modifie pas les garanties du logiciel.
+[Décision](../../../docs/DECISIONS.md#decision-p65-site-depot-independant).
+
 ## Contraintes qui orientent le travail
 
 - Construire l'entraînement autour du corpus YAML intégré, de la saisie de

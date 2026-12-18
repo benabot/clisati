@@ -999,9 +999,9 @@ l’objet d’un suivi distinct.
 
 Le dépôt GitHub principal accueille le code, le README bilingue et les
 contributions. Intégrer l’identité Clisati dans les README, le Wiki,
-GitHub Pages et les démonstrations CleanShot X. GitHub Releases distribue
-les installateurs et binaires validés en P5. Utiliser les adresses GitHub,
-sans achat ni réservation de nom de domaine.
+le site officiel Netlify et les démonstrations CleanShot X. GitHub Releases distribue
+les installateurs et binaires validés en P5. Utiliser le sous-domaine
+`clisati.beabot.fr`, sans achat de domaine supplémentaire.
 [Décision sur le site officiel et le portfolio](docs/DECISIONS.md#decision-site-officiel-portfolio-clisati).
 
 - [x] <a id="p61-demonstrations"></a> **P6.1 — Démonstrations CleanShot X et GIF.**
@@ -1062,7 +1062,7 @@ sans achat ni réservation de nom de domaine.
   - [x] **P6.5.1 — Rédaction.** Cahier des charges, budgets proposés et
     critères de recette documentés.
   - [x] **P6.5.1 — Validation.** Cahier approuvé. Le mainteneur a validé
-    `website/`, les routes EN et FR sous `/clisati/`, le thème système
+    les routes EN `/` et FR `/fr/` selon la [révision du 18 décembre](docs/DECISIONS.md#decision-p65-site-depot-independant), le thème système
     avec choix mémorisé, les budgets, la matrice Chromium, Firefox, Safari
     macOS et Safari mobile, et la réutilisation des dix médias existants.
   - [x] **P6.5.2 — Exploration et arbitrage de la direction artistique.**
@@ -1073,21 +1073,26 @@ sans achat ni réservation de nom de domaine.
     Les huit maquettes ont été examinées visuellement ; le mainteneur a
     [approuvé le 17 décembre](docs/DECISIONS.md#decision-p652-direction-artistique)
     Terminal Premium enrichie de Creative Terminal, avec priorité desktop.
-  - [ ] **P6.5.2 — Maquettes définitives et validation.** Suivre le
+  - [x] **P6.5.2 — Maquettes définitives et validation.** Suivre le
     [cahier de finalisation Penpot](docs/SPEC_WEBSITE.md#p652-maquettes-definitives).
     [Référence révisée, huit combinaisons et modèle de confidentialité](PROJECT_STATE.md#p652-reference-desktop)
-    dans Penpot. Soumettre les planches définitives au mainteneur avant
-    P6.5.3. Les critères de recette de P6.5.1 restent applicables à la
+    dans Penpot. Maquettes approuvées et intégrées dans `dev` à `f310206`. Les critères de recette de P6.5.1 restent applicables à la
     vitrine construite.
-  - [ ] **P6.5.3 — Architecture Nuxt et design system.** Vérifier les
-    deux routes prérendues, les tokens et les replis sous le préfixe Pages.
+  - [ ] **P6.5.3 — Architecture Nuxt et design system.** Créer le dépôt
+    indépendant `benabot/clisati-website`, sa CI web et le socle Nuxt.
+    Vérifier les routes prérendues, les tokens et les replis à la racine.
     Confirmer `noScripts` par les tests techniques.
   - [ ] **P6.5.4 — Vitrine bilingue.** Vérifier la parité éditoriale,
     les médias à la demande et les liens d’installation de la version publique.
+    Préparer GoatCounter et la confidentialité bilingue ; garder la mesure
+    désactivée sans validation réglementaire et du budget réseau.
   - [ ] **P6.5.5 — Audits et remédiations.** Mesurer les budgets, effectuer
     la recette d’accessibilité et rejouer les parcours après correction.
-  - [ ] **P6.5.6 — GitHub Pages et recette finale.** Déployer après
-    autorisation, vérifier les parcours publics puis renseigner Website.
+  - [ ] **P6.5.6 — Netlify et recette finale.** Déployer le build statique
+    après autorisation. Après validation de la migration mail, associer
+    `clisati.beabot.fr` au projet Netlify indépendant sans modifier les NS,
+    le portfolio ou les enregistrements mail. Vérifier DNS, HTTPS, parcours
+    publics et référencement puis renseigner Website.
     Avant publication, valider la [politique de confidentialité bilingue](docs/SPEC_WEBSITE.md#confidentialite-du-site),
     l’identité et les coordonnées de l’éditeur, le canal de contact,
     les traitements observés de l’hébergeur et les modalités d’exercice
