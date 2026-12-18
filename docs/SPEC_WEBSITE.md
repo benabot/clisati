@@ -1,8 +1,8 @@
 # Clisati — Cahier des charges du site officiel
 
 P6.5.1 · Validé par le mainteneur · 17 décembre 2026.
-Complété par l’[arbitrage P6.5.2](DECISIONS.md#decision-p652-direction-artistique)
-du même jour ; maquettes définitives en attente.
+P6.5.2 · Maquettes définitives Penpot approuvées · 17 décembre 2026.
+Architecture actualisée le 18 décembre 2026.
 
 ## Objectif et décisions acquises
 
@@ -15,15 +15,17 @@ conduire au bon téléchargement, au Wiki et aux canaux de contribution.
 Le mainteneur a retenu **une page d’accueil par langue avec des ancres partageables**
 et **la réutilisation des dix médias existants**, avec légendes et descriptions
 éditoriales en anglais et en français. Aucune capture supplémentaire n’est
-requise. La [décision du 16 décembre](DECISIONS.md#decision-site-officiel-portfolio-clisati)
-fixe Nuxt 4, TypeScript, CSS natif et la génération statique sur GitHub Pages
-via GitHub Actions. L’URL cible est `https://benabot.github.io/clisati/`.
+requise. La [décision du 18 décembre](DECISIONS.md#decision-p65-site-depot-independant)
+fixe Nuxt 4, TypeScript, CSS natif et la génération statique dans le dépôt
+indépendant `benabot/clisati-website`, hébergé sur Netlify.
+L’URL cible est `https://clisati.beabot.fr/`.
 Le retour d’expérience technique sur beabot.fr relève de [P7](../TODO.md#p7-fiche-projet-clisati).
 
 La pratique reste dans la CLI. Le site présente le produit et redirige vers
 les ressources de référence. Son périmètre exclut le terminal dans le
 navigateur, les comptes, le backend, le CMS, les formulaires marketing,
-les trackers, la télémétrie et les frameworks CSS. Le
+le profilage publicitaire, la télémétrie applicative et les frameworks CSS.
+GoatCounter est envisagé pour le site seul, sous réserve de validation. Le
 [benchmark](P65_LANDING_PAGE_BENCHMARK.md) reste le document de recherche.
 
 ## Parcours et contenu
@@ -58,18 +60,16 @@ langue de la page. Les médias signalent que l’interface filmée est en anglai
 
 ### Politique de confidentialité éditoriale
 
-Prévoir deux pages statiques secondaires, `/clisati/privacy/` et
-`/clisati/fr/confidentialite/`, via un gabarit commun qui réutilise
-l’en-tête, le pied de page, les préférences et la typographie du site.
-Le texte couvre les données de progression et de préférences du logiciel,
-leur gestion locale et les accès réseau d’installation, puis l’hébergement
-du site, les liens externes et la mémorisation locale facultative du thème.
-L’objectif du site reste l’absence de publicité, d’analytics et de suivi
-marketing. GitHub indique notamment journaliser l’adresse IP des visiteurs
-de GitHub Pages à des fins de sécurité. Vérifier les traitements observés,
-les rôles, le contact et les mentions applicables avant la publication.
-[GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages) ·
-[Politique de confidentialité de GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+Prévoir deux pages statiques secondaires, `/privacy/` et
+`/fr/confidentialite/`, via un gabarit commun réutilisant l’en-tête,
+le pied de page, les préférences et la typographie du site.
+Distinguer la progression et les préférences locales du logiciel, les accès
+réseau d’installation, l’hébergement Netlify, les liens externes, le stockage
+facultatif du thème et les éventuels traitements GoatCounter.
+Exclure publicité et profilage. GoatCounter reste désactivé jusqu’à validation
+des traitements et des exigences CNIL et RGPD. Vérifier l’identité de
+l’éditeur, le contact, les sous-traitants, les durées de conservation,
+les éventuels transferts et les droits des visiteurs avant publication.
 
 ### Vérité produit et installation
 
@@ -164,9 +164,9 @@ demande. La page conserve les déroulés lorsque les médias échouent.
 
 ### P6.5.2 — Finalisation des maquettes dans Penpot
 
-L’arbitrage est acquis. Les opérations suivantes restent à réaliser dans
-le [fichier Penpot existant](../PROJECT_STATE.md#p652-exploration-penpot),
-sans modifier les explorations historiques ni commencer l’intégration.
+L’arbitrage et les maquettes définitives sont approuvés (commit `f310206`).
+Les opérations ci-dessous constituent le cahier de recette historique du
+[fichier Penpot existant](../PROJECT_STATE.md#p652-exploration-penpot).
 
 1. **Consolider la référence desktop.** Reprendre les wireframes complets
    et la structure de A ; appliquer les accents, les touches illustrées et
@@ -214,24 +214,22 @@ maquettes ne dispense pas de la recette prévue en P6.5.5 et P6.5.6.
 
 | Sujet | Proposition et compromis |
 | --- | --- |
-| Emplacement | `website/` à la racine du dépôt, avec son manifeste npm, son verrou, sa configuration Nuxt et ses tests. Ce choix isole l’outillage web du module Go et réserve `docs/` aux documents et ressources de référence. |
-| Routes | Anglais à `/clisati/`, français à `/clisati/fr/`. Deux pages prérendues accessibles directement, chacune avec canonical et ancres propres au document partagé. Une racine servant de sélecteur bilingue imposerait une étape supplémentaire. |
+| Emplacement | Racine du dépôt indépendant `benabot/clisati-website`, localement `/Users/benoitabot/Sites/clisati-website`, avec manifeste npm, verrou, configuration Nuxt et tests. Le dépôt Go `benabot/clisati` reste dans `/Users/benoitabot/Sites/cli-drill`. Aucun submodule ni subtree. |
+| Routes | Anglais à `/`, français à `/fr/`, confidentialité à `/privacy/` et `/fr/confidentialite/`. Pages prérendues accessibles directement, canonical et ancres propres. |
 | Traduction | Deux catalogues TypeScript stricts, vérifiés pendant le build, et des composants Vue 3 communs. Les ancres, identifiants de médias et données techniques sont partagés. Un module i18n apporterait des fonctions de routage utiles à un site plus vaste. Deux routes fixes justifient des catalogues locaux. |
 | Composition | Un gabarit commun et des composants pour en-tête, hero, démonstrations, programme, installation et pied de page. Garder en HTML les commandes, les liens, le contenu de FAQ et les alternatives des médias. Le fichier 404 doit ramener vers les deux accueils. |
 | Interactions | Évaluer le prérendu Nuxt avec `noScripts` sur les deux routes pour omettre le runtime d’hydratation. Le choix de `noScripts` reste à confirmer par les tests techniques de P6.5.3. Préférer les contrôles natifs. De petits scripts locaux peuvent améliorer l’ouverture refermable des GIF, la conservation de l’ancre au changement de langue et le contrôle de thème. Contrôler leur présence effective dans le HTML statique. Sans script, le lien de langue ouvre l’accueil traduit et les liens de démonstration ouvrent directement le fichier choisi. |
 | Thème | Suivre `prefers-color-scheme` par défaut. Proposer Système, Clair et Sombre via un contrôle nommé lorsque le script est disponible. Persister uniquement le choix explicite dans `localStorage`. Le retour à Système supprime la préférence. Si le stockage est inaccessible, garder le choix pour la page courante. Vérifier le premier rendu et le changement de préférence système à chaud. |
-| Médias et outils | Copier une liste explicite de médias du dépôt vers l’artefact, avec des URL résolues sous le chemin de base. Nuxt, Vue et les dépendances nécessaires au build n’imposent aucun runtime au parcours de lecture. Réserver les outils de typage, de navigateur et d’accessibilité à la validation. Le build compile localement le contenu et les métadonnées, sans dépendance de production pour le thème, les icônes ou la traduction. |
+| Médias et outils | Copies explicites et versionnées des médias utiles du dépôt logiciel, avec provenance et SHA source documentés. Build sans accès au dépôt Go. Nuxt, Vue et les dépendances nécessaires au build n’imposent aucun runtime au parcours de lecture. Réserver les outils de typage, navigateur et accessibilité à la validation. Le build compile localement contenu et métadonnées. |
 | Distribution | Un registre commun aux deux langues fixe la version présentée, son statut, les couples système et architecture, les commandes, les fichiers et leurs liens publics. Contrôler l’intégrité du registre à chaque build et vérifier les URL de release pendant la qualification. Le navigateur ne consulte pas GitHub pour déterminer la version. |
-| Pages | Utiliser le preset GitHub Pages et `NUXT_APP_BASE_URL=/clisati/`. Un workflow dédié construit et vérifie `.output/public`, puis déploie l’artefact contrôlé au SHA autorisé. Tester un accès direct à chaque langue et aux médias sous le préfixe. L’autorisation de déploiement et le réglage de la source Pages relèvent de P6.5.6. |
+| Pages | Génération statique Nuxt, base URL `/`, publication de `.output/public` sur un projet Netlify indépendant. Vérifier le build et le SHA autorisé. Tester les accès directs aux quatre routes et aux médias. Domaine personnalisé et HTTPS en P6.5.6. Ne modifier ni NS, ni DNS du portfolio, ni MX, SPF, DKIM ou DMARC. |
 
 Alternative à la solution proposée pour les interactions, l’hydratation
 Vue générale faciliterait des composants interactifs complexes. Les
 interactions retenues se prêtent à des contrôles natifs et à quelques
 améliorations indépendantes. En P6.5.3, examiner la sortie réelle de la
 version Nuxt 4 verrouillée et tester avec JavaScript désactivé.
-[Nuxt 4 et les pages principalement statiques](https://nuxt.com/docs/4.x/guide/recipes/mostly-static-sites) ·
-[Nuxt sur GitHub Pages](https://nuxt.com/deploy/github-pages) ·
-[Workflows GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
+[Nuxt 4 et les pages principalement statiques](https://nuxt.com/docs/4.x/guide/recipes/mostly-static-sites).
 
 ### Design system et socle CSS
 
@@ -291,9 +289,8 @@ et une description adaptée à la langue, dans les métadonnées sociales
 et les cartes X. Utiliser le favicon existant. Déclarer les canonical
 absolus et les liens `hreflang` réciproques `en` et `fr`, avec `x-default`
 vers l’accueil anglais. Le sitemap statique liste les deux URL canoniques.
-La règle `robots.txt` faisant autorité est à la racine de l’hôte
-`benabot.github.io`. Vérifier si elle autorise l’exploration du chemin
-`/clisati/`. Un fichier sous le préfixe du projet n’a pas cette portée.
+Publier `robots.txt` à la racine de `clisati.beabot.fr` et vérifier
+l’exploration des routes publiques et la référence au sitemap.
 Écarter les données structurées tant qu’aucun usage concret ne les justifie.
 [Portée de robots.txt](https://developers.google.com/crawling/docs/robots-txt/create-robots-txt)
 
@@ -328,7 +325,7 @@ vitrine seront mesurés sur le build de production.
 | Core Web Vitals | LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1 | Cibles terrain au 75ᵉ percentile lorsqu’il existe assez de données publiques. Examiner les traces de laboratoire pour diagnostiquer les écarts. |
 
 1. Tester chaque langue avec la même version stable de Chromium, le build
-   de production servi sous `/clisati/`, puis l’URL effectivement déployée.
+   de production servi à la racine `/`, puis l’URL effectivement déployée.
    Utiliser un profil mobile de 390 × 844 pixels CSS à DPR 2 et un profil
    ordinateur de 1 280 × 800 à DPR 1. Pour le mobile de référence, consigner
    un débit descendant de 1,6 Mbit/s, 150 ms de latence et un ralentissement
@@ -352,16 +349,33 @@ vitrine seront mesurés sur le build de production.
 4. Rejouer la navigation vers l’installation, puis l’ouverture et la
    fermeture de chacun des GIF sur une arrivée à froid. Comparer le nombre
    de requêtes et les octets au parcours sans action. Confirmer l’absence
-   d’hydratation générale, de requête à un tiers et de chargement automatique
-   des GIF. Refaire le même parcours après toute correction.
+   d’hydratation générale et de chargement automatique des GIF. Vérifier
+   l’absence de requête tierce hors exception GoatCounter approuvée. Refaire le même parcours après toute correction.
 5. Utiliser Lighthouse et les traces pour observer LCP, CLS et le
    traitement des interactions en laboratoire. Rapporter l’INP terrain
    seulement si des données publiques suffisantes sont disponibles.
-   Éviter la collecte de données par le site. Décrire les résultats
+   Ne pas ajouter de collecte de performance par le site. Décrire les résultats
    comme des mesures de transferts et de rendu, avec leurs conditions et
    limites. Un score de performance ne donne aucune mesure du bilan carbone.
    [Core Web Vitals](https://web.dev/articles/vitals) ·
    [Web Sustainability Guidelines du W3C](https://www.w3.org/TR/web-sustainability-guidelines/)
+
+### Mesure d’audience et budgets
+
+GoatCounter est une option du site seul, désactivée par défaut. Limiter la
+mesure aux pages et provenances agrégées ; les événements de clic restent
+optionnels et soumis à validation. Exclure les identifiants persistants,
+le profilage et les paramètres d’URL susceptibles de contenir des données
+personnelles. Vérifier les traitements réels et la nécessité éventuelle du
+consentement avant activation. Le refus ou l’échec du service ne doit pas
+altérer la navigation. Ne pas modifier le logiciel Go.
+
+Les plafonds validés restent inchangés, notamment zéro requête tierce avant
+action. Si GoatCounter exige une exception, la soumettre au mainteneur avant
+activation ; mesurer séparément le coût avec et sans mesure d’audience et
+inclure ses scripts et requêtes dans les budgets globaux. Sans approbation
+explicite de cette exception et validation de confidentialité, publier le
+site sans mesure d’audience.
 
 ## Recette fonctionnelle et accessibilité
 
@@ -385,18 +399,21 @@ détectables et la recette manuelle confirme les parcours et états rendus.
 | --- | --- | --- |
 | P6.5.1 — Cahier des charges | Ce document, mise à jour de l’état du projet et découpage du backlog. | Vérifier cohérence, liens, ancres et périmètre sur le point de départ qualifié. Obtenir l’approbation explicite du mainteneur avant la suite. |
 | P6.5.2 — Direction artistique | Wireframes et maquettes originales sur petit et grand écran, en EN et FR, en clair et sombre. | Après validation de P6.5.1, faire approuver la hiérarchie, la lisibilité de l’exercice réel, les actions principales et les usages des ressources de marque. |
-| P6.5.3 — Architecture et design system | Socle Nuxt isolé, pages et composants partagés, tokens, source de distribution et outillage de recette. | Après validation des maquettes, obtenir les pages statiques et leurs ressources sous le préfixe, vérifier TypeScript, la navigation et les replis. |
+| P6.5.3 — Architecture et design system | Socle Nuxt isolé, pages et composants partagés, tokens, source de distribution et outillage de recette. | Après validation des maquettes, obtenir les pages statiques et leurs ressources à la racine du domaine, vérifier TypeScript, la navigation et les replis. |
 | P6.5.4 — Vitrine bilingue | Contenu EN/FR, médias, installation, FAQ, navigation et métadonnées. | Sur le socle vérifié, établir la parité éditoriale, la conformité à la version présentée et le chargement volontaire des trois GIF. |
 | P6.5.5 — Audits et remédiations | Procès-verbal de recette fonctionnelle, accessibilité et performance avec captures de mesures et limites. | Sur le build de production, rejouer les parcours identiques après correction. Faire accepter les résultats et tout écart résiduel. |
-| P6.5.6 — Déploiement et recette finale | Workflow Pages dédié, déploiement de l’artefact vérifié et recette de l’URL publique. | Après acceptation des audits et autorisation de publication, déployer le SHA choisi. Vérifier les deux langues, les médias et les liens publics puis renseigner Website. |
+| P6.5.6 — Déploiement et recette finale | Configuration Netlify dédiée, déploiement du build vérifié, HTTPS et recette de l’URL publique. | Après acceptation des audits et autorisation de publication, déployer le SHA choisi. Vérifier les deux langues, les médias et les liens publics puis renseigner Website. |
 
 ## Validation du mainteneur
 
 Le mainteneur a approuvé le cahier des charges P6.5.1 et validé les choix
 suivants.
 
-- Isoler le site dans `website/`. Servir l’anglais à la racine et le français
-  sous `/fr/`, avec le préfixe GitHub Pages `/clisati/`.
+- Développer dans le dépôt indépendant `benabot/clisati-website`.
+- Servir l’anglais à `/` et le français à `/fr/`, sans préfixe.
+- Publier sur Netlify à `https://clisati.beabot.fr/` après qualification.
+- Prévoir GoatCounter pour le site seul, sous réserve des validations
+  de confidentialité et de budgets réseau.
 - Suivre le thème système par défaut et mémoriser le choix manuel.
 - Appliquer l’ensemble des budgets d’écoconception de ce cahier des charges.
 - Couvrir Chromium, Firefox, Safari macOS et Safari mobile lors de la recette.
@@ -405,7 +422,8 @@ suivants.
 
 La direction artistique est approuvée par la
 [décision P6.5.2 du 17 décembre](DECISIONS.md#decision-p652-direction-artistique).
-La finalisation et l’approbation des maquettes restent requises en P6.5.2.
+Les maquettes définitives sont approuvées et intégrées dans `dev` au
+commit `f310206`.
 Les essais techniques de P6.5.3 détermineront si `noScripts` convient aux
 deux pages, à leurs scripts locaux et à leurs replis.
 [Backlog P6.5](../TODO.md#p65-site-officiel).

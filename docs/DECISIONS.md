@@ -1782,3 +1782,138 @@ Le blog apporte un éclairage original sans duplication substantielle du
 site, des README ou du Wiki. Les liens croisés seront ajoutés lorsque
 l’article aura une URL publiée. Cette décision actualise la forme de P7
 décrite le [16 décembre](#decision-site-officiel-portfolio-clisati).
+
+<a id="decision-p65-site-depot-independant"></a>
+
+## 2026-12-18 — P6.5, séparation du site officiel et hébergement Netlify
+
+Le mainteneur décide de développer et publier le site officiel de
+Clisati dans un dépôt Git indépendant du logiciel.
+
+Cette décision remplace uniquement les dispositions d'hébergement,
+d'emplacement du code et de mesure d'audience de la décision du
+16 décembre 2026. Les choix éditoriaux, artistiques, techniques,
+d'accessibilité et d'écoconception validés en P6.5.1 et P6.5.2
+restent applicables.
+
+### Organisation des dépôts
+
+| Élément | Logiciel | Site officiel |
+| --- | --- | --- |
+| Dépôt GitHub | `benabot/clisati` | `benabot/clisati-website` |
+| Dossier local | `/Users/benoitabot/Sites/cli-drill` | `/Users/benoitabot/Sites/clisati-website` |
+| Technologie | Go | Nuxt 4, TypeScript, CSS natif |
+| Publication | GitHub Releases | Netlify |
+| CI/CD | Chaîne Go existante | Chaîne web indépendante |
+
+Le dossier local historique du logiciel n'est pas renommé.
+Aucun submodule, subtree ou lien Git entre les deux dépôts n'est prévu.
+
+Les ressources de marque et les informations produit proviennent
+du dépôt logiciel. Le site conserve les copies versionnées nécessaires
+à sa génération statique, sans dépendance réseau envers GitHub pendant
+le build ni au chargement des pages.
+
+### Hébergement et domaine
+
+Le site officiel est généré statiquement et publié sur Netlify,
+dans un projet distinct du portfolio beabot.fr.
+
+L'URL cible est `https://clisati.beabot.fr/`.
+
+L'anglais est servi à `/` et le français à `/fr/`.
+La politique de confidentialité est accessible à `/privacy/`
+et `/fr/confidentialite/`.
+
+Les URL publiques et les métadonnées sont centralisées afin de
+faciliter une éventuelle migration vers un domaine indépendant.
+
+La gestion DNS reste assurée par Netlify DNS ; le registrar reste Gandi.
+
+La mise en place du sous-domaine ne doit modifier ni les serveurs de
+noms, ni les enregistrements du portfolio, ni les enregistrements de
+messagerie MX, SPF, DKIM et DMARC. La migration de la messagerie vers
+iCloud+ constitue une opération distincte.
+
+### Mesure d'audience
+
+Une mesure d'audience minimale avec GoatCounter est autorisée
+exclusivement sur le site vitrine.
+
+Elle peut couvrir les pages consultées, les provenances du trafic,
+les langues et certains clics vers les ressources du projet.
+
+Aucune télémétrie n'est introduite dans le logiciel Go.
+Les exercices, la progression et les préférences du logiciel
+restent locaux.
+
+L'intégration de GoatCounter est conditionnée à la vérification
+de ses paramètres de confidentialité, des traitements du fournisseur
+et des exigences applicables de la CNIL et du RGPD.
+
+En l'absence de validation suffisante, la mesure d'audience reste
+désactivée.
+
+### Organisation des phases
+
+- P6.5.1 : cahier des charges validé, actualisé par cette décision.
+- P6.5.2 : direction artistique et maquettes Penpot validées.
+- P6.5.3 : fondations Nuxt et design system dans le dépôt vitrine.
+- P6.5.4 : intégration bilingue et contenus.
+- P6.5.5 : audits et remédiations.
+- P6.5.6 : publication Netlify et recette de l'URL publique.
+- P6.6 : publication stable du logiciel, dans son dépôt Go.
+- P7 : article technique sur beabot.fr après v1.0.0.
+
+La chaîne CI/CD Go et les règles de qualification du logiciel
+restent inchangées.
+
+Cette décision actualise :
+- [Site officiel du 16 décembre](#decision-site-officiel-portfolio-clisati)
+- [Cahier des charges P6.5](SPEC_WEBSITE.md)
+- [Direction artistique P6.5.2](#decision-p652-direction-artistique)
+
+<a id="decision-p65-site-depot-independant"></a>
+
+## 2026-12-18 — P6.5, séparation du site officiel et hébergement Netlify
+
+Cette décision remplace les dispositions d’emplacement, d’hébergement et
+de mesure d’audience du [16 décembre](#decision-site-officiel-portfolio-clisati).
+Les choix éditoriaux, artistiques, d’accessibilité et d’écoconception
+validés en P6.5.1 et P6.5.2 restent applicables.
+
+| Élément | Logiciel | Site officiel |
+| --- | --- | --- |
+| Dépôt GitHub | `benabot/clisati` | `benabot/clisati-website` |
+| Dossier local | `/Users/benoitabot/Sites/cli-drill` | `/Users/benoitabot/Sites/clisati-website` |
+| Technologie | Go | Nuxt 4, TypeScript, CSS natif |
+| Publication | GitHub Releases | Netlify |
+| CI/CD | Chaîne Go existante | Chaîne web indépendante |
+
+Le dossier historique du logiciel reste inchangé. Aucun submodule ni
+subtree. Les ressources et informations produit proviennent du dépôt
+logiciel ; le site conserve des copies versionnées avec leur provenance,
+sans dépendance envers le dépôt Go pendant le build ou la consultation.
+
+Le site est généré statiquement dans un projet Netlify distinct du
+portfolio. L’URL cible est `https://clisati.beabot.fr/`, avec l’anglais
+à `/`, le français à `/fr/` et les politiques de confidentialité à
+`/privacy/` et `/fr/confidentialite/`. Centraliser les URL publiques.
+Gandi reste registrar et Netlify assure le DNS. Ne modifier ni les NS,
+ni la zone existante par réinitialisation, ni les enregistrements du
+portfolio, ni les MX, SPF, DKIM et DMARC. La migration iCloud est distincte.
+
+GoatCounter est autorisé en principe pour le site seul, sous réserve de
+validation des traitements, des exigences CNIL et RGPD et des budgets
+réseau. Il reste désactivé par défaut. Toute exception au plafond de zéro
+requête tierce avant action nécessite une approbation explicite.
+Aucune télémétrie dans le logiciel Go ; progression et préférences locales.
+
+P6.5.1 est actualisée par cette décision ; P6.5.2 reste validée au commit
+`f310206`. P6.5.3 à P6.5.6 se déroulent dans le dépôt web indépendant.
+P6.6 reste la publication stable du logiciel et P7 l’article technique
+sur beabot.fr après v1.0.0. La qualification Go reste inchangée.
+
+[Cahier des charges](SPEC_WEBSITE.md) ·
+[Direction artistique](#decision-p652-direction-artistique).
+
