@@ -3,6 +3,9 @@
 P6.5.1 · Validé par le mainteneur · 17 décembre 2026.
 P6.5.2 · Maquettes définitives Penpot approuvées · 17 décembre 2026.
 Architecture actualisée le 18 décembre 2026.
+[Ordre validé le 24 décembre](DECISIONS.md#ordre-publication) — P6.5.1 à P6.5.5h
+qualifiées. Les hypothèses techniques et les exemples RC2 ci-dessous décrivent
+le cadrage initial. Voir le dépôt web pour le build et les réserves en vigueur.
 
 ## Objectif et décisions acquises
 
@@ -297,7 +300,7 @@ l’exploration des routes publiques et la référence au sitemap.
 Réutiliser les textes du plan de communication pour le positionnement et
 les messages de lancement. Le Wiki reste accessible depuis chaque langue.
 Vérifier que la version annoncée, les fichiers proposés et la release
-effectivement ouverte correspondent avant les annonces de P6.6.
+effectivement ouverte correspondent avant les annonces de P7.
 [Communication](COMMUNICATION.md) ·
 [Wiki EN](https://github.com/benabot/clisati/wiki/Home) ·
 [Wiki FR](https://github.com/benabot/clisati/wiki/Accueil) ·
@@ -402,7 +405,7 @@ détectables et la recette manuelle confirme les parcours et états rendus.
 | P6.5.3 — Architecture et design system | Socle Nuxt isolé, pages et composants partagés, tokens, source de distribution et outillage de recette. | Après validation des maquettes, obtenir les pages statiques et leurs ressources à la racine du domaine, vérifier TypeScript, la navigation et les replis. |
 | P6.5.4 — Vitrine bilingue | Contenu EN/FR, médias, installation, FAQ, navigation et métadonnées. | Sur le socle vérifié, établir la parité éditoriale, la conformité à la version présentée et le chargement volontaire des trois GIF. |
 | P6.5.5 — Audits et remédiations | Procès-verbal de recette fonctionnelle, accessibilité et performance avec captures de mesures et limites. | Sur le build de production, rejouer les parcours identiques après correction. Faire accepter les résultats et tout écart résiduel. |
-| P6.5.6 — Déploiement et recette finale | Configuration Netlify dédiée, déploiement du build vérifié, HTTPS et recette de l’URL publique. | Après acceptation des audits et autorisation de publication, déployer le SHA choisi. Vérifier les deux langues, les médias et les liens publics puis renseigner Website. |
+| P6.5.6 — Déploiement et recette finale | Configuration Netlify dédiée, déploiement du build vérifié, HTTPS et recette de l’URL publique. | Après la stable P6.6d, la requalification P6.6e et l’autorisation de publication, déployer le SHA choisi. Vérifier les deux langues, les médias et les liens publics puis renseigner Website. |
 
 ## Validation du mainteneur
 

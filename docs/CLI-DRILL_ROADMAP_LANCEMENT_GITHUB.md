@@ -1,5 +1,8 @@
 # CLI-Drill — Synthèse pour la roadmap de lancement public
 
+> **Historique.** Pour le site Nuxt, la stable et le lancement, suivre
+> [l’ordre du 24 décembre 2026](DECISIONS.md#ordre-publication).
+>
 > **Document de travail — 10 novembre 2026**  
 > **Périmètre :** synthèse des échanges sur la présentation GitHub, le README, les démonstrations, le Wiki, la visibilité du dépôt et la distribution du logiciel.  
 > **Statut :** propositions à intégrer ultérieurement à la roadmap, **pas** liste de fonctionnalités déjà livrées ni ordre d'exécution immédiatement validé.  

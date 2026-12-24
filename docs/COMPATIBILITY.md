@@ -243,6 +243,11 @@ modifiées et les sondes facultatives des dépendances. Les qualifications
 de plateforme restent ouvertes. S2-PORT-01 et les autres réserves de
 stockage ci-dessous restent applicables.
 
+**Plan initial P5.2/P5.3.** La première prérelease publiée a été la
+[RC2](RELEASE.md#qualification-publique-rc2). Pour la stable, appliquer les
+[critères de qualification](#criteres-artefacts) en tenant compte des résultats
+ci-dessous et des [limites acceptées](DECISIONS.md#decision-cloture-p5).
+
 Mutualiser les contrôles suivants en P5.2/P5.3. La qualification
 définitive de l’autonomie des artefacts destinés à la distribution
 est obligatoire avant la diffusion de `v1.0.0-rc.1`. Tracer le SHA,
@@ -277,6 +282,62 @@ Les futurs README EN/FR reprendront les prérequis établis sur ces
 artefacts. Le Wiki détaillera les modes textuel et interactif, les
 variables de terminal, les touches modifiées et les environnements
 effectivement qualifiés.
+
+<a id="criteres-artefacts"></a>
+
+## Critères P5.1.1 applicables aux artefacts de distribution
+
+En P6.6c, confronter ces critères aux preuves déjà acquises sur la RC2.
+Compléter les contrôles selon les écarts et les changements de la candidate.
+La décision de clôture de P5 et ses limites acceptées restent acquises.
+
+- [ ] **Dépendances et autonomie.** Pour chaque artefact candidat, inventorier
+  les dépendances obligatoires et facultatives. Distinguer les dépendances
+  d’exécution, de compilation, de développement et de tests, les
+  fonctionnalités facultatives et les outils uniquement enseignés. Examiner
+  les usages directs et transitifs de `os/exec`, notamment `exec.Command` et
+  `exec.LookPath`, les modules Go directs et transitifs, les liens dynamiques,
+  CGO, les exécutables externes, les variables d’environnement et la
+  détection ou lecture de configurations shell. Valider le lancement et un
+  premier entraînement avec le binaire candidat, réseau indisponible,
+  sans Homebrew ni outils CLI tiers installés.
+- [ ] **Contextes de lancement.** Exécuter le candidat depuis Bash 3.2 natif
+  de macOS, Bash 5.x, Zsh, Fish, POSIX `sh` et Dash, ainsi qu’en lancement
+  direct, avec `SHELL` absente ou incohérente. Utiliser des environnements
+  vierges sans dotfiles, profils, plugins ni réglages Readline personnels.
+  Vérifier que le fonctionnement de base reste disponible sans Oh My Zsh,
+  Oh My Bash, Prezto, Zinit, Zim, Antidote, Fisher, Starship, Pure,
+  Powerlevel10k, Spaceship et Nerd Fonts.
+- [ ] **Terminaux et solutions de repli.** Prioriser Terminal.app et Ghostty.
+  Couvrir iTerm2, Kitty, Alacritty, GNOME Terminal, Konsole et Warp selon
+  disponibilité, ainsi que tmux et les sessions SSH. Vérifier la présence
+  et l’absence de TTY en entrée et en sortie, `TERM`, `COLORTERM`,
+  `NO_COLOR`, UTF-8 et ANSI, les thèmes clairs et sombres, les polices
+  standards, Alt, Meta et Option, le redimensionnement, le collage,
+  les interruptions et la restauration du terminal. Valider l’accès
+  au mode textuel lorsque la TUI est indisponible.
+- [ ] **Plateformes et preuves.** Qualifier nativement macOS et Linux sur
+  ARM64 et AMD64 avec les artefacts candidats. Consigner les essais BSD
+  comme expérimentaux et Windows comme hors du périmètre initial.
+  Identifier, pour chaque scénario, la plateforme, l’architecture, les
+  versions utiles, l’artefact, le résultat et les limites. Distinguer
+  tests unitaires, PTY, exécutions natives, recettes physiques et
+  compilations croisées. Rendre visibles les combinaisons non essayées.
+  Réutiliser les preuves locales P5.1 et P5.1.1 ainsi que les recettes
+  natives P5.2 et les parcours d’installation P5.3 si applicables.
+- [ ] **Livrables et clôture.** Produire un inventaire des dépendances
+  obligatoires et facultatives, une matrice de compatibilité réelle et un
+  rapport des validations et limites. Publier la synthèse dans
+  `docs/COMPATIBILITY.md`, reporter les prérequis établis dans les sections
+  **Requirements** et **Prérequis** des README EN/FR, et détailler les
+  environnements et le dépannage dans le Wiki. Lever les écarts
+  bloquants avant diffusion et limiter les engagements publics aux
+  résultats établis sur la version distribuée.
+
+Privilégier les vérifications automatisées et les corrections proportionnées.
+Toute installation de logiciel ou modification des dotfiles, du shell par
+défaut ou des préférences personnelles du mainteneur requiert son
+autorisation.
 
 ## Portabilité du stockage sécurisé
 

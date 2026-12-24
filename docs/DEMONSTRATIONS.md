@@ -82,7 +82,7 @@ final environ 5 s. Le poids est identique à l’original.
   et sombre sur ordinateur, puis sur mobile. Vérifier la bannière, le
   changement de langue, l’affichage direct du GIF, les liens d’installation
   et la lisibilité des médias, y compris à leur taille native. Reporter le résultat
-  dans le [backlog P6](../TODO.md#p62-readme).
+  dans [l’état du projet](../PROJECT_STATE.md) lors de [P6.6b](../TODO.md#p66b).
 
 
 ## P6.6a — Déclinaison Clisati Signature pour GitHub
@@ -169,7 +169,7 @@ Les deux autres GIF ont été produits avec la même chaîne,
 sans comparaison `framemd5` individuelle.
 
 Le rendu des nouveaux médias dans les README et le Wiki GitHub
-doit être vérifié après publication du commit contenant les ressources.
+reste à vérifier en P6.6b après [intégration de P6.6a](../PROJECT_STATE.md#p66a--médias-github-signature).
 
 Le lot P6.6a n'autorise ni modification du logiciel Go, ni
 publication stable, ni mise à jour du Wiki.

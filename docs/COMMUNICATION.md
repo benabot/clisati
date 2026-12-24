@@ -2,8 +2,8 @@
 
 Préparation du 16 décembre 2026 pour validation par le mainteneur. La
 [RC2](https://github.com/benabot/clisati/releases/tag/v1.0.0-rc.2) est publique.
-Les annonces sont destinées à la sortie de `v1.0.0`, après la
-[recette et l’autorisation P6.6](../TODO.md#p66-publication-officielle).
+Le [lancement P7](../TODO.md#p7-fiche-projet-clisati) intervient après la stable,
+la requalification du site et la recette publique P6.5.6, sur autorisation.
 
 ## Positionnement
 
@@ -29,7 +29,7 @@ l’appareil, sans compte utilisateur ni télémétrie.
 | About | Description, Topics et Website vides. | **Learn the terminal by doing. An offline trainer for Unix commands and Bash and Zsh shortcuts.** |
 | Topics | Aucun topic. | `cli`, `tui`, `terminal`, `shell`, `learning`, `golang`. |
 | Social Preview | La page publique annonce une carte `opengraph.githubassets.com` générée par GitHub. Le réglage privé n’a pas été inspecté. | Dans **Settings → Social preview**, choisir [clisati-social-dark.png](assets/brand/clisati-social-dark.png). Le PNG fait 1 280 × 640 px et 50 953 octets. L’examen visuel confirme que le logotype et le slogan sont lisibles sur fond sombre avec de la marge. Vérifier la carte rendue sur le lien du dépôt après chargement et rafraîchissement des caches. [Dimensions GitHub](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/customizing-your-repositorys-social-media-preview) |
-| Website | Site Netlify indépendant prévu à `https://clisati.beabot.fr/`, non publié. | Garder le champ vide jusqu’au déploiement P6.5. Renseigner l’URL effectivement déployée après vérification publique de la navigation EN/FR et des liens Installation, Wiki et Releases. [Cahier des charges](../TODO.md#p65-site-officiel) · [Benchmark](P65_LANDING_PAGE_BENCHMARK.md) |
+| Website | Site Netlify indépendant prévu à `https://clisati.beabot.fr/`, non publié. | Garder le champ vide jusqu’au déploiement P6.5.6. Renseigner l’URL effectivement déployée après vérification publique de la navigation EN/FR et des liens Installation, Wiki et Releases. [Cahier des charges](../TODO.md#p65-site-officiel) · [Benchmark](P65_LANDING_PAGE_BENCHMARK.md) |
 | Vitrine, badges et licence | `main`, branche par défaut, affiche encore CLI-Drill et ne contient pas la licence du projet actuel. Sur `dev`, les README validés ont deux badges statiques, MIT et RC2, reliés au fichier de licence et à la candidate publique. | Suivre la promotion de `main` en P6.6. Avant toute annonce, contrôler le rendu public des deux badges, la reconnaissance MIT et les liens vers l’installation, la stable, les deux Wiki et les Issues. La mise à jour des références à la RC2 relève de la préparation de la stable. |
 | Contribution | Les deux README et le Wiki expliquent comment signaler un problème ou proposer un changement. `SECURITY.md` décrit le canal privé. Aucun guide autonome ni modèle d’issue ou de PR détecté sur `dev`. | Les consignes existantes couvrent l’ouverture. Garder la contribution en EN ou FR. Vérifier à la sortie que la politique de sécurité correspond à la stable et que le signalement privé est accessible. |
 | Issues et Discussions | Issues activées, zéro issue ouverte, libellés GitHub standard. Discussions désactivées. | Conserver `bug`, `documentation` et, au besoin, `enhancement`. Activer Discussions avec accord du mainteneur et ouvrir trois catégories **Announcements / Annonces**, **Q&A / Questions** et **Feedback / Retours**. |
@@ -309,5 +309,5 @@ ni les séances réelles. [Décision](DECISIONS.md#decision-p65-site-depot-indep
 Valider la description, les six Topics, le Social Preview et les trois
 catégories de Discussions. Confirmer les comptes et les canaux retenus,
 le temps disponible pour répondre et l’autorisation de communication
-après P6.6. Relire les règles des communautés retenues au moment de
+après P6.5.6. Relire les règles des communautés retenues au moment de
 publier, en particulier celles accessibles après connexion.
