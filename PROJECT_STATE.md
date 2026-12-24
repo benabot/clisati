@@ -1,5 +1,39 @@
 # État du projet — Clisati
 
+## P6.6a — Médias GitHub Signature, 24 décembre 2026
+
+Travail local en cours sur `docs/p66a-github-media`, créée depuis
+`dev` à `254645e`.
+
+Dix médias ont été préparés dans
+`docs/assets/demo/signature/` : sept captures WebP sans perte
+et trois GIF optimisés. Ils reprennent les médias définitifs
+du site Nuxt avec le cadre graphique Clisati Signature intégré.
+
+Les sept captures mesurent 1148 × 802 pixels et ont été
+examinées sur fonds clair et sombre.
+
+Les trois animations mesurent 1148 × 802 pixels, pour des durées
+respectives de 25 s, 13,27 s et 16,67 s. Leur poids cumulé
+est d'environ 4,1 Mo selon `du -sh`, celui des dix médias
+d'environ 4,5 Mo selon la même mesure.
+
+Le studio local conserve les scripts Playwright, FFmpeg et
+Gifsicle 1.100. Les originaux ne sont pas remplacés.
+
+Les médias historiques de P6.1, leurs références épinglées
+et les pages du Wiki publié restent inchangés.
+
+État : production et validation locale terminées.
+Les dix copies sont identiques aux exports du studio (`cmp`).
+La comparaison `framemd5` à 15 i/s du GIF principal avant et
+après Gifsicle confirme leur équivalence.
+Restent les contrôles CI et l'intégration protégée dans `dev`.
+
+La mise à jour des README et du Wiki relève de P6.6b.
+La qualification finale Go et Homebrew précède la release
+stable v1.0.0.
+
 ## P6.1 et P6.2 — Médias RC2 et révision éditoriale des README
 
 Le lot réunit les README [anglais](README.md) et [français](README.fr.md),

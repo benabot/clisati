@@ -83,3 +83,97 @@ final environ 5 s. Le poids est identique à l’original.
   changement de langue, l’affichage direct du GIF, les liens d’installation
   et la lisibilité des médias, y compris à leur taille native. Reporter le résultat
   dans le [backlog P6](../TODO.md#p62-readme).
+
+
+## P6.6a — Déclinaison Clisati Signature pour GitHub
+
+Le 24 décembre 2026, dix médias ont été préparés pour les README et
+le Wiki à partir des ressources déjà validées du site Nuxt.
+
+Cette déclinaison n'est pas une nouvelle campagne de captures.
+Les contenus proviennent de la véritable interface Clisati RC2.
+Le cadre graphique reprend le composant `TerminalFrame.vue` du site
+officiel, avec sa fenêtre sombre, sa barre « Clisati » et ses accents
+cyan, menthe et fuchsia.
+
+### Ressources Signature
+
+Les nouveaux fichiers sont conservés dans
+[`assets/demo/signature/`](assets/demo/signature/).
+
+| Capture | Format | Dimensions |
+| --- | --- | --- |
+| Accueil | `clisati-home.webp` | 1148 × 802 |
+| Chapitres | `clisati-chapters.webp` | 1148 × 802 |
+| Exercice corrigé | `clisati-corrected-exercise.webp` | 1148 × 802 |
+| Préférences | `clisati-preferences.webp` | 1148 × 802 |
+| Progression | `clisati-progress.webp` | 1148 × 802 |
+| QCM | `clisati-quiz.webp` | 1148 × 802 |
+| Raccourci | `clisati-shortcut.webp` | 1148 × 802 |
+
+Les sept captures sont produites en WebP sans perte, à partir des
+fichiers définitifs de `clisati-website/public/images/screenshots/`.
+Les captures intégrées au cadre ne sont pas redimensionnées.
+
+| Animation | Format | Dimensions | Durée |
+| --- | --- | --- | --- |
+| Première séance | `clisati-demo.gif` | 1148 × 802 | 25 s |
+| Raccourcis clavier | `clisati-keyboard-shortcuts.gif` | 1148 × 802 | 13,27 s |
+| Progression | `clisati-learning-progress-short.gif` | 1148 × 802 | 16,67 s |
+
+Les GIF proviennent des animations optimisées du site Nuxt.
+Ils sont recomposés avec le cadre Signature par FFmpeg, puis
+optimisés avec Gifsicle 1.100 (`-O3`).
+
+Les durées sont conservées. Gifsicle peut regrouper des images
+successives identiques sans modifier la durée totale.
+
+### Studio et reproductibilité
+
+Les ressources et scripts de production sont conservés localement dans :
+
+`~/CodeNotes/projets/cli-drill-pro/p6-media/sources/studio/github/`
+
+Scripts :
+
+- `render-signature.cjs` : captures avec Playwright.
+- `render-signature-gif.sh` : composition FFmpeg et optimisation Gifsicle.
+
+Sources :
+
+- Site Nuxt : `~/Sites/clisati-website/public/images/`.
+- Prototypes graphiques : `sources/studio/prototypes/`.
+- Originaux préservés : `sources/studio/originals/` et
+  `sources/studio/videos/`.
+
+Aucune dépendance de production n'est ajoutée au logiciel Go.
+
+### Contrôles effectués
+
+- Sept captures produites en 1148 × 802 pixels.
+- WebP sans perte avec canal alpha.
+- Planche de comparaison examinée sur fonds clair et sombre.
+- Trois GIF produits en 1148 × 802 pixels.
+- Durées mesurées à 25 s, 13,27 s et 16,67 s.
+- Poids total des dix fichiers : environ 4,5 Mio sur disque.
+- Intégrité des dix copies vérifiée avec `cmp`.
+- GIF principal : identité des `framemd5` V2/V3 à 15 i/s.
+- Les fichiers historiques restent inchangés.
+
+### Limites et prochaines vérifications
+
+La validation de la durée ne constitue pas une preuve d'identité
+pixel par pixel entre les animations sources et les exports.
+L'équivalence V2/V3 à 15 i/s est confirmée pour le GIF principal.
+Les deux autres GIF ont été produits avec la même chaîne,
+sans comparaison `framemd5` individuelle.
+
+Le rendu des nouveaux médias dans les README et le Wiki GitHub
+doit être vérifié après publication du commit contenant les ressources.
+
+Le lot P6.6a n'autorise ni modification du logiciel Go, ni
+publication stable, ni mise à jour du Wiki.
+
+La substitution éditoriale des médias historiques par les
+versions Signature relève de P6.6b. Les anciennes URL épinglées
+au SHA `ec74ba48` restent valides.

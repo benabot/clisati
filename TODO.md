@@ -1098,6 +1098,47 @@ les installateurs et binaires validés en P5. Utiliser le sous-domaine
     les traitements observés de l’hébergeur et les modalités d’exercice
     des droits applicables.
 
+### Préparation de la publication stable — séquence P6.6
+
+La publication stable est préparée par lots distincts.
+Le déroulement technique de release ci-dessous s'applique
+à P6.6d, après clôture des préalables.
+
+- [ ] **P6.6a — Médias GitHub Signature.**
+  Sept WebP et trois GIF produits et validés localement dans
+  `docs/assets/demo/signature/`.
+  Intégrité des dix copies et équivalence V2/V3 du GIF principal
+  vérifiées. Restent la CI et l'intégration protégée dans `dev`.
+  Les médias historiques restent disponibles.
+
+- [ ] **P6.6b — README et Wiki bilingues.**
+  Intégrer les médias Signature, revoir les contenus EN/FR,
+  vérifier les liens de documentation et les installations.
+  Préserver la distinction entre la candidate RC2 et la stable
+  non encore publiée. Actualiser le dépôt Git indépendant
+  du Wiki après publication du SHA contenant les médias.
+
+- [ ] **P6.6c — Qualification finale Go et distribution.**
+  Effectuer la qualification finale du logiciel, de la CI,
+  des archives et du PKG. Contrôler les canaux GitHub Releases,
+  Homebrew RC (`benabot/homebrew-clisati-rc`) et Homebrew stable
+  (`benabot/homebrew-tap`), sans publier la stable.
+
+- [ ] **P6.6d — Release stable v1.0.0.**
+  Appliquer le déroulement de publication ci-dessous,
+  avec autorisation explicite du mainteneur et validation
+  du SHA, des artefacts, de l'installateur et du tap stable.
+
+- [ ] **P6.6e — Synchronisation de la vitrine Nuxt.**
+  Mettre à jour la version présentée, les liens de release,
+  les commandes d'installation et les contenus dépendants
+  de la stable. Requalifier le build avant P6.5.6.
+
+- [ ] **P6.5.6 — Publication Netlify.**
+  Après P6.6e, vérifier DNS, HTTPS, confidentialité,
+  référencement, médias et parcours publics.
+  Le déploiement requiert l'autorisation du mainteneur.
+
 <a id="p66-publication-officielle"></a>
 
 ### P6.6 — Publication de v1.0.0
