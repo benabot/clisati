@@ -105,5 +105,10 @@ En lecture seule, signaler les mises à jour requises sans écrire.
 Garder scratch, runs, transcripts et context de `docs/llm/` locaux et hors mémoire
 durable. Ne publier aucun historique d’agent sans autorisation explicite.
 
-Rendre un verdict explicite, les changements et documents touchés, validations
-réelles, environnement, limites, prochaine action et message de commit proposé.
+## Réponse finale
+
+Limiter la réponse finale à 200 mots par défaut. Présenter uniquement le
+verdict, les résultats essentiels, les réserves, les fichiers modifiés et
+la prochaine action. Consigner les preuves détaillées dans les documents
+spécialisés. Ne fournir de rapport exhaustif dans la conversation que sur
+demande explicite du mainteneur.

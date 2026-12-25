@@ -4,9 +4,14 @@
 première prérelease publiée, au SHA `6139de00920f6e5a03ba39ddb8b5d50b281993c3`.
 La stable v1.0.0 et le site ne sont pas publiés. Aucune publication autorisée ici.
 
-**P6.6c.2 — logiciel Go qualifié** sur `e71f05f` dans le périmètre des
-[cinq critères et réserves](docs/COMPATIBILITY.md#p66c2). Prochaine étape,
-[P6.6c.3 — distribution et contrôles FD-02](TODO.md#p66c).
+**P6.6c.3 — Qualification de la distribution validée par le mainteneur**
+sur `dev` à `5cb9c920af17ade13378b319e07a86e8733e8f28`.
+[Logiciel qualifié](docs/COMPATIBILITY.md#p66c2), [Snapshot #75 vérifié](docs/RELEASE.md#p66c3)
+et [bilan FD-01 à FD-07](docs/FINAL_AUDIT_REMEDIATION.md#p66c3).
+La réserve éditoriale FD-02 est levée localement depuis cette qualification.
+Avant promotion, qualifier le SHA définitif, y compris les
+[exports et la notice embarquée](TODO.md#p51-banniere-webp).
+La [campagne stable](TODO.md#p66-publication-officielle) reste soumise aux accords du mainteneur.
 L’[ordre approuvé](docs/DECISIONS.md#ordre-publication)
 place la stable avant la synchronisation puis la publication du site.
 

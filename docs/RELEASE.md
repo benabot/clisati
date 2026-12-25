@@ -113,7 +113,7 @@ et `docs/assets/cli-drill-hero.webp` est absent dans les deux formats.
 
 Avant le tag, contrôler l’arbre, les deux exports GitHub et le ZIP du
 module Go sur le SHA retenu. Go neutralise `export-ignore` et le lot
-local FD-02 retire le fichier de l’arbre candidat. Après le push
+FD-02 a retiré le fichier de l’arbre candidat. Après le push
 autorisé, contrôler le ZIP servi par le proxy Go. [Décision sur la provenance et l’historique](DECISIONS.md#p66c-identite) ·
 [Suivi technique](../TODO.md#p51-banniere-webp) ·
 [Archives de sources GitHub](https://docs.github.com/en/repositories/working-with-files/using-files/downloading-source-code-archives).
@@ -2929,6 +2929,95 @@ candidate du correctif suivant `1001`. Le nom de fichier Debian conserve
 la graphie SemVer pour garantir le nom d’asset soumis à GitHub. Le tri de
 dpkg s’applique au champ de contrôle `Version`.
 [Nommage des assets GitHub](https://docs.github.com/en/rest/releases/assets#upload-a-release-asset).
+
+<a id="p66c3"></a>
+
+### P6.6c.3 — Distribution au 25 décembre 2026
+
+**GO conditionnel pour préparer P6.6d.** [Matrice FD et exports du SHA](FINAL_AUDIT_REMEDIATION.md#p66c3).
+Base intégrée par le mainteneur dans `dev` à
+`5cb9c920af17ade13378b319e07a86e8733e8f28`.
+Sur `qualify/p66c-go`, [CI #59](https://github.com/benabot/clisati/actions/runs/51813949753)
+4/4 et [Snapshot #74](https://github.com/benabot/clisati/actions/runs/51813949697)
+5/5 attendus. Sur `dev`, [Snapshot #75](https://github.com/benabot/clisati/actions/runs/51818674507)
+6/6 à la [tentative 2](https://github.com/benabot/clisati/actions/runs/51818674507/attempts/2).
+
+**Traçabilité.** [Tentative 1](https://github.com/benabot/clisati/actions/runs/51818674507/attempts/1),
+construction et trois qualifications réussies, Darwin ARM64 annulé,
+attestation ignorée. La reprise [Darwin ARM64](https://github.com/benabot/clisati/actions/runs/51818674507/job/160231238063)
+et [l’attestation](https://github.com/benabot/clisati/actions/runs/51818674507/job/160231520551)
+reprennent le même [artefact 17861482586](https://github.com/benabot/clisati/actions/runs/51818674507/artifacts/17861482586)
+`clisati-snapshot-1`. Les quatre jobs natifs confirment version, témoins
+TCP IPv4/IPv6 refusés et parcours hors ligne avec PATH vide.
+
+ZIP téléchargé par ID et SHA-256 comparé à l’API Actions
+`4c0d98498d209944c9c67768eb6a7fb1b21fb7971452803acfe783c7cd4f026f`.
+Quatre archives `clisati_0.0.0-snapshot.<SHA>_<cible>.tar.gz` et
+`checksums.txt` de SHA-256 `c718b47677d2f6fb41d2a5f90c2232cfc869299aced2abfda9400a8a3343a75f`.
+Le manifeste Snapshot ne fait pas partie des sujets attestés.
+
+| Cible | SHA-256 recalculé et attesté |
+| --- | --- |
+| `darwin_amd64` | `c6d17d9b9fb1bd45444a114a34c289ecabf95b7f6ead3e0b3615cf665fe9c811` |
+| `darwin_arm64` | `0c55c9090a508b4821571afff4e4ae578cac7dc41725f86863459100224ec944` |
+| `linux_amd64` | `af5a120085df60d714a379ef54060496c5744fe4d75722078bfad6b8b749aa12` |
+| `linux_arm64` | `ea8e6a81a931c4f8b353d5c7867e1a36c71f5efa8b97142afadecb4d92db4742` |
+
+Sur macOS 27.3 ARM64, `snapshot.py` valide les quatre sommes, inventaires,
+permissions, documents, Mach-O Darwin et ELF statiques Linux, Go 1.27.5, cibles,
+CGO désactivé, trimpath, révision propre et 23 modules. Exécution locale
+du seul binaire Darwin ARM64 extrait. Avec gh 2.108.0, quatre succès de
+`gh attestation verify` contraint à `benabot/clisati`,
+`.github/workflows/snapshot.yml`, `refs/heads/dev` et au SHA source.
+Chaque résultat donne exactement les quatre noms et digests ci-dessus,
+la même invocation de tentative 2 dans le certificat et la provenance et
+le même [index Rekor 4584886500](https://search.sigstore.dev?logIndex=4584886500).
+[Attestation GitHub 86849121](https://github.com/benabot/clisati/attestations/86849121).
+
+**Différentiel depuis la [RC2 publique](#qualification-publique-rc2).**
+GoReleaser, Snapshot, paquets Debian directs et générateur Homebrew
+inchangés. Conserver les recettes natives RC2 dans leurs limites,
+y compris Ubuntu ARM64/AMD64, Debian ARM64, Cask sur quatre cibles,
+UTM ARM64 et APFS Intel. Les adaptations de la qualification
+d’installation isolent notamment la référence PKG RC2. Aucun cycle
+natif stable déduit de ces résultats. [Réserves P5](DECISIONS.md#decision-cloture-p5).
+
+- **Go.** Installation distante du SHA dans un GOBIN temporaire via
+  proxy et sommes publics, Go 1.27.5 macOS ARM64. `go version -m`
+  confirme la pseudo-version FD-02 et
+  `h1:BkjKbRSbro2uPWeyD0xwIXfZHRz3+98NZaCClw/9Ops=`.
+  `--version` donne cette pseudo-version et `SHA unknown`, admis sur ce canal.
+- **Homebrew.** Nouveau contrôle cryptographique de `checksums.txt` RC2
+  (`5bcc5c3b25a44d83e6318d8f25df11f3827f243eb1f66b94947a0faac567fa5f`),
+  run `49511843367`, tentative 1. Les sept digests publics de l’API
+  concordent avec les huit sujets après exclusion du PKG de qualification.
+  Les quatre sommes des archives correspondent au [Cask RC](https://github.com/benabot/homebrew-clisati-rc/blob/e4563859fd873a49489337dd2d5fd67d7b2b440c/Casks/clisati-rc.rb).
+  Octets publics déjà vérifiés en RC2. Aucun Cask dans le
+  [tap stable](https://github.com/benabot/homebrew-tap/tree/d52ff4f12fbf54918de2b8d0a303d9564f831f9f/Casks).
+- **Release.** `apple-package.sh` ajoute le titre stable contrôlé par
+  `apple_ci.py`. Garde, reçu et payload conservés. `release_ci.py`
+  intègre le PKG stable au manifeste des sept binaires, conserve le PKG
+  RC séparé et produit huit sujets dans les deux cas. `release.yml`
+  transmet la tentative d’attestation à `release_publish.py`, qui exige
+  en stable l’ensemble exact pour chaque vérification, avec workflow,
+  tag, SHA et invocation. Contrôle de la pointe de `main` et de
+  l’autorisation par canal. Succès d’actionlint sur les quatre workflows
+  Snapshot, Apple, installation et Release et des neuf tests
+  `TagContextTests` et `ReleaseAssetsTests` (publication simulée).
+
+**Avant promotion**, résoudre le [suivi FD-02](../TODO.md#p51-banniere-webp),
+qualifier le SHA définitif, ses neuf contrôles, son Snapshot intégré et
+ses exports. Toute nouvelle révision exige une nouvelle vérification.
+Suivre ensuite la campagne ci-dessous sur accord explicite. Avant
+`github-release`, vérifier les huit sujets de la tentative approuvée,
+les signatures Developer ID Application et Installer, la notarisation,
+le ticket du PKG et la [recette en VM](#verification-pkg-stable).
+Après publication, rapprocher les huit digests et effectuer les
+[recettes publiques](#qualification-des-canaux-publics) au tag stable,
+montée de version si applicable et retrait avec préservation des données.
+Avant génération du Cask, exiger les quatre archives et le manifeste
+de cette même invocation attestée, vérifier les octets et les sommes,
+puis comparer au rendu avant accord séparé `homebrew-stable`.
 
 ### Campagne ordinaire et préparation par le mainteneur
 

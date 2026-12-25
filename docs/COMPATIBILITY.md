@@ -394,7 +394,7 @@ HOME et XDG vierges, PATH vide, les deux passent les mêmes contrôles.
 Aucune nouvelle recette physique bloquante identifiée pour le logiciel.
 Kitty, Alacritty, GNOME Terminal, Konsole, Warp, SSH externe, capture
 sous tmux et combinaisons physiques Alt/Meta/Option restent non garantis.
-Revoir les canaux et FD-02 en [P6.6c.3](../TODO.md#p511-shell-independence).
+Voir le [bilan de distribution P6.6c.3](RELEASE.md#p66c3) et le [suivi FD-02](../TODO.md#p51-banniere-webp).
 La recette du PKG stable exact relève de P6.6d.
 
 ## Portabilité du stockage sécurisé

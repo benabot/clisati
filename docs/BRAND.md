@@ -126,9 +126,10 @@ deux colonnes de marge de chaque côté à partir de 12 colonnes terminal.
   [Documentation GitHub](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#the-picture-element)
 - Employer les SVG de bannière à la place des deux exports PNG équivalents.
   La planche comparative et le raster de conception restent dans le dossier
-  source du mainteneur. L’ancienne bannière WebP reste une ressource
-  historique dont la provenance doit être vérifiée. Elle est exclue des
-  futurs artefacts. [Suivi](../TODO.md#p51-banniere-webp).
+  source du mainteneur.
+- Le mainteneur a créé l’ancienne bannière WebP avec ChatGPT. Conserver
+  l’historique Git public et exclure cette image des supports actuels et
+  des distributions, conformément à la [décision du 25 décembre 2026](DECISIONS.md#p66c-identite).
 
 ## Bannières du README sur GitHub
 

@@ -119,12 +119,11 @@ et joindre les textes applicables.
   kit. La notice amont est reproduite ci-dessous pour les contours du
   slogan. [Charte](docs/BRAND.md) ·
   [Licence DejaVu](https://dejavu-fonts.github.io/License.html).
-- La provenance et les droits de l’ancienne bannière
-  `docs/assets/cli-drill-hero.webp` restent à établir. Exclure ce fichier
-  des futurs artefacts, y compris des archives de sources distribuées.
-  Si les droits ne peuvent pas être établis, traiter sa présence dans le
-  dépôt public avant diffusion, sans réécrire l’historique Git.
-  [Suivi](TODO.md#p51-banniere-webp).
+- Le mainteneur a créé l’ancienne bannière `docs/assets/cli-drill-hero.webp`
+  avec ChatGPT. Il conserve l’historique Git public et exclut le fichier
+  des distributions, y compris des archives de sources. Cette
+  [décision du 25 décembre 2026](docs/DECISIONS.md#p66c-identite)
+  ne constitue pas une validation juridique.
 - Les tables d’`uniseg` et de `go-runewidth` sont dérivées de l’Unicode
   Character Database 15.0.0 et 15.1.0 respectivement. La bibliothèque Go
   embarque les tables 15.0.0 (Go 1.26.12) et 17.0.0 (Go 1.27.5).

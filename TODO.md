@@ -23,17 +23,19 @@ chaque release sur la candidate.
 - [x] P6.6c.1 — Code Go, corpus et dépendances inchangés depuis la RC2 publique.
 - [x] P6.6c.2 — [Qualification Go et limites](docs/COMPATIBILITY.md#p66c2)
   au SHA `e71f05f`. [Décisions du mainteneur](docs/DECISIONS.md#p66c-identite).
-- [ ] P6.6c.3 — Reprendre les [preuves RC2](docs/RELEASE.md#qualification-publique-rc2)
-  des installations natives sur quatre cibles. Lever les écarts bloquants
-  avant diffusion. Contrôler [FD-02](#p51-banniere-webp), GitHub Releases,
-  archives, checksums, attestations, paquets
-  Debian directs, PKG et taps RC et stable. Revoir la [remédiation](docs/FINAL_AUDIT_REMEDIATION.md)
-  avant tag. La préparation du PKG ne dispense pas de la recette en P6.6d.
+- [x] P6.6c.3 — [Distribution à `5cb9c92`](docs/RELEASE.md#p66c3) et
+  [matrice FD](docs/FINAL_AUDIT_REMEDIATION.md#p66c3) validées par le mainteneur.
+- [x] FD-02 — [Notice](THIRD_PARTY_NOTICES.md) et [charte](docs/BRAND.md)
+  alignées localement sur la [décision du 25 décembre](docs/DECISIONS.md#p66c-identite).
 
 <a id="p66-publication-officielle"></a>
 
 ## P6.6d — Release stable v1.0.0
 
+- [ ] <a id="p51-banniere-webp"></a> Avant promotion, qualifier le SHA définitif
+  (neuf contrôles, Snapshot intégré et attestation). Reconduire les
+  [cinq contrôles FD-02](docs/FINAL_AUDIT_REMEDIATION.md#p66c3) sur ce SHA
+  et vérifier la notice corrigée dans les archives.
 - [ ] Suivre la [campagne de release](docs/RELEASE.md#campagne-ordinaire-et-préparation-par-le-mainteneur).
   Après validation de la candidate et autorisation explicite de la version
   et du commit, le mainteneur promeut et pousse `main`. Comparer le SHA publié
@@ -108,9 +110,6 @@ Suivre le [cahier des charges](docs/SPEC_WEBSITE.md) et le backlog web P6.5.6a�
   sans modifier les données ni créditer une touche non capturée.
 - [ ] Suivre [S2-PORT-01](docs/COMPATIBILITY.md#portabilité-du-stockage-sécurisé).
   Corriger FD-05 avant toute reprise de signature des snapshots, actuellement inactive.
-- [ ] <a id="p51-banniere-webp"></a> FD-02 en P6.6c.3 — Vérifier l’exclusion
-  de [l’ancienne bannière](docs/FINAL_DIFFERENTIAL_AUDIT.md#fd-02) dans l’arbre retenu, les exports GitHub ZIP et TAR.GZ
-  et le ZIP Go régénéré, puis sur le proxy après push autorisé.
 - [ ] Après v1.0.0, adapter les contrôles CI/CD aux fichiers modifiés sans
   affaiblir les protections, qualifications natives ni attestations requises.
 - [ ] Selon besoin observé uniquement, réexaminer import personnalisé, reprise

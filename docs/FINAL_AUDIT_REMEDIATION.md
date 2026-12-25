@@ -1,5 +1,58 @@
 # Clisati — Remédiation de l’audit différentiel final
 
+<a id="p66c3"></a>
+
+## P6.6c.3 — Qualification du 25 décembre 2026
+
+**GO conditionnel pour préparer P6.6d** sur le [Snapshot #75](RELEASE.md#p66c3)
+de `5cb9c920af17ade13378b319e07a86e8733e8f28`. Les preuves du 14 décembre
+ci-dessous restent datées de leur lot. Aucun accord de publication.
+
+| Constat | Preuve et portée | Suite |
+| --- | --- | --- |
+| FD-01 | Rejeu réussi sur le Mach-O ARM64 extrait de l’archive attestée, macOS 27.3 (26C62). Détails ci-dessous. | Revoir en cas de changement du parcours. |
+| FD-02 | Exclusion confirmée dans cinq inventaires. Notice et charte alignées localement sur la décision du mainteneur. | [Contrôles du SHA définitif et de la notice embarquée](../TODO.md#p51-banniere-webp). |
+| FD-03 | Résolution physique XDG et HOME, protections et témoins lexicaux de la revue du 14 conservés. | Maintenir les refus S2 et la réserve S2-PORT-01. |
+| FD-04 | Rejeu PTY EN/FR et trames successives de la revue du 14 conservés. | Limites S4 sur cadrage et délais. Aucun nouvel essai physique. |
+| FD-05 | [Apple #27](https://github.com/benabot/clisati/actions/runs/51818674565) sur ce SHA, cinq jobs ignorés. Aucun nom `APPLE_SIGNING_*` renvoyé par la liste des variables du dépôt. | Garder les snapshots signés inactifs. Le chemin snapshot de `apple-package.sh` peut encore omettre le garde. |
+| FD-06 | Inventaire stable, titre et publication contrôlés sur sources et fixtures. [Différentiel](RELEASE.md#p66c3). | [PKG stable exact](RELEASE.md#verification-pkg-stable) en VM propre avant approbation. |
+| FD-07 | Attestation commune et manifeste RC2 rapprochés du Cask public. | Contrôle manuel des cinq sujets stables avant génération, puis accord distinct du canal. |
+
+**FD-01.** HOME et XDG synthétiques, PATH vide. Les deux écritures de
+`--progress` vide avant et après `reset --yes` donnent 24 refus EN/FR
+(dossier courant, historique ou coexistence), huit avec dossier courant
+sans progression et historique présent, huit sur base vierge (anglais par
+défaut). Code 1, diagnostic localisé, entrées, inodes et octets inchangés.
+Huit témoins par langue en coexistence, avec aide, version, chapitres,
+refus sans confirmation, cible absente, chemins relatif et absolu puis
+reset par défaut. Seule la progression visée disparaît lors des suppressions.
+
+**FD-02.** Les 292 chemins et empreintes des fichiers du checkout propre
+concordent avec chacun des quatre exports après retrait du préfixe.
+Ni le nom de l’ancienne bannière ni les octets de [son SHA-256 historique](FINAL_DIFFERENTIAL_AUDIT.md#fd-02)
+ne sont présents. Les deux ZIP Go pour
+`v1.0.0-rc.2.0.20261225162308-5cb9c920af17` sont identiques, origine Git
+au SHA complet, caches séparés, Go 1.27.5.
+
+| Source contrôlée | SHA-256 observé |
+| --- | --- |
+| [ZIP GitHub](https://codeload.github.com/benabot/clisati/zip/5cb9c920af17ade13378b319e07a86e8733e8f28) | `2bf1eb09c987b0e95a8b32d74cb7f60ac114eb4b3e41da420bbc4e745da745a6` |
+| [TAR.GZ GitHub](https://codeload.github.com/benabot/clisati/tar.gz/5cb9c920af17ade13378b319e07a86e8733e8f28) | `9730758cbe5ac07c70a3d7de6bde0482b00c55d9e7af2d663542aa4ca99c6c73` |
+| Git local via `GOPROXY=direct` et [proxy Go](https://proxy.golang.org/github.com/benabot/clisati/@v/v1.0.0-rc.2.0.20261225162308-5cb9c920af17.zip) | `57cda74dff24ce7fdef314344cbd84bb24cb4c2c53dd55ec8a4c29c2ddd6db12` |
+
+Aucun lien actif vers l’image dans les README. Conserver les gardes Git
+et Release, la roadmap historique, la transition P4.3, les audits et archives.
+La notice et la charte sont alignées localement sur la [décision du mainteneur](DECISIONS.md#p66c-identite),
+en conservant l’exclusion, sans conclure sur les droits ni réécrire Git.
+Les contrôles du SHA définitif et de la notice embarquée restent à effectuer.
+
+**FD-03 et FD-04.** Les parcours XDG et de saisie n’ont pas changé depuis
+RC2. La [qualification Go](COMPATIBILITY.md#p66c2) à `e71f05f` et la CI #59
+couvrent le même code. Seuls sept documents ont changé entre ce SHA et
+`5cb9c92`. Aucun motif de rejouer ces campagnes.
+
+## Historique du lot initial
+
 **14 décembre 2026. Lot local prêt pour la revue indépendante ciblée.**
 L’[audit indépendant](FINAL_DIFFERENTIAL_AUDIT.md) conserve son verdict
 **NO GO** sur `7eda496e7048b69b67373b7351ce736c38ced155`. Le lot est livré
@@ -22,8 +75,7 @@ portent sur des données synthétiques et sur les modifications locales.
 ### Provenance et historique du WebP
 
 Le [mainteneur a tranché le 25 décembre](DECISIONS.md#p66c-identite).
-Les révisions publiques sont conservées. Les [contrôles techniques](../TODO.md#p51-banniere-webp)
-restent requis avant diffusion.
+Les révisions publiques sont conservées. Voir les [résultats techniques et le suivi](#p66c3).
 
 Pour la preuve locale, l’arbre de fixture part des fichiers suivis et
 inclut le rapport livré, avec les octets du lot local. Il est construit
