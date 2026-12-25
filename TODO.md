@@ -20,14 +20,13 @@ chaque release sur la candidate.
 
 ## P6.6c — Qualification finale Go et distribution
 
-- [ ] Avant diffusion, approfondir les antériorités du nom par territoire et classe
-  et traiter les [droits de la bannière](#p51-banniere-webp).
-- [ ] Reprendre les [preuves RC2](docs/RELEASE.md#qualification-publique-rc2).
-  Vérifier Go, CI, dépendances, autonomie, terminaux, replis et installation
-  native des artefacts sur les quatre cibles. Appliquer les cinq
-  [critères P5.1.1](docs/COMPATIBILITY.md#criteres-artefacts), documenter
-  les écarts et lever les blocages avant diffusion, sans publier.
-- [ ] Contrôler GitHub Releases, archives, checksums, attestations, paquets
+- [x] P6.6c.1 — Code Go, corpus et dépendances inchangés depuis la RC2 publique.
+- [x] P6.6c.2 — [Qualification Go et limites](docs/COMPATIBILITY.md#p66c2)
+  au SHA `e71f05f`. [Décisions du mainteneur](docs/DECISIONS.md#p66c-identite).
+- [ ] P6.6c.3 — Reprendre les [preuves RC2](docs/RELEASE.md#qualification-publique-rc2)
+  des installations natives sur quatre cibles. Lever les écarts bloquants
+  avant diffusion. Contrôler [FD-02](#p51-banniere-webp), GitHub Releases,
+  archives, checksums, attestations, paquets
   Debian directs, PKG et taps RC et stable. Revoir la [remédiation](docs/FINAL_AUDIT_REMEDIATION.md)
   avant tag. La préparation du PKG ne dispense pas de la recette en P6.6d.
 
@@ -109,8 +108,11 @@ Suivre le [cahier des charges](docs/SPEC_WEBSITE.md) et le backlog web P6.5.6a�
   sans modifier les données ni créditer une touche non capturée.
 - [ ] Suivre [S2-PORT-01](docs/COMPATIBILITY.md#portabilité-du-stockage-sécurisé).
   Corriger FD-05 avant toute reprise de signature des snapshots, actuellement inactive.
-- [ ] <a id="p51-banniere-webp"></a> FD-02 — Suivre provenance, droits et accès
-  aux révisions publiques de [l’ancienne bannière](docs/FINAL_DIFFERENTIAL_AUDIT.md#fd-02).
+- [ ] <a id="p51-banniere-webp"></a> FD-02 en P6.6c.3 — Vérifier l’exclusion
+  de [l’ancienne bannière](docs/FINAL_DIFFERENTIAL_AUDIT.md#fd-02) dans l’arbre retenu, les exports GitHub ZIP et TAR.GZ
+  et le ZIP Go régénéré, puis sur le proxy après push autorisé.
+- [ ] Après v1.0.0, adapter les contrôles CI/CD aux fichiers modifiés sans
+  affaiblir les protections, qualifications natives ni attestations requises.
 - [ ] Selon besoin observé uniquement, réexaminer import personnalisé, reprise
   au curseur, préférences étendues, RPM, `homebrew/core`, autres canaux et captures
   automatisées. Moteur adaptatif et répétition espacée hors périmètre actuel.

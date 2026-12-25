@@ -114,9 +114,8 @@ et `docs/assets/cli-drill-hero.webp` est absent dans les deux formats.
 Avant le tag, contrôler l’arbre, les deux exports GitHub et le ZIP du
 module Go sur le SHA retenu. Go neutralise `export-ignore` et le lot
 local FD-02 retire le fichier de l’arbre candidat. Après le push
-autorisé, contrôler le ZIP servi par le proxy Go. La provenance de la
-ressource et son accès dans les révisions publiques historiques restent
-à traiter par le mainteneur. [Suivi](../TODO.md#p51-banniere-webp) ·
+autorisé, contrôler le ZIP servi par le proxy Go. [Décision sur la provenance et l’historique](DECISIONS.md#p66c-identite) ·
+[Suivi technique](../TODO.md#p51-banniere-webp) ·
 [Archives de sources GitHub](https://docs.github.com/en/repositories/working-with-files/using-files/downloading-source-code-archives).
 
 <a id="p522-ci"></a>
@@ -2940,7 +2939,7 @@ dpkg s’applique au champ de contrôle `Version`.
    et vérifier le Snapshot et son attestation sur le même SHA.
 2. Après l’audit différentiel indépendant et l’autorisation de la
    candidate, confirmer le SHA de `dev` ou de la branche de stabilisation
-   autorisée. Traiter le [suivi des droits WebP](../TODO.md#p51-banniere-webp)
+   autorisée. Vérifier le [suivi technique FD-02](../TODO.md#p51-banniere-webp)
    avant diffusion.
 3. Dans **Settings → Environments**, préparer `github-release` avec
    les approbateurs prévus et une règle **Selected branches and tags**

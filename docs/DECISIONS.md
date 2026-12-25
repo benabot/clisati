@@ -6,6 +6,10 @@ Consulter seulement le thème utile. Les textes datés conservent leurs motifs,
 alternatives et réserves. Une révision remplace les seuls points précisés.
 Les anciennes ancres de cet index mènent aux entrées détaillées.
 
+<a id="p66c-identite"></a>
+
+[25 décembre 2026 — Usage du nom, ancienne bannière et historique Git](decisions/distribution.md#p66c-identite)
+
 <a id="ordre-publication"></a>
 
 ## 2026-12-24 — Ordre de publication approuvé par le mainteneur

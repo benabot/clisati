@@ -47,7 +47,7 @@ CGO désactivé. Le contrôle `-race` est une validation Go distincte des
 builds de ces binaires. L’[inventaire P5.1.1](#p511-execution) détaille les
 dépendances d’exécution.
 [Niveaux CPU Go](https://go.dev/wiki/MinimumRequirements#architectures) ·
-[Critères P5.1.1](../TODO.md#p511-shell-independence).
+[Critères P5.1.1](#criteres-artefacts) · [Qualification Go P6.6c.2](#p66c2).
 
 ### Prérequis système et parcours
 
@@ -287,11 +287,10 @@ effectivement qualifiés.
 
 ## Critères P5.1.1 applicables aux artefacts de distribution
 
-En P6.6c, confronter ces critères aux preuves déjà acquises sur la RC2.
-Compléter les contrôles selon les écarts et les changements de la candidate.
-La décision de clôture de P5 et ses limites acceptées restent acquises.
+Les coches indiquent les critères examinés pour le logiciel Go dans
+[le périmètre ci-dessous](#p66c2). Les limites acceptées en P5 restent acquises.
 
-- [ ] **Dépendances et autonomie.** Pour chaque artefact candidat, inventorier
+- [x] **Dépendances et autonomie.** Pour chaque artefact candidat, inventorier
   les dépendances obligatoires et facultatives. Distinguer les dépendances
   d’exécution, de compilation, de développement et de tests, les
   fonctionnalités facultatives et les outils uniquement enseignés. Examiner
@@ -301,14 +300,14 @@ La décision de clôture de P5 et ses limites acceptées restent acquises.
   détection ou lecture de configurations shell. Valider le lancement et un
   premier entraînement avec le binaire candidat, réseau indisponible,
   sans Homebrew ni outils CLI tiers installés.
-- [ ] **Contextes de lancement.** Exécuter le candidat depuis Bash 3.2 natif
+- [x] **Contextes de lancement.** Exécuter le candidat depuis Bash 3.2 natif
   de macOS, Bash 5.x, Zsh, Fish, POSIX `sh` et Dash, ainsi qu’en lancement
   direct, avec `SHELL` absente ou incohérente. Utiliser des environnements
   vierges sans dotfiles, profils, plugins ni réglages Readline personnels.
   Vérifier que le fonctionnement de base reste disponible sans Oh My Zsh,
   Oh My Bash, Prezto, Zinit, Zim, Antidote, Fisher, Starship, Pure,
   Powerlevel10k, Spaceship et Nerd Fonts.
-- [ ] **Terminaux et solutions de repli.** Prioriser Terminal.app et Ghostty.
+- [x] **Terminaux et solutions de repli.** Prioriser Terminal.app et Ghostty.
   Couvrir iTerm2, Kitty, Alacritty, GNOME Terminal, Konsole et Warp selon
   disponibilité, ainsi que tmux et les sessions SSH. Vérifier la présence
   et l’absence de TTY en entrée et en sortie, `TERM`, `COLORTERM`,
@@ -316,7 +315,7 @@ La décision de clôture de P5 et ses limites acceptées restent acquises.
   standards, Alt, Meta et Option, le redimensionnement, le collage,
   les interruptions et la restauration du terminal. Valider l’accès
   au mode textuel lorsque la TUI est indisponible.
-- [ ] **Plateformes et preuves.** Qualifier nativement macOS et Linux sur
+- [x] **Plateformes et preuves.** Qualifier nativement macOS et Linux sur
   ARM64 et AMD64 avec les artefacts candidats. Consigner les essais BSD
   comme expérimentaux et Windows comme hors du périmètre initial.
   Identifier, pour chaque scénario, la plateforme, l’architecture, les
@@ -325,7 +324,7 @@ La décision de clôture de P5 et ses limites acceptées restent acquises.
   compilations croisées. Rendre visibles les combinaisons non essayées.
   Réutiliser les preuves locales P5.1 et P5.1.1 ainsi que les recettes
   natives P5.2 et les parcours d’installation P5.3 si applicables.
-- [ ] **Livrables et clôture.** Produire un inventaire des dépendances
+- [x] **Livrables et clôture.** Produire un inventaire des dépendances
   obligatoires et facultatives, une matrice de compatibilité réelle et un
   rapport des validations et limites. Publier la synthèse dans
   `docs/COMPATIBILITY.md`, reporter les prérequis établis dans les sections
@@ -338,6 +337,65 @@ Privilégier les vérifications automatisées et les corrections proportionnées
 Toute installation de logiciel ou modification des dotfiles, du shell par
 défaut ou des préférences personnelles du mainteneur requiert son
 autorisation.
+
+<a id="p66c2"></a>
+
+## P6.6c.2 — Qualification Go du 25 décembre 2026
+
+**Avis favorable pour le logiciel** à `e71f05f512a2d61dce236702b4f55f3747baf383`.
+P6.6c.1 a établi que les sources Go, le corpus et les dépendances sont
+inchangés depuis la [RC2 publique](RELEASE.md#qualification-publique-rc2)
+à `6139de0`. Ses installations natives restent des preuves de cette version.
+
+**Sur le SHA testé.** macOS 27.3 (26C62) ARM64, Go 1.27.5, données
+synthétiques isolées. Succès de `go test -count=1 ./...` avec et sans
+`-race`, `go vet ./...`, `go build -mod=readonly ./...`, `go mod verify`,
+aide et version. Aucun fichier signalé par `gofmt -l`.
+[Scanners CI](../.github/scripts/quality.py) Linux et Darwin AMD64 conformes
+à la [base revue](RELEASE.md#scanners-et-diagnostics-revus). govulncheck
+v1.10.0 (base du 16 décembre), complété sur les deux cibles ARM64 et le
+binaire RC2 local, ne signale aucun symbole vulnérable. En source,
+GO-2026-5024 reste limité au module x/sys v0.30.0 pour Windows.
+
+**Preuves GitHub au même SHA.** Statuts vérifiés par API, tentative 1.
+[CI #58](https://github.com/benabot/clisati/actions/runs/51764966743)
+sur la branche temporaire, 4/4 (Linux AMD64 Go 1.26.12 et 1.27.5,
+macOS ARM64 1.27.5 et qualité). Le minimum déclaré 1.26.0 reste non testé.
+[Snapshot dev #73](https://github.com/benabot/clisati/actions/runs/51770344021),
+6/6, production Go 1.27.5, quatre qualifications natives et attestation.
+[Lien d’attestation des quatre archives fourni par le mainteneur](https://github.com/benabot/clisati/attestations/86715957),
+sans nouvelle vérification cryptographique.
+
+| Critère | Preuve et portée |
+| --- | --- |
+| Dépendances et autonomie | [Inventaire](#dépendances-dexécution) confirmé par `go list -deps` sans CGO sur les quatre cibles et métadonnées RC2 ARM64 macOS. Mêmes 23 modules tiers, huit directs. Aucun appel applicatif au shell ni lecture de profils. Imports directs d’os/exec limités à clipboard, Bubble Tea et colorprofile dans le graphe. ELF statiques contrôlés par Snapshot, libSystem et libresolv observées sur les deux Mach-O locaux. |
+| Lancement | [Recette Snapshot](../.github/scripts/qualify.py) sur archives extraites, lancement direct, sh et Bash sur les quatre cibles, Zsh sur macOS, Fish sur Linux. Premier entraînement direct hors ligne avec témoins IPv4/IPv6 et PATH vide. Bash 3.2 couvert historiquement, Bash 5 et Dash complétés ci-dessous. PATH vide ne prouve pas l’absence de logiciels installés sur l’hôte. |
+| Terminal et repli | Snapshot couvre PTY, collage, capture, interruptions et restauration, SSH en boucle locale sur Linux AMD64. [Matrice historique](#compatibilité-terminal) conservée pour couleurs, UTF-8, redimensionnement, tmux et essais physiques Terminal.app, Ghostty et iTerm2. Replis complétés ci-dessous. |
+| Portabilité | Snapshot natif sur macos-15, macos-15-intel, ubuntu-24.04-arm et ubuntu-24.04. Stockage, modes et progression vérifiés sur les volumes des runners. S2-PORT-01, autres volumes et planchers OS restent distincts. BSD expérimental sans nouvel essai natif, Windows hors cible. |
+| Livrables | Prérequis des README EN/FR et dépannage des FAQ du Wiki à `d6ad946` cohérents avec les limites constatées. Aucun élargissement du support. |
+
+**Compléments macOS ARM64.** Binaire local `CGO_ENABLED=0 go build -trimpath`
+de `./cmd/clisati` (SHA-256 `c3c8a4cf065488693930a73ae199476f6eaffe85a89a3b24030b57586483fff0`)
+et exécutable extrait de la RC2 publique (SHA-256
+`8ba06f72f9bcaab9dbc4e01cc4ec8f3cc3fd917fae0070182acf6f245cc2b32d`,
+archive Darwin ARM64 conforme au digest GitHub
+`dd7c963b3c7cb7a16575bb2f606290e7f798ebeb3700cd9b8499cd19182cd7e2`).
+Sous sandbox-exec sans réseau (témoins TCP vérifiés sur le build local),
+HOME et XDG vierges, PATH vide, les deux passent les mêmes contrôles.
+
+- Bash 5.3.20 et Dash 0.5.13.6 sans profils, SHELL omise puis invalide
+  au lancement du shell. Liste sans écriture, première réponse correcte
+  et progression 1/1 persistée.
+- Deux flux redirigés, entrée ou sortie seule en TTY, puis deux TTY avec
+  `TERM=dumb`. Refus du menu avec code 1, indication de `clisati train`,
+  termios et données intacts. Repli sur flux redirigés avec `NO_COLOR=1`,
+  réponse correcte sans ANSI.
+
+Aucune nouvelle recette physique bloquante identifiée pour le logiciel.
+Kitty, Alacritty, GNOME Terminal, Konsole, Warp, SSH externe, capture
+sous tmux et combinaisons physiques Alt/Meta/Option restent non garantis.
+Revoir les canaux et FD-02 en [P6.6c.3](../TODO.md#p511-shell-independence).
+La recette du PKG stable exact relève de P6.6d.
 
 ## Portabilité du stockage sécurisé
 

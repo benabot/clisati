@@ -12,7 +12,7 @@ portent sur des données synthétiques et sur les modifications locales.
 | Constat | Décision, cause et correction | Preuves locales | Fermeture ou échéance |
 | --- | --- | --- | --- |
 | **FD-01 · P1** | Cobra fournissait la même chaîne vide pour une option omise et une valeur explicitement vide. `Flags().Changed("progress")` permet un refus EN/FR avant la sélection du fichier de progression dans les commandes concernées, dont l’accueil interactif, `train`, `stats`, `reset` et `prefs`. | RED sur le binaire issu de `7eda496` dans les 12 cas. Code 0 et disparition de la progression active. GREEN sur le binaire corrigé, code 1 et conservation des octets et inodes de chaque progression, des préférences et des fichiers voisins. Quatre essais avec `clisati/` sans progression et historique sous `cli-drill/`, ainsi que les témoins sans confirmation, cible absente, chemin relatif, reset par défaut, aide et version. | Revue ciblée puis rejeu des refus et témoins sur le binaire du Snapshot attesté du SHA retenu. |
-| **FD-02 · P1** | Go neutralise `export-ignore` lors de la récupération Git. Le WebP est retiré de l’arbre candidat. La règle Git et le contrôle de release restent en place, ainsi que l’identité Clisati. | Sur `7eda496`, Go 1.27.5 a de nouveau produit un ZIP contenant le WebP de 40 268 octets et l’empreinte du rapport indépendant. Absence vérifiée dans l’arbre de fixture, les deux exports Git, le ZIP Go de fixture et les quatre archives GoReleaser. | Après le commit, vérifier sur le SHA réel l’arbre, les deux exports GitHub et le ZIP Go régénéré avant le tag. Contrôler le proxy après le push autorisé. Décision humaine sur les droits et l’historique public. |
+| **FD-02 · P1** | Go neutralise `export-ignore` lors de la récupération Git. Le WebP est retiré de l’arbre candidat. La règle Git et le contrôle de release restent en place, ainsi que l’identité Clisati. | Sur `7eda496`, Go 1.27.5 a de nouveau produit un ZIP contenant le WebP de 40 268 octets et l’empreinte du rapport indépendant. Absence vérifiée dans l’arbre de fixture, les deux exports Git, le ZIP Go de fixture et les quatre archives GoReleaser. | Après le commit, vérifier sur le SHA réel l’arbre, les deux exports GitHub et le ZIP Go régénéré avant le tag. Contrôler le proxy après le push autorisé. Décision humaine consignée ci-dessous. |
 | **FD-03 · P2** | `filepath.Join` simplifiait la base avant la traversée des liens. Les suffixes XDG et les deux noms de fichiers sont ajoutés en préservant les composants que résout le système. Les protections S2 et la priorité de `clisati/` s’appliquent aux chemins ainsi résolus. | RED sur `7eda496` pour XDG et HOME, sélection de la cible lexicale avec le reset par défaut. GREEN sur le fichier physique, cible lexicale intacte. Les tests Go vérifient également lecture, enregistrement des réponses et des préférences, coexistence, liens ordinaires, reset explicite et collision avec les préférences. | Confirmer ces parcours en revue ciblée et examiner les résultats sur le SHA retenu. La création sous un chemin que le système ne peut pas traverser reste soumise aux refus de S2. |
 | **FD-04 · P2** | L’état de rejet d’une ligne empêchait de reconnaître le début de la deuxième trame. Le lecteur suit désormais chaque trame et réarme le délai existant à chaque ouverture reconnue. | RED sur `7eda496` en Go pour les trames adjacentes, fragmentées et incomplètes, et pour les actions de bilan `c`, `r`, `q` et Entrée. Sous PTY, deux tentatives ont été enregistrées pour une seule saisie légitime. GREEN en Go et sous PTY EN/FR, aucune tentative collée ni action de bilan consommée, réponse suivante intacte, délai d’arrêt vérifié sur une seconde trame incomplète. | Confirmer en revue ciblée. Les garanties restent celles des trames identifiables et des délais de S4. Le PTY constitue un rejeu automatisé sur macOS ARM64. |
 | **FD-05 · P2** | La recette historique de snapshot signé peut produire un PKG sans garde. Garder la signature des snapshots inactive. Le workflow de tag transmet une version de tag qui impose le garde dans la construction et dans le contrôle du payload. | Chemin du tag vérifié dans les sources. Recettes PKG non signées avec les libellés RC et stable inspectées. `preinstall`, sa version Installer et le binaire universel incorporé concordent. | Avant toute nouvelle campagne de signature de snapshot, imposer le garde à tout nouveau PKG signé ou omettre le paquet. Tester le refus d’un nouveau PKG non gardé, même en `0.0.0`. |
@@ -21,12 +21,9 @@ portent sur des données synthétiques et sur les modifications locales.
 
 ### Provenance et historique du WebP
 
-La provenance et les droits de l’ancienne bannière restent inconnus.
-Le mainteneur doit décider du traitement de la ressource et de ses droits
-avant diffusion. Les révisions historiques qui la contiennent restent
-accessibles dans l’historique public. Le retrait courant préserve cet
-historique. Les références datées et les contrôles d’exclusion sont
-conservés pour la traçabilité.
+Le [mainteneur a tranché le 25 décembre](DECISIONS.md#p66c-identite).
+Les révisions publiques sont conservées. Les [contrôles techniques](../TODO.md#p51-banniere-webp)
+restent requis avant diffusion.
 
 Pour la preuve locale, l’arbre de fixture part des fichiers suivis et
 inclut le rapport livré, avec les octets du lot local. Il est construit
@@ -170,8 +167,6 @@ du SHA exact. Après le push autorisé, vérifier les exports GitHub ZIP et
 TAR.GZ et le ZIP du proxy pour cette révision. Obtenir les neuf contrôles
 avant promotion protégée du même SHA dans `dev`, vérifier le Snapshot et
 l’attestation de ses quatre archives puis rejouer les témoins FD-01.
-Le mainteneur doit documenter les droits établis ou leur absence de preuve,
-statuer sur le maintien de l’accès aux anciennes révisions publiques et
-sur les mesures nécessaires si les droits restent inconnus. Le retrait
-courant ne règle pas cet accès. Attendre son acceptation explicite et
-l’autorisation du tag exact avant la campagne privilégiée.
+Pour la bannière, voir la [décision du 25 décembre](DECISIONS.md#p66c-identite).
+L’acceptation explicite du mainteneur et l’autorisation du tag exact
+restent requises avant la campagne privilégiée.

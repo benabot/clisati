@@ -286,3 +286,13 @@ l’approbation de publication.
 [Recette PKG](../RECETTE-PKG.md) ·
 [Démonstrations P6.1](../../TODO.md#p61-demonstrations) ·
 [Contrôle de publication stable](../RELEASE.md#verification-pkg-stable).
+
+<a id="p66c-identite"></a>
+
+## 2026-12-25 — Nom et historique avant diffusion
+
+Le mainteneur accepte l’usage du nom Clisati, confirme avoir créé
+l’ancienne bannière avec ChatGPT et décide de conserver l’historique Git
+public. Ces arbitrages closent le suivi humain sans constituer une
+validation juridique. Les [contrôles techniques FD-02](../../TODO.md#p51-banniere-webp)
+restent prévus en P6.6c.3.

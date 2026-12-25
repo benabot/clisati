@@ -1,12 +1,13 @@
-# Clisati — état au 24 décembre 2026
+# Clisati — état au 25 décembre 2026
 
 **Version publique** — [v1.0.0-rc.2](https://github.com/benabot/clisati/releases/tag/v1.0.0-rc.2),
 première prérelease publiée, au SHA `6139de00920f6e5a03ba39ddb8b5d50b281993c3`.
 La stable v1.0.0 et le site ne sont pas publiés. Aucune publication autorisée ici.
 
-**Clôture documentaire** — [P6.6b — README et Wiki bilingues](TODO.md#p66b)
-est achevée selon les validations du mainteneur. Prochaine étape : P6.6c,
-qualification finale Go et distribution, non commencée. L’[ordre approuvé](docs/DECISIONS.md#ordre-publication)
+**P6.6c.2 — logiciel Go qualifié** sur `e71f05f` dans le périmètre des
+[cinq critères et réserves](docs/COMPATIBILITY.md#p66c2). Prochaine étape,
+[P6.6c.3 — distribution et contrôles FD-02](TODO.md#p66c).
+L’[ordre approuvé](docs/DECISIONS.md#ordre-publication)
 place la stable avant la synchronisation puis la publication du site.
 
 ## Logiciel disponible
@@ -59,7 +60,7 @@ de 1148 × 802 pixels occupent environ 4,5 Mio sur disque.
 Les dix copies ont été vérifiées avec `cmp`. L’équivalence `framemd5`
 V2/V3 à 15 i/s est confirmée uniquement pour le GIF principal.
 [Médias historiques préservés](docs/DEMONSTRATIONS.md), aucun changement Go.
-Rendu GitHub validé en P6.6b. Qualification finale Go et stable à venir.
+Rendu GitHub validé en P6.6b. Stable à venir.
 
 ## P6.6b — README et Wiki bilingues
 
