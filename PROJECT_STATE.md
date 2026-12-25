@@ -4,11 +4,9 @@
 première prérelease publiée, au SHA `6139de00920f6e5a03ba39ddb8b5d50b281993c3`.
 La stable v1.0.0 et le site ne sont pas publiés. Aucune publication autorisée ici.
 
-**En cours** — première partie de [P6.6b — README et Wiki bilingues](TODO.md#p66b),
-sur `docs/p66b-readme-wiki` : actualisation locale des README EN/FR avec les
-médias Signature. La consolidation documentaire après P6.6a est intégrée dans
-`dev` à `53e30c0`. Le Wiki et la vérification du rendu GitHub restent à faire
-après intégration de ce lot. L’[ordre approuvé](docs/DECISIONS.md#ordre-publication)
+**Clôture documentaire** — [P6.6b — README et Wiki bilingues](TODO.md#p66b)
+est achevée selon les validations du mainteneur. Prochaine étape : P6.6c,
+qualification finale Go et distribution, non commencée. L’[ordre approuvé](docs/DECISIONS.md#ordre-publication)
 place la stable avant la synchronisation puis la publication du site.
 
 ## Logiciel disponible
@@ -61,14 +59,39 @@ de 1148 × 802 pixels occupent environ 4,5 Mio sur disque.
 Les dix copies ont été vérifiées avec `cmp`. L’équivalence `framemd5`
 V2/V3 à 15 i/s est confirmée uniquement pour le GIF principal.
 [Médias historiques préservés](docs/DEMONSTRATIONS.md), aucun changement Go.
-Rendu GitHub à vérifier en P6.6b. Qualification finale Go et stable à venir.
+Rendu GitHub validé en P6.6b. Qualification finale Go et stable à venir.
+
+## P6.6b — README et Wiki bilingues
+
+Selon le mainteneur, les README EN/FR sont intégrés dans `dev` au SHA
+`6febcb9e316874b9c136b30fa0acb84b6916bdb3` : CI #57 et Snapshots #70 et
+#71 verts, rendu GitHub validé sur bureau et mobile en clair et sombre.
+Le Wiki indépendant est publié à `d6ad9466eadb124d50fd71f67b291c103588b6c6`,
+sur `master` synchronisée avec `origin/master` : 18 pages examinées, 10 actualisées,
+20 références Signature épinglées au SHA complet des médias, noms et navigation
+préservés, parité EN/FR et recette publique validées. Les branches temporaires
+README et Wiki ont été supprimées.
+
+Preuves complémentaires communiquées par le mainteneur, contrôlées via
+`gh run view` et les logs :
+
+- Consolidation du contexte à `53e30c0ea65f4eae80a3eab38484d126ecec664a` :
+  Snapshot #69, run `51752677491`, six jobs réussis, quatre cibles qualifiées ;
+  [attestation 86674595](https://github.com/benabot/clisati/attestations/86674595)
+  créée pour quatre sujets et publiée dans GitHub et Rekor.
+- README à `6febcb9e316874b9c136b30fa0acb84b6916bdb3` : Snapshot #71,
+  run `51759713339`, six jobs réussis, quatre cibles qualifiées ;
+  [attestation 86690845](https://github.com/benabot/clisati/attestations/86690845)
+  créée pour quatre sujets et publiée dans GitHub et Rekor.
+
+Ces constats ne constituent pas une vérification cryptographique indépendante.
 
 ## Dépôts et ressources
 
 - Go — `~/Sites/cli-drill`, [benabot/clisati](https://github.com/benabot/clisati).
   README bilingues intégrés. [Plan P6.4](docs/COMMUNICATION.md) à `6675d5d`.
-- [Wiki Git indépendant](https://github.com/benabot/clisati/wiki) — 18 pages
-  publiées sur `master` à `c27b761`, médias historiques épinglés.
+- [Wiki Git indépendant](https://github.com/benabot/clisati/wiki) — publication
+  bilingue actualisée en P6.6b ; médias historiques conservés.
 - Homebrew — `benabot/homebrew-clisati-rc` public,
   `benabot/homebrew-tap` protégé en attente du Cask stable.
 - Studio média — `~/CodeNotes/projets/cli-drill-pro/p6-media`.

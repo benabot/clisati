@@ -72,17 +72,14 @@ final environ 5 s. Le poids est identique à l’original.
   fichiers de la galerie. Préférer les PNG pour illustrer les étapes et
   ouvrir les GIF à la demande. Les intitulés bilingues du tableau servent
   de point de départ aux textes alternatifs.
-  Le Wiki publié pointe vers les dix fichiers du
+  Le Wiki P6.3 pointait vers les dix fichiers du
   [SHA public ec74ba48](https://github.com/benabot/clisati/tree/ec74ba48b5cb5bd99b607452a622bb556a6cfc38/docs/assets/demo).
 - Pour P6.5, reprendre les bannières existantes, charger le média à la
   demande et présenter l’étape essentielle en texte. Utiliser l’exercice
   corrigé, le raccourci et la progression comme affiches fixes pour les
   trois GIF. Vérifier la lisibilité à petite largeur avant de publier.
-- Après mise en ligne du lot, ouvrir les deux README sur GitHub en clair
-  et sombre sur ordinateur, puis sur mobile. Vérifier la bannière, le
-  changement de langue, l’affichage direct du GIF, les liens d’installation
-  et la lisibilité des médias, y compris à leur taille native. Reporter le résultat
-  dans [l’état du projet](../PROJECT_STATE.md) lors de [P6.6b](../TODO.md#p66b).
+- La recette GitHub des README et du Wiki est validée en P6.6b ; voir
+  [l’état du projet](../PROJECT_STATE.md#p66b--readme-et-wiki-bilingues).
 
 
 ## P6.6a — Déclinaison Clisati Signature pour GitHub
@@ -168,12 +165,7 @@ L'équivalence V2/V3 à 15 i/s est confirmée pour le GIF principal.
 Les deux autres GIF ont été produits avec la même chaîne,
 sans comparaison `framemd5` individuelle.
 
-Le rendu des nouveaux médias dans les README et le Wiki GitHub
-reste à vérifier en P6.6b après [intégration de P6.6a](../PROJECT_STATE.md#p66a--médias-github-signature).
-
-Le lot P6.6a n'autorise ni modification du logiciel Go, ni
-publication stable, ni mise à jour du Wiki.
-
-Les README utilisent désormais localement les trois GIF et le QCM Signature ;
-les autres captures Signature restent disponibles dans le dossier dédié. Le Wiki
-reste à actualiser. Les anciennes URL épinglées au SHA `ec74ba48` sont préservées.
+Les README intégrés utilisent les trois GIF et le QCM Signature ; les autres
+captures restent disponibles dans le dossier dédié. Le Wiki publié utilise aussi
+les médias Signature. Les anciennes URL épinglées au SHA `ec74ba48` sont préservées.
+La publication stable reste à venir.
