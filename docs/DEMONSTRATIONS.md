@@ -2,11 +2,11 @@
 
 [English README](../README.md) · [README français](../README.fr.md)
 
-These recordings and screenshots show the English interface of the public
+The historical recordings and screenshots below show the English interface of the public
 [v1.0.0-rc.2](https://github.com/benabot/clisati/releases/tag/v1.0.0-rc.2)
 release candidate with demonstration data. The GIFs open on demand.
 
-Les enregistrements et captures montrent l’interface anglaise de la candidate
+Les enregistrements et captures historiques ci-dessous montrent l’interface anglaise de la candidate
 publique avec des données de démonstration. Les GIF s’ouvrent à la demande.
 
 ## Recordings / Enregistrements
@@ -56,7 +56,7 @@ dans les médias intégrés à largeur mobile.
 | Largeur de 900 à 1 100 px | Les trois GIF font 1200 × 799 px. La largeur dépasse la cible de 100 px et conserve le texte du terminal à sa taille d’origine. |
 | Durée de 8 à 20 s | La démo principale est dans la cible à 19,18 s. Le GIF raccourci clavier dépasse de 0,37 s et conserve sa fin. Le parcours de progression passe de 54,53 s à 27,93 s, soit un gain de 26,60 s. Les 7,93 s au-delà de la cible laissent le temps de lire la correction et les deux écrans de progression. |
 | 12 à 15 images/s | Les GIF sources ont un délai le plus fréquent de 70 ms (environ 14,3 i/s) et des pauses de durée variable. Images encodées sur durée totale, ils donnent respectivement 5,27, 5,11 et 5,32 i/s. La version courte utilise des délais variables, jusqu’à 20 ms sur les transitions, et donne 10,38 images encodées/s en moyenne. |
-| GIF principal sous environ 5 Mo | 961 702 octets (0,92 Mio). Les deux README affichent directement le GIF principal en ouverture, puis le QCM en PNG dans les fonctionnalités, centré et limité à 640 px à l’affichage. La capture reste accessible en taille réelle. |
+| GIF principal sous environ 5 Mo | 961 702 octets (0,92 Mio). À P6.1, les deux README affichaient directement le GIF principal, puis le QCM en PNG centré et limité à 640 px. Ces médias historiques restent disponibles. |
 
 La version courte de progression modifie uniquement les délais GIF.
 Les **290 images** décodées ont été comparées pixel par pixel à l’original.
@@ -174,6 +174,6 @@ reste à vérifier en P6.6b après [intégration de P6.6a](../PROJECT_STATE.md#p
 Le lot P6.6a n'autorise ni modification du logiciel Go, ni
 publication stable, ni mise à jour du Wiki.
 
-La substitution éditoriale des médias historiques par les
-versions Signature relève de P6.6b. Les anciennes URL épinglées
-au SHA `ec74ba48` restent valides.
+Les README utilisent désormais localement les trois GIF et le QCM Signature ;
+les autres captures Signature restent disponibles dans le dossier dédié. Le Wiki
+reste à actualiser. Les anciennes URL épinglées au SHA `ec74ba48` sont préservées.

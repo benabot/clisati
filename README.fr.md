@@ -39,7 +39,9 @@
   <a href="README.md" hreflang="en">English</a> · <strong>Français</strong>
 </p>
 
-![Une courte séance Clisati, du menu du terminal aux réponses et explications pour pwd et ls.](docs/assets/demo/clisati-demo.gif)
+![Une séance d’entraînement Clisati dans le terminal, avec un exercice et sa correction.](docs/assets/demo/signature/clisati-demo.gif)
+
+*Les démonstrations montrent l’interface anglaise de la RC2 publique.*
 
 ## Pourquoi Clisati ?
 
@@ -51,18 +53,18 @@ rythme, directement dans le terminal.
 ## Fonctionnalités
 
 - **Commandes en situation** dans des scénarios simulés, avec une correction et une explication après chaque réponse.
-- **Capture réelle des raccourcis.** Tapez les raccourcis Bash et Zsh compatibles dans un terminal capable de transmettre les touches. [Voir la capture d’un raccourci](docs/assets/demo/clisati-keyboard-shortcuts.gif).
+- **Capture réelle des raccourcis.** Tapez les raccourcis Bash et Zsh compatibles dans un terminal capable de transmettre les touches. [Voir la capture d’un raccourci](docs/assets/demo/signature/clisati-keyboard-shortcuts.gif).
 - **QCM** pour vérifier votre compréhension des commandes, des notions et des outils.
 - **Apprendre et Réviser.** Travaillez les exercices encore à acquérir ou retrouvez les exercices éligibles dans un ordre aléatoire.
 - **Trois niveaux de difficulté** du débutant à l’avancé, en passant par l’intermédiaire.
-- **Suivi local.** Retrouvez vos acquis et le nombre de chapitres pratiqués. [Voir le suivi de progression](docs/assets/demo/clisati-learning-progress-short.gif).
+- **Suivi local.** Retrouvez vos acquis et le nombre de chapitres pratiqués. [Voir le suivi de progression](docs/assets/demo/signature/clisati-learning-progress-short.gif).
 - **Modules CLI facultatifs** pour des outils comme `fd`, `fzf` et `zoxide`.
 - **Entraînement hors ligne**, sans connexion, sans compte et sans télémétrie.
 - **Interface et exercices en français et en anglais**, avec une progression commune.
 
 <p align="center">
-  <a href="docs/assets/demo/clisati-quiz.png">
-    <img src="docs/assets/demo/clisati-quiz.png" alt="Un QCM de Clisati demande quelle touche fait avancer d’un écran dans less." width="640">
+  <a href="docs/assets/demo/signature/clisati-quiz.webp">
+    <img src="docs/assets/demo/signature/clisati-quiz.webp" alt="Un QCM de Clisati demande quelle touche fait avancer d’un écran dans less." width="640">
     <br>
     Voir le QCM en taille réelle
   </a>

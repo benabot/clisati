@@ -4,13 +4,12 @@
 première prérelease publiée, au SHA `6139de00920f6e5a03ba39ddb8b5d50b281993c3`.
 La stable v1.0.0 et le site ne sont pas publiés. Aucune publication autorisée ici.
 
-**En cours** — consolidation documentaire après P6.6a, sur
-`docs/context-optimization`. Étape suivante après intégration protégée du lot,
-[P6.6b — README et Wiki bilingues](TODO.md#p66b).
-Contrôles locaux du lot documentaire du 24 décembre réussis pour le diff,
-la conservation des textes déplacés et les liens internes concernés.
-L’[ordre approuvé](docs/DECISIONS.md#ordre-publication) place la stable avant
-la synchronisation puis la publication du site.
+**En cours** — première partie de [P6.6b — README et Wiki bilingues](TODO.md#p66b),
+sur `docs/p66b-readme-wiki` : actualisation locale des README EN/FR avec les
+médias Signature. La consolidation documentaire après P6.6a est intégrée dans
+`dev` à `53e30c0`. Le Wiki et la vérification du rendu GitHub restent à faire
+après intégration de ce lot. L’[ordre approuvé](docs/DECISIONS.md#ordre-publication)
+place la stable avant la synchronisation puis la publication du site.
 
 ## Logiciel disponible
 

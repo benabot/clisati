@@ -35,7 +35,9 @@
   <strong>English</strong> · <a href="README.fr.md" hreflang="fr">Français</a>
 </p>
 
-![A short Clisati session from the terminal menu to answers and explanations for pwd and ls.](docs/assets/demo/clisati-demo.gif)
+![A Clisati training session in the terminal, with an exercise and its correction.](docs/assets/demo/signature/clisati-demo.gif)
+
+*The demonstrations show the English interface of the public RC2.*
 
 ## Why Clisati?
 
@@ -47,18 +49,18 @@ takes place in your terminal, at your own pace.
 ## Features
 
 - **Hands-on command practice** in simulated scenarios, with feedback and an explanation after each answer.
-- **Live shortcut capture.** Press compatible Bash and Zsh shortcuts in a terminal that can send the keys. [Watch shortcut capture](docs/assets/demo/clisati-keyboard-shortcuts.gif).
+- **Live shortcut capture.** Press compatible Bash and Zsh shortcuts in a terminal that can send the keys. [Watch shortcut capture](docs/assets/demo/signature/clisati-keyboard-shortcuts.gif).
 - **Multiple-choice questions** to check your understanding of commands, concepts, and tools.
 - **Learn and Review.** Focus on exercises you haven't mastered, or revisit eligible exercises in a shuffled session.
 - **Three difficulty levels** from beginner through intermediate to advanced.
-- **Local progress tracking.** See what you've mastered and how many chapters you've practiced. [Watch progress tracking](docs/assets/demo/clisati-learning-progress-short.gif).
+- **Local progress tracking.** See what you've mastered and how many chapters you've practiced. [Watch progress tracking](docs/assets/demo/signature/clisati-learning-progress-short.gif).
 - **Optional CLI modules** for tools such as `fd`, `fzf`, and `zoxide`.
 - **Offline by design.** Train without an internet connection, an account, or telemetry.
 - **English and French** interface and exercises, with shared progress.
 
 <p align="center">
-  <a href="docs/assets/demo/clisati-quiz.png">
-    <img src="docs/assets/demo/clisati-quiz.png" alt="A Clisati quiz asks which key advances one screen in less." width="640">
+  <a href="docs/assets/demo/signature/clisati-quiz.webp">
+    <img src="docs/assets/demo/signature/clisati-quiz.webp" alt="A Clisati quiz asks which key advances one screen in less." width="640">
     <br>
     View the full-size quiz
   </a>

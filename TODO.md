@@ -6,21 +6,20 @@
 [Ordre du 24 décembre](docs/DECISIONS.md#ordre-publication) · [État et preuves](PROJECT_STATE.md).
 Chaque lot dépend du précédent. Conserver les numéros historiques.
 
-- [ ] Terminer la consolidation après P6.6a. Contrôler conservation, liens,
-  ancres, budget de lecture et diff, puis suivre [l’intégration protégée](AGENTS.md#integration-protegee).
+La consolidation documentaire après P6.6a est intégrée dans `dev` à `53e30c0`.
 
 <a id="p66b"></a>
 
 ## P6.6b — README et Wiki bilingues
 
-- [ ] Intégrer les [médias Signature](docs/DEMONSTRATIONS.md) dans les README
-  et le Wiki Git indépendant. Épingler les ressources au SHA public qui les
-  contient. Préserver les anciennes URL. Vérifier le rendu GitHub EN/FR,
-  clair et sombre, bureau et mobile, et confirmer visuellement la bannière sombre P4.3.3.
-- [ ] Dans chaque langue, vérifier qu’un nouveau lecteur comprend, installe
-  et essaie Clisati. Garder les README concis, contrôler navigation, liens,
-  commandes, prérequis, dépannage et parité Wiki. Distinguer RC2 disponible et
-  stable prévue. Refaire cette revue à chaque release sur la candidate.
+- [x] Actualiser localement les README EN/FR avec les [médias Signature](docs/DEMONSTRATIONS.md) ;
+  vérifier parcours de découverte, commandes, liens et distinction RC2/stable.
+  Intégration protégée du lot encore à effectuer.
+- [ ] Actualiser ensuite le Wiki Git indépendant et épingler ses ressources au
+  SHA public qui les contient. Préserver les anciennes URL et contrôler la parité.
+- [ ] Après intégration, vérifier sur GitHub les README EN/FR en clair et sombre,
+  sur bureau et mobile, notamment la bannière sombre P4.3.3 et les médias.
+  Refaire la revue des parcours à chaque release sur la candidate.
 
 <a id="p51-premiere-candidate"></a>
 <a id="p511-shell-independence"></a>
